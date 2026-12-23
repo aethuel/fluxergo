@@ -1,0 +1,39 @@
+# Credentials and local test instances
+.env
+.env.*
+!.env.example
+.instances/
+
+# Markdown stays local, except the README and the wiki
+*.md
+!/README.md
+!/wiki/*.md
+
+# Build and test output
+*.test
+*.out
+*.prof
+result
+.direnv/
+voice/.doccheck-*
+
+# Tests and test tools stay local
+*_test.go
+testdata/
+/internal/describe/
+/internal/eventcheck/
+/internal/flow/
+/internal/livecover/
+/internal/spectest/
+/scripts/
+/tools/
+
+# Fluxer API descriptions, only needed to generate the code
+/api/
+
+# Local workspace so the tests see all modules
+/go.work
+/go.work.sum
+
+# Personal exercise
+/examples/hello/

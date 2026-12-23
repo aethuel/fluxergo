@@ -1,0 +1,9 @@
+{
+  "format_on_save": "on",
+  "languages": {
+    "Go": {
+      "formatter": { "language_server": { "name": "gopls" } },
+      "code_actions_on_format": { "source.organizeImports": true }
+    }
+  }
+}

@@ -1,0 +1,286 @@
+package rest
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/http"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
+const globalPerSecond = 50
+
+// Fluxer counts as a leaky bucket: each request adds one, and one drains every interval.
+type rule struct {
+	id    string
+	limit int
+	every time.Duration
+}
+
+func (r *rule) capacity() time.Duration { return time.Duration(r.limit) * r.every }
+
+type bucket struct {
+	rule           *rule
+	empty          time.Time     // when the bucket would be empty, including waiting requests
+	shift          time.Duration // sum of the backward corrections
+	queued, flying int
+	taken          int // number of slots handed out
+}
+
+// Books a slot and returns the time until it is due.
+func (b *bucket) book(now time.Time) time.Duration {
+	if b.empty.Before(now) {
+		b.empty = now
+	}
+	b.empty = b.empty.Add(b.rule.every)
+	return b.empty.Sub(now) - b.rule.capacity()
+}
+
+// Syncs with the server; requests already waiting move back by the same amount.
+// Only lowers it if the request was alone: responses can overtake each other.
+func (b *bucket) correct(empty time.Time, alone bool) {
+	d := empty.Sub(b.empty.Add(-time.Duration(b.queued) * b.rule.every))
+	switch {
+	case d > 0:
+		b.empty = b.empty.Add(d)
+		b.shift += d
+	case alone:
+		b.empty = empty
+	}
+}
+
+type opKey struct{ method, route string }
+
+type opState struct {
+	rule   *rule
+	free   bool          // the server states no limit
+	probe  chan struct{} // the first request is in flight and will bring the limit
+	paused time.Time     // after a 429 without details
+}
+
+type bucketKey struct{ rule, major string }
+
+type limiter struct {
+	mu      sync.Mutex
+	ops     map[opKey]*opState
+	rules   map[string]*rule
+	buckets map[bucketKey]*bucket
+	global  bucket
+	swept   time.Time
+}
+
+type ticket struct {
+	op    *opState
+	b     *bucket
+	probe chan struct{}
+	major string
+	alone int // slot number if nothing else was in flight at the start, otherwise 0
+}
+
+// acquire waits until the server will accept the request. Every ticket must go to release.
+func (l *limiter) acquire(ctx context.Context, op *Operation, major string, perSec int) (ticket, error) {
+	key := opKey{op.Method, op.Route}
+	t := ticket{major: major}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.ops == nil {
+		l.ops, l.rules, l.buckets = map[opKey]*opState{}, map[string]*rule{}, map[bucketKey]*bucket{}
+		if perSec == 0 {
+			perSec = globalPerSecond
+		}
+		if perSec > 0 {
+			l.global.rule = &rule{limit: perSec, every: time.Second / time.Duration(perSec)}
+		}
+	}
+	if t.op = l.ops[key]; t.op == nil {
+		t.op = &opState{}
+		l.ops[key] = t.op
+	}
+	for {
+		if d := time.Until(t.op.paused); d > 0 {
+			if err := l.sleep(ctx, d); err != nil {
+				return t, err
+			}
+			continue
+		}
+		if t.op.rule != nil || t.op.free {
+			break
+		}
+		if t.op.probe == nil {
+			t.probe = make(chan struct{})
+			t.op.probe = t.probe
+			break
+		}
+		known := t.op.probe
+		l.mu.Unlock()
+		select {
+		case <-known:
+		case <-ctx.Done():
+		}
+		l.mu.Lock()
+		if err := ctx.Err(); err != nil {
+			return t, err
+		}
+	}
+	if t.op.rule != nil {
+		t.b = l.bucket(t.op.rule, major)
+		if err := l.take(ctx, t.b); err != nil {
+			return t, err
+		}
+		if t.b.queued == 0 && t.b.flying == 1 {
+			t.alone = t.b.taken
+		}
+	}
+	if l.global.rule != nil && !exempt(op) {
+		if err := l.take(ctx, &l.global); err != nil {
+			if t.b != nil {
+				t.b.empty = t.b.empty.Add(-t.b.rule.every)
+			}
+			l.finish(&t)
+			return t, err
+		}
+		l.global.flying--
+	}
+	return t, nil
+}
+
+// The server does not count webhooks with a token towards the global limit.
+func exempt(op *Operation) bool { return strings.HasPrefix(op.Route, "/webhooks/{webhook_id}/{token}") }
+
+func (l *limiter) bucket(r *rule, major string) *bucket {
+	k := bucketKey{r.id, major}
+	b := l.buckets[k]
+	if b == nil {
+		l.sweep(time.Now())
+		b = &bucket{rule: r}
+		l.buckets[k] = b
+	}
+	return b
+}
+
+func (l *limiter) take(ctx context.Context, b *bucket) error {
+	d, seen := b.book(time.Now()), b.shift
+	b.queued++
+	for d > 0 {
+		if err := l.sleep(ctx, d); err != nil {
+			b.queued--
+			b.empty = b.empty.Add(-b.rule.every)
+			return err
+		}
+		d, seen = b.shift-seen, b.shift
+	}
+	b.queued--
+	b.flying++
+	b.taken++
+	return nil
+}
+
+// sleep releases the lock meanwhile. If the ctx deadline is too short, it does not wait at all.
+func (l *limiter) sleep(ctx context.Context, d time.Duration) error {
+	if end, ok := ctx.Deadline(); ok && time.Until(end) < d {
+		return fmt.Errorf("fluxer: rate limited, free again in %s: %w", d.Round(time.Millisecond), context.DeadlineExceeded)
+	}
+	l.mu.Unlock()
+	defer l.mu.Lock()
+	return sleep(ctx, d)
+}
+
+// finish returns the ticket; call with the lock held.
+func (l *limiter) finish(t *ticket) {
+	if t.b != nil {
+		t.b.flying--
+		t.b = nil
+	}
+	if t.probe != nil {
+		close(t.probe)
+		t.op.probe, t.probe = nil, nil
+	}
+}
+
+// release takes over what the response says about the limit. h is nil if there was none.
+func (l *limiter) release(t *ticket, h http.Header, e *Error) {
+	now := time.Now()
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	defer l.finish(t)
+	if h == nil {
+		return
+	}
+	limited := e != nil && e.Status == http.StatusTooManyRequests
+	if limited && t.b != nil { // the server does not count rejected requests
+		t.b.empty = t.b.empty.Add(-t.b.rule.every)
+	}
+	if limited && e.Global {
+		if g := l.global.rule; g != nil {
+			l.global.empty = l.global.empty.Add(-g.every)
+			l.global.correct(now.Add(e.RetryAfter+g.capacity()-g.every), false)
+		} else {
+			t.op.paused = now.Add(e.RetryAfter)
+		}
+		return
+	}
+	// The keys are already canonical, h.Get would convert them every time.
+	id := first(h["X-Ratelimit-Bucket"])
+	limit, err1 := strconv.Atoi(first(h["X-Ratelimit-Limit"]))
+	remaining, err2 := strconv.Atoi(first(h["X-Ratelimit-Remaining"]))
+	after, err3 := strconv.ParseFloat(first(h["X-Ratelimit-Reset-After"]), 64)
+	if id == "" || limit <= 0 || errors.Join(err1, err2, err3) != nil {
+		switch {
+		case limited:
+			t.op.paused = now.Add(e.RetryAfter)
+		case t.op.rule == nil:
+			t.op.free = true
+		}
+		return
+	}
+	r := l.rules[id]
+	if r == nil {
+		r = &rule{id: id}
+		l.rules[id] = r
+	}
+	if r.limit != limit {
+		r.limit, r.every = limit, 0
+	}
+	reset := time.Duration(after*float64(time.Second)) + time.Millisecond // the header is rounded
+	if used := limit - remaining; used > 0 {
+		r.every = max(r.every, (reset-time.Millisecond)/time.Duration(used))
+	}
+	t.op.rule, t.op.free = r, false
+	b := t.b
+	if b == nil || b.rule != r {
+		b = l.bucket(r, t.major)
+	} else {
+		b.flying--
+		t.b = nil
+	}
+	empty := now.Add(reset)
+	if limited {
+		if full := now.Add(e.RetryAfter + r.capacity() - r.every); full.After(empty) {
+			empty = full
+		}
+	}
+	b.correct(empty, t.alone > 0 && t.alone == b.taken && b.queued == 0)
+}
+
+func first(v []string) string {
+	if len(v) == 0 {
+		return ""
+	}
+	return v[0]
+}
+
+// Otherwise memory would grow with every channel ever used.
+func (l *limiter) sweep(now time.Time) {
+	if now.Sub(l.swept) < time.Minute {
+		return
+	}
+	l.swept = now
+	for k, b := range l.buckets {
+		if b.queued == 0 && b.flying == 0 && now.After(b.empty) {
+			delete(l.buckets, k)
+		}
+	}
+}
