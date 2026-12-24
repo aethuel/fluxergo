@@ -4,22 +4,27 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
+	"math/rand/v2"
+	"net"
+	"net/http"
 	"slices"
+	"time"
 
 	"github.com/coder/websocket"
 
 	"github.com/aethuel/fluxergo/rest"
 )
 
-// Login connects the bot and blocks until ctx ends (returns nil) or an error rules out another
-// attempt. The client recovers from lost connections on its own.
+// Login connects the bot and blocks until ctx ends (returns nil) or an error that trying again does
+// not fix, such as a wrong token. If the instance is down, also at the start, it keeps trying.
 func (c *Client) Login(ctx context.Context) error {
 	if !c.running.TryLock() {
 		return ErrAlreadyRunning
 	}
 	defer c.running.Unlock()
 
-	e, err := c.REST.Endpoints(ctx)
+	e, err := persist(ctx, c, c.REST.Endpoints)
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil
@@ -35,12 +40,66 @@ func (c *Client) Login(ctx context.Context) error {
 			return err
 		}
 		// Too many guilds for one connection: the server states the required number.
-		info, infoErr := c.REST.GetGatewayBot(ctx)
+		info, infoErr := persist(ctx, c, c.REST.GetGatewayBot)
 		if infoErr != nil {
+			if ctx.Err() != nil {
+				return nil
+			}
 			return errors.Join(err, infoErr)
 		}
 		count = max(int(info.Shards), count*2)
 		c.log.Info("fluxer: server requires sharding", "shards", count)
+	}
+}
+
+// persist repeats fn while the instance is only unreachable.
+func persist[T any](ctx context.Context, c *Client, fn func(context.Context) (T, error)) (T, error) {
+	var wait backoff
+	for {
+		try, stop := context.WithTimeout(ctx, 30*time.Second)
+		v, err := fn(try)
+		stop()
+		if err == nil || ctx.Err() != nil || !temporary(err) {
+			return v, err
+		}
+		var hint time.Duration
+		if e, ok := errors.AsType[*APIError](err); ok {
+			hint = e.RetryAfter
+		}
+		delay := wait.next(hint)
+		c.log.Warn("fluxer: instance not reachable", "error", err, "retry_in", delay)
+		if !pause(ctx, delay) {
+			return v, ctx.Err()
+		}
+	}
+}
+
+func temporary(err error) bool {
+	if e, ok := errors.AsType[*APIError](err); ok {
+		return e.Status >= 500 || e.Status == http.StatusTooManyRequests || e.Status == http.StatusRequestTimeout
+	}
+	_, offline := errors.AsType[net.Error](err)
+	return offline || errors.Is(err, io.ErrUnexpectedEOF)
+}
+
+// backoff grows from nothing to a minute.
+type backoff time.Duration
+
+func (b *backoff) next(hint time.Duration) time.Duration {
+	d := max(time.Duration(*b)+rand.N(250*time.Millisecond), hint)
+	*b = min(max(*b*2, backoff(time.Second)), backoff(time.Minute))
+	return d
+}
+
+// pause returns false when ctx ends first.
+func pause(ctx context.Context, d time.Duration) bool {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-t.C:
+		return true
+	case <-ctx.Done():
+		return false
 	}
 }
 

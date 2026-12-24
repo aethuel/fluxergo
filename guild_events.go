@@ -11,7 +11,7 @@ func guildEvent(name string, handle func(*Client, []byte)) Event[*Guild] {
 	ev.info.wake = func(c *Client, data []byte) {
 		if g, ok := c.readGuild(ev.info, data); ok {
 			for _, w := range c.events.waiting(ev.info.id) {
-				w.(func(*Guild))(g)
+				call(c, ev.info, w.(func(*Guild)), g)
 			}
 		}
 	}

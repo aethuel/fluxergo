@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"context"
 	jsonv2 "encoding/json/v2"
+	"errors"
 	"fmt"
+	"reflect"
 	"runtime/debug"
 	"slices"
 	"sync"
@@ -71,7 +73,7 @@ func define[T any](name string, what Cache, sync func(*Client, T) T) Event[T] {
 	info.wake = func(c *Client, data []byte) {
 		if v, ok := decode[T](c, info, data); ok {
 			for _, w := range c.events.waiting(info.id) {
-				w.(func(T))(v)
+				call(c, info, w.(func(T)), v)
 			}
 		}
 	}
@@ -90,7 +92,11 @@ func decode[T any](c *Client, info *eventInfo, data []byte) (v T, ok bool) {
 		*raw = bytes.Clone(data) // data belongs to the reused buffer
 		return v, true
 	}
-	if err := jsonv2.Unmarshal(data, &v, c.REST.DecodeOptions()); err != nil {
+	err := jsonv2.Unmarshal(data, &v, c.REST.DecodeOptions())
+	if string(data) == "null" && reflect.TypeFor[T]().Kind() == reflect.Pointer {
+		err = errors.New("no data") // handlers never receive nil
+	}
+	if err != nil {
 		c.emit(eventError, fmt.Errorf("fluxer: read %s: %w", info.name, err))
 		return v, false
 	}
@@ -209,7 +215,7 @@ func (e *emitter) waiting(id int) []any {
 
 func (c *Client) emit[T any](ev Event[T], value T) {
 	for _, w := range c.events.waiting(ev.info.id) {
-		w.(func(T))(value)
+		call(c, ev.info, w.(func(T)), value)
 	}
 	run(c, ev.info, c.events.take(ev.info.id), value)
 }
@@ -220,7 +226,7 @@ func run[T any](c *Client, info *eventInfo, ls []listener, value T) {
 	}
 }
 
-// A panic in one handler must not take down the whole bot.
+// A panic in a handler or in the condition of WaitFor must not take down the whole bot.
 func call[T any](c *Client, info *eventInfo, fn func(T), value T) {
 	defer func() {
 		if r := recover(); r != nil {

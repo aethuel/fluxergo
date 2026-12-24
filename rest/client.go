@@ -73,7 +73,11 @@ func NewAt(api string, auth Auth) *Client {
 }
 
 var sharedHTTP = sync.OnceValue(func() *http.Client {
-	t := http.DefaultTransport.(*http.Transport).Clone()
+	t, ok := http.DefaultTransport.(*http.Transport)
+	if !ok {
+		return &http.Client{} // the program replaced it, e.g. for tracing or in tests
+	}
+	t = t.Clone()
 	t.MaxIdleConnsPerHost = 64 // the default is 2: parallel handlers would constantly reconnect
 	t.ResponseHeaderTimeout = 30 * time.Second
 	return &http.Client{Transport: t}
@@ -109,8 +113,8 @@ func (c *Client) Endpoints(ctx context.Context) (*Endpoints, error) {
 		return e, nil
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.instance+"/.well-known/fluxer", nil)
-	if err != nil {
-		return nil, err
+	if err != nil || req.URL.Host == "" {
+		return nil, fmt.Errorf("fluxer: %q is no address like https://chat.example.org", c.instance)
 	}
 	res, err := c.HTTP.Do(req)
 	if err != nil {
@@ -179,6 +183,7 @@ func (c *Client) Do(ctx context.Context, r *Request) error {
 		return fmt.Errorf("fluxer: %s: %w", r.Op.ID, err)
 	}
 	var last error
+	var leave func()
 	for attempt := 1; ; {
 		t, err := c.limit.acquire(ctx, r.Op, r.Major, c.GlobalRateLimit)
 		if err != nil {
@@ -215,12 +220,27 @@ func (c *Client) Do(ctx context.Context, r *Request) error {
 		}
 
 		apiErr := readError(res)
-		c.limit.release(&t, res.Header, apiErr)
+		single := c.limit.release(&t, res.Header, apiErr)
 		last = apiErr
-		limited := res.StatusCode == http.StatusTooManyRequests // acquire waits here
+		limited := res.StatusCode == http.StatusTooManyRequests // acquire waits, or lineUp below
 		outage := res.StatusCode >= 502 && res.StatusCode <= 504 && r.Op.Method != http.MethodPost
 		if !limited && (!outage || attempt == maxAttempts) || !b.rewind() {
 			return apiErr
+		}
+		if single {
+			free := time.Now().Add(apiErr.RetryAfter)
+			if err := inTime(ctx, apiErr.RetryAfter); err != nil {
+				return errors.Join(err, apiErr)
+			}
+			if leave == nil {
+				if leave, err = c.limit.lineUp(ctx, r.Op.Method+r.Path+apiErr.Code); err != nil {
+					return errors.Join(err, apiErr)
+				}
+				defer leave()
+			}
+			if err := sleep(ctx, time.Until(free)); err != nil {
+				return errors.Join(err, apiErr)
+			}
 		}
 		if outage {
 			if err := sleep(ctx, time.Duration(attempt)*(250*time.Millisecond+rand.N(250*time.Millisecond))); err != nil {

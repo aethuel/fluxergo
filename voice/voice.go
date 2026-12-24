@@ -89,6 +89,7 @@ type Connection struct {
 	absent             bool          // Fluxer currently lists the connection in no channel
 	arrived            chan struct{} // closed as soon as the next connection is up
 	room               *lksdk.Room
+	hangUp             func() // ends room and what belongs to it
 	crypt              *crypt // nil: the channel is not encrypted
 	muted              bool
 	filming, streaming bool
@@ -176,10 +177,7 @@ func (c *Connection) follow() {
 	for {
 		select {
 		case v := <-c.servers:
-			ctx, cancel := context.WithTimeout(context.Background(), joinTimeout)
-			err := c.connect(ctx, v)
-			cancel()
-			if err != nil {
+			if err := c.connect(context.Background(), v); err != nil {
 				c.leave(err)
 				return
 			}
@@ -353,14 +351,14 @@ func (c *Connection) close(cause error) { c.once.Do(func() { c.shutdown(cause) }
 func (c *Connection) shutdown(cause error) {
 	c.mu.Lock()
 	c.err = cause
-	room := c.room
+	hangUp := c.hangUp
 	c.mu.Unlock()
 	close(c.done)
 	for _, off := range c.off {
 		off()
 	}
-	if room != nil {
-		room.Disconnect()
+	if hangUp != nil {
+		hangUp()
 	}
 }
 

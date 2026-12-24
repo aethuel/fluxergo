@@ -18,14 +18,14 @@ client.Login(ctx)
 go get github.com/aethuel/fluxergo
 ```
 
-**→ [Read the wiki](wiki/Home.md)**, new here? [Your first bot](wiki/Getting-Started.md)
+**→ [Read the wiki](https://github.com/aethuel/fluxergo/wiki)**, new here? [Your first bot](https://github.com/aethuel/fluxergo/wiki/Getting-Started)
 
 ## What fluxergo can do
 
 - **Bots:** messages, embeds, files, reactions, threads, forums, polls, roles, moderation, audit log
-- **[Voice and video](wiki/Voice-and-Video.md):** play, listen, record, even in encrypted channels
-- **[Webhooks](wiki/Webhooks.md)** without any bot
-- **[The full API](wiki/REST-API.md):** each of the 475 operations as a typed method, plus the [admin API](wiki/REST-API.md#admin-api) as a separate module
+- **[Voice and video](https://github.com/aethuel/fluxergo/wiki/Voice-and-Video):** play, listen, record, even in encrypted channels
+- **[Webhooks](https://github.com/aethuel/fluxergo/wiki/Webhooks)** without any bot
+- **[The full API](https://github.com/aethuel/fluxergo/wiki/REST-API):** each of the 475 operations as a typed method, plus the [admin API](https://github.com/aethuel/fluxergo/wiki/REST-API#admin-api) as a separate module
 - **Automatic:** reconnecting, rate limits, sharding
 - **Everywhere:** official and self-hosted instances, several bots in one program
 
@@ -33,13 +33,13 @@ go get github.com/aethuel/fluxergo
 
 | Learn | Look up |
 | ----- | ------- |
-| [1. Getting started](wiki/Getting-Started.md) | [Webhooks](wiki/Webhooks.md) |
-| [2. Events](wiki/Events.md) | [The full API](wiki/REST-API.md) |
-| [3. Messages](wiki/Messages.md) | [Running a bot](wiki/Running-a-Bot.md) |
-| [4. Channels, threads, forums](wiki/Channels.md) | [Event reference](wiki/Event-Reference.md) |
-| [5. Servers, members, roles](wiki/Servers.md) | [Example bot](examples/pingpong/main.go) |
-| [6. Polls](wiki/Polls.md) | |
-| [7. Voice and video](wiki/Voice-and-Video.md) | |
+| [1. Getting started](https://github.com/aethuel/fluxergo/wiki/Getting-Started) | [Webhooks](https://github.com/aethuel/fluxergo/wiki/Webhooks) |
+| [2. Events](https://github.com/aethuel/fluxergo/wiki/Events) | [The full API](https://github.com/aethuel/fluxergo/wiki/REST-API) |
+| [3. Messages](https://github.com/aethuel/fluxergo/wiki/Messages) | [Running a bot](https://github.com/aethuel/fluxergo/wiki/Running-a-Bot) |
+| [4. Channels, threads, forums](https://github.com/aethuel/fluxergo/wiki/Channels) | [Event reference](https://github.com/aethuel/fluxergo/wiki/Event-Reference) |
+| [5. Servers, members, roles](https://github.com/aethuel/fluxergo/wiki/Servers) | [Example bot](examples/pingpong/main.go) |
+| [6. Polls](https://github.com/aethuel/fluxergo/wiki/Polls) | |
+| [7. Voice and video](https://github.com/aethuel/fluxergo/wiki/Voice-and-Video) | |
 
 ## Status
 

@@ -128,7 +128,7 @@ if err == nil {
 }
 ```
 
-The server allows this only about every 30 seconds per guild. fluxergo then waits on its own.
+The server allows this only about every 30 seconds per guild. fluxergo then waits on its own. Set a deadline with `context.WithTimeout`: if the connection breaks in the middle, the rest of the answer may never arrive.
 
 ---
 

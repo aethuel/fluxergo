@@ -62,7 +62,7 @@ go run .
 
 - `fluxer.New` creates the bot but does not connect yet.
 - `client.On(event, function)` remembers what to do when something happens.
-- `client.Login(ctx)` connects and **waits** until `ctx` ends. That is why it comes last.
+- `client.Login(ctx)` connects and **waits** until `ctx` ends. That is why it comes last. If Fluxer is down, now or later, the bot keeps trying until it is back. An error only comes back when trying again would not help, for example with a wrong token.
 - `ctx` (context) means "stop when this ends". Every action receives it.
 - Go has no exceptions. Functions return an error `err`, and you check `if err != nil`.
 

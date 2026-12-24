@@ -30,6 +30,7 @@ type task struct {
 	buf  *buffer
 	data []byte
 	run  func() // alternatively: any function
+	free bool   // holds no slot in pending: a handler queued it and must not wait for itself
 }
 
 func (l *lanes) init(workers int) {
@@ -52,6 +53,11 @@ func (l *lanes) push(ctx context.Context, c *Client, key uint64, t task) error {
 			return ctx.Err()
 		}
 	}
+	l.add(c, key, t)
+	return nil
+}
+
+func (l *lanes) add(c *Client, key uint64, t task) {
 	if l.serial {
 		key = 0
 	}
@@ -59,7 +65,7 @@ func (l *lanes) push(ctx context.Context, c *Client, key uint64, t task) error {
 	defer l.mu.Unlock()
 	if ln := l.active[key]; ln != nil {
 		ln.queue = append(ln.queue, t)
-		return nil
+		return
 	}
 	var ln *lane
 	if n := len(l.idle); n > 0 {
@@ -72,7 +78,6 @@ func (l *lanes) push(ctx context.Context, c *Client, key uint64, t task) error {
 	l.active[key] = ln
 	l.wg.Add(1)
 	go l.work(c, ln)
-	return nil
 }
 
 func (l *lanes) work(c *Client, ln *lane) {
@@ -98,8 +103,10 @@ func (l *lanes) work(c *Client, ln *lane) {
 			if l.slots != nil {
 				<-l.slots
 			}
+			if !batch[i].free {
+				<-l.pending
+			}
 			batch[i] = task{}
-			<-l.pending
 		}
 	}
 }

@@ -64,7 +64,8 @@ type Option func(*config)
 // WithInstance selects a self-hosted instance, e.g. "http://chat.localhost:8080".
 func WithInstance(url string) Option { return func(c *config) { c.instance = url } }
 
-// WithHTTPClient replaces the HTTP client.
+// WithHTTPClient replaces the HTTP client, for the API, the gateway and signing in to voice
+// servers (sound and video themselves are no HTTP).
 func WithHTTPClient(h *http.Client) Option { return func(c *config) { c.http = h } }
 
 // WithGlobalRateLimit sets the requests per second across all routes (default: 50, like the

@@ -37,6 +37,8 @@ func (c *Connection) connect(ctx context.Context, v *fluxer.VoiceServer) error {
 	if v.P2P {
 		return ErrPeerToPeer
 	}
+	ctx, cancel := context.WithTimeout(ctx, joinTimeout)
+	defer cancel()
 	var cr *crypt
 	if v.E2EEKey != "" {
 		var err error
@@ -53,17 +55,35 @@ func (c *Connection) connect(ctx context.Context, v *fluxer.VoiceServer) error {
 			c.subscribed(room, cr, t, p, rp)
 		},
 	}})
-	if err := room.JoinWithContextAndToken(ctx, v.Endpoint, v.Token, lksdk.WithAutoSubscribe(false)); err != nil {
+	endpoint, hangUp := v.Endpoint, room.Disconnect
+	var way *tunnel
+	if own := ownHTTPClient(c.client); own != nil {
+		var err error
+		if way, err = openTunnel(own, v.Endpoint); err != nil {
+			return fmt.Errorf("voice: voice server: %w", err)
+		}
+		endpoint, hangUp = way.address, func() { room.Disconnect(); way.close() }
+	}
+	if err := join(ctx, room, hangUp, endpoint, v.Token); err != nil {
+		if way != nil {
+			way.close()
+			err = way.explain(err)
+		}
 		return fmt.Errorf("voice: voice server: %w", err)
 	}
 	c.mu.Lock()
-	old := c.room
-	c.room, c.crypt, c.connID, c.channel = room, cr, v.ConnectionID, v.ChannelID
+	if c.err != nil { // ended in the meantime, nobody else would hang up
+		c.mu.Unlock()
+		hangUp()
+		return ErrClosed
+	}
+	old := c.hangUp
+	c.room, c.hangUp, c.crypt, c.connID, c.channel = room, hangUp, cr, v.ConnectionID, v.ChannelID
 	close(c.arrived)
 	c.arrived = make(chan struct{})
 	c.mu.Unlock()
 	if old != nil {
-		old.Disconnect()
+		old()
 	}
 	for _, rp := range room.GetRemoteParticipants() { // who was already there
 		for _, p := range rp.TrackPublications() {
@@ -73,6 +93,29 @@ func (c *Connection) connect(ctx context.Context, v *fluxer.VoiceServer) error {
 		}
 	}
 	return nil
+}
+
+// The SDK ignores ctx once it waits for the server's first answer, so a silent server would block forever.
+func join(ctx context.Context, room *lksdk.Room, hangUp func(), endpoint, token string) error {
+	var err error
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		err = room.JoinWithContextAndToken(ctx, endpoint, token, lksdk.WithAutoSubscribe(false))
+	}()
+	select {
+	case <-done:
+		return err
+	case <-ctx.Done():
+	}
+	go func() {
+		select { // dialing ends with ctx; hanging up only works after that
+		case <-done:
+		case <-time.After(time.Second):
+		}
+		hangUp()
+	}()
+	return ctx.Err()
 }
 
 // Only subscribe to what has a receiver, the rest costs no bandwidth.

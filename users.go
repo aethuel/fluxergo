@@ -1,9 +1,6 @@
 package fluxer
 
-import (
-	"context"
-	"sync"
-)
+import "sync"
 
 // UserUpdate: a user changed their name, display name or avatar.
 type UserUpdate struct {
@@ -59,7 +56,7 @@ func (c *Client) observeUser(u User) {
 		return
 	}
 	if old, changed := c.book.meet(u); changed {
-		_ = c.lanes.push(context.Background(), c, uint64(number([]byte(u.ID))), task{run: func() {
+		c.lanes.add(c, uint64(number([]byte(u.ID))), task{free: true, run: func() {
 			c.emit(eventUserUpdate, &UserUpdate{Old: old, New: u})
 		}})
 	}

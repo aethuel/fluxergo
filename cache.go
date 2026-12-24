@@ -13,7 +13,7 @@ type Cache uint8
 // Parts of the cache, combine them with |.
 const (
 	CacheGuilds      Cache = 1 << iota // name, owner etc. of every guild
-	CacheChannels                      // channels and active threads
+	CacheChannels                      // channels and threads
 	CacheRoles                         // roles
 	CacheMembers                       // members; can take a lot of memory in large guilds
 	CacheVoiceStates                   // who is in which voice channel

@@ -52,6 +52,7 @@ const identifyFlags = 1<<2 /* CHANNEL_THREADS */ | 1<<4 /* STAGE_CHANNELS */
 
 const (
 	startupTimeout = 15 * time.Second
+	goodbye        = time.Second
 	readLimit      = 64 << 20 // GUILD_CREATE of large guilds is far above the default limit
 )
 
@@ -134,7 +135,7 @@ func newShard(c *Client, id, count int) *shard {
 }
 
 func (s *shard) run(ctx context.Context, url string) error {
-	backoff := time.Duration(0)
+	var wait backoff
 	for {
 		s.healthy = false
 		err := s.connect(ctx, url)
@@ -149,29 +150,21 @@ func (s *shard) run(ctx context.Context, url string) error {
 		}
 		// Reconnect at once after a healthy connection, then back off.
 		if s.healthy {
-			backoff = 0
+			wait = 0
 		}
-		delay := max(backoff+rand.N(250*time.Millisecond), retryHint(err))
-		backoff = min(max(backoff*2, time.Second), time.Minute)
+		delay := wait.next(retryHint(err))
 
-		s.c.log.Info("fluxer: connection lost", "shard", s.id, "grund", err, "neuer_versuch_in", delay)
+		s.c.log.Info("fluxer: connection lost", "shard", s.id, "error", err, "retry_in", delay)
 		s.c.emit(Events.ShardDisconnect, &ShardDisconnect{Shard: s.id, Err: err})
-		t := time.NewTimer(delay)
-		select {
-		case <-t.C:
-		case <-ctx.Done():
-			t.Stop()
+		if !pause(ctx, delay) {
 			return nil
 		}
 	}
 }
 
-func (s *shard) connect(ctx context.Context, url string) error {
-	ctx, cancel := context.WithCancelCause(ctx)
-	defer cancel(nil)
-
-	dialCtx, stop := context.WithTimeout(ctx, 30*time.Second)
-	conn, _, err := websocket.Dial(dialCtx, url, nil)
+func (s *shard) connect(login context.Context, url string) error {
+	dialCtx, stop := context.WithTimeout(login, 30*time.Second)
+	conn, _, err := websocket.Dial(dialCtx, url, &websocket.DialOptions{HTTPClient: s.c.REST.HTTP})
 	stop()
 	if err != nil {
 		return err
@@ -179,6 +172,15 @@ func (s *shard) connect(ctx context.Context, url string) error {
 	defer func() { _ = conn.CloseNow() }()
 	defer s.conn.Store(nil)
 	conn.SetReadLimit(readLimit)
+
+	ctx, cancel := context.WithCancelCause(context.WithoutCancel(login))
+	defer cancel(nil)
+	// Signing off ends the session, otherwise the bot would look online for a few more seconds.
+	defer context.AfterFunc(login, func() {
+		defer time.AfterFunc(goodbye, func() { cancel(nil) }).Stop()
+		_ = conn.Close(websocket.StatusNormalClosure, "")
+		cancel(nil)
+	})()
 
 	buf := buffers.Get().(*buffer)
 	defer func() { buf.release() }()
@@ -208,11 +210,11 @@ func (s *shard) connect(ctx context.Context, url string) error {
 		}
 		switch f.Op {
 		case opDispatch:
-			s.seq.Store(f.Seq)
 			taken, err := s.dispatch(ctx, conn, f, buf)
 			if err != nil {
 				return err
 			}
+			s.seq.Store(f.Seq) // only now, otherwise a resume would skip an event that found no room
 			if taken {
 				buf = buffers.Get().(*buffer)
 			}
@@ -311,6 +313,7 @@ func (s *shard) dispatch(ctx context.Context, conn *websocket.Conn, f frame, buf
 	}
 	switch string(f.Type) {
 	case "READY":
+		s.seq.Store(f.Seq) // onReady already reports it
 		return false, s.onReady(ctx, conn, f.Data)
 	case "RESUMED":
 		s.healthy = true

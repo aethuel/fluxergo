@@ -70,6 +70,7 @@ type limiter struct {
 	buckets map[bucketKey]*bucket
 	global  bucket
 	swept   time.Time
+	queues  map[string]*queue
 }
 
 type ticket struct {
@@ -180,12 +181,19 @@ func (l *limiter) take(ctx context.Context, b *bucket) error {
 
 // sleep releases the lock meanwhile. If the ctx deadline is too short, it does not wait at all.
 func (l *limiter) sleep(ctx context.Context, d time.Duration) error {
-	if end, ok := ctx.Deadline(); ok && time.Until(end) < d {
-		return fmt.Errorf("fluxer: rate limited, free again in %s: %w", d.Round(time.Millisecond), context.DeadlineExceeded)
+	if err := inTime(ctx, d); err != nil {
+		return err
 	}
 	l.mu.Unlock()
 	defer l.mu.Lock()
 	return sleep(ctx, d)
+}
+
+func inTime(ctx context.Context, d time.Duration) error {
+	if end, ok := ctx.Deadline(); ok && time.Until(end) < d {
+		return fmt.Errorf("fluxer: rate limited, free again in %s: %w", d.Round(time.Millisecond), context.DeadlineExceeded)
+	}
+	return nil
 }
 
 // finish returns the ticket; call with the lock held.
@@ -201,15 +209,22 @@ func (l *limiter) finish(t *ticket) {
 }
 
 // release takes over what the response says about the limit. h is nil if there was none.
-func (l *limiter) release(t *ticket, h http.Header, e *Error) {
+// single: the server refused only this one, see lineUp.
+func (l *limiter) release(t *ticket, h http.Header, e *Error) (single bool) {
 	now := time.Now()
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	defer l.finish(t)
 	if h == nil {
-		return
+		return false
 	}
+	// The keys are already canonical, h.Get would convert them every time.
+	id := first(h["X-Ratelimit-Bucket"])
 	limited := e != nil && e.Status == http.StatusTooManyRequests
+	// Without a code, the answer comes from a proxy in front of the API: then the operation pauses.
+	if limited && id == "" && !e.Global && e.Code != "" {
+		return true // passed the limit of the route, so the slot stays booked
+	}
 	if limited && t.b != nil { // the server does not count rejected requests
 		t.b.empty = t.b.empty.Add(-t.b.rule.every)
 	}
@@ -220,10 +235,8 @@ func (l *limiter) release(t *ticket, h http.Header, e *Error) {
 		} else {
 			t.op.paused = now.Add(e.RetryAfter)
 		}
-		return
+		return false
 	}
-	// The keys are already canonical, h.Get would convert them every time.
-	id := first(h["X-Ratelimit-Bucket"])
 	limit, err1 := strconv.Atoi(first(h["X-Ratelimit-Limit"]))
 	remaining, err2 := strconv.Atoi(first(h["X-Ratelimit-Remaining"]))
 	after, err3 := strconv.ParseFloat(first(h["X-Ratelimit-Reset-After"]), 64)
@@ -234,7 +247,7 @@ func (l *limiter) release(t *ticket, h http.Header, e *Error) {
 		case t.op.rule == nil:
 			t.op.free = true
 		}
-		return
+		return false
 	}
 	r := l.rules[id]
 	if r == nil {
@@ -263,6 +276,42 @@ func (l *limiter) release(t *ticket, h http.Header, e *Error) {
 		}
 	}
 	b.correct(empty, t.alone > 0 && t.alone == b.taken && b.queued == 0)
+	return false
+}
+
+type queue struct {
+	turn chan struct{} // holds one slot
+	size int
+}
+
+// Some limits concern a single object, such as a published message, or depend on the content.
+// Refused requests with the same key line up so that only one at a time asks again.
+func (l *limiter) lineUp(ctx context.Context, key string) (leave func(), err error) {
+	l.mu.Lock()
+	q := l.queues[key]
+	if q == nil {
+		if l.queues == nil {
+			l.queues = map[string]*queue{}
+		}
+		q = &queue{turn: make(chan struct{}, 1)}
+		l.queues[key] = q
+	}
+	q.size++
+	l.mu.Unlock()
+	drop := func() {
+		l.mu.Lock()
+		defer l.mu.Unlock()
+		if q.size--; q.size == 0 {
+			delete(l.queues, key)
+		}
+	}
+	select {
+	case q.turn <- struct{}{}:
+		return func() { <-q.turn; drop() }, nil
+	case <-ctx.Done():
+		drop()
+		return nil, ctx.Err()
+	}
 }
 
 func first(v []string) string {

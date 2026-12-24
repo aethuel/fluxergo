@@ -75,7 +75,7 @@ require (
 )
 
 require (
-	github.com/aethuel/fluxergo v0.1.0
+	github.com/aethuel/fluxergo v0.1.1
 	github.com/livekit/protocol v1.54.1
 	github.com/livekit/server-sdk-go/v2 v2.20.1
 	github.com/pion/rtcp v1.2.20
