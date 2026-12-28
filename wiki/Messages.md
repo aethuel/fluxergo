@@ -38,7 +38,8 @@ There is a page for each kind: [embeds](Embeds), [files](Files) and [polls](Poll
 
 A bot can write at least 4,000 characters. A message can have up to 10 embeds, 10 files and 3 stickers.
 
-> **Note:** if you repeat what somebody has written, there may be an `@everyone` in it. [Formatting and mentions](Formatting#who-gets-notified) shows how nobody gets notified.
+> [!WARNING]
+> If you repeat what somebody has written, there may be an `@everyone` in it. [Formatting and mentions](Formatting#who-gets-notified) shows how nobody gets notified.
 
 ### Showing that the bot is typing
 
@@ -229,6 +230,7 @@ Fluxer has two kinds of names: `max` and, depending on the instance, `max#1234`.
 | `message.Author.DisplayName()` | display name, or else `max` | display name, or else `max` |
 | `message.Member.DisplayName()` | nickname on this server, or else the same | the same |
 
+> [!IMPORTANT]
 > **To remember people, always use `message.Author.ID`.** Names and numbers can change, the ID never does.
 
 The avatar is an address you can put into an embed. It moves if the picture does. With `Extension: "png"` or `ForceStatic: true` it always stands still:

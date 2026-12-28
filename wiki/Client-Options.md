@@ -38,6 +38,7 @@ client := fluxer.NewClient(fluxer.ClientOptions{
 
 Which event belongs to which one is in the [event reference](Event-Reference).
 
+> [!TIP]
 > **Does an event never arrive?** Then its intent is usually missing.
 
 Fluxer itself has no intents. fluxergo tells it which events to [leave out](https://docs.fluxer.com/gateway/event-filtering/#ignored-events), so it feels the same as in discord.js. `MessageContent` exists as well, but has no effect: Fluxer always sends the text.
@@ -135,7 +136,8 @@ client := fluxer.NewClient(fluxer.ClientOptions{REST: rest.Options{HTTP: &http.C
 
 If your `Transport` is your own type, for example for logging, it must not wrap `res.Body` when `res.StatusCode` is 101 (`http.StatusSwitchingProtocols`).
 
-> **Note:** sound and video themselves go directly to the voice server (WebRTC, usually UDP). No HTTP proxy can carry them, so a firewall has to let them through.
+> [!NOTE]
+> Sound and video themselves go directly to the voice server (WebRTC, usually UDP). No HTTP proxy can carry them, so a firewall has to let them through.
 
 ## The rest
 

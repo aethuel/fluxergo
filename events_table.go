@@ -132,7 +132,7 @@ var Events = struct {
 	ThreadMemberListUpdate    Event[func(list *ThreadMemberList)]
 	GuildSync                 Event[func(guild *Guild)] // full state of a guild
 
-	// User accounts only
+	// Mostly for user accounts. Bots with friends get the three about relationships, too.
 
 	AccountReady              Event[func(state *AccountState)] // what an app needs at the start, before ClientReady and after every new session
 	AccountUpdate             Event[func(account *Account)]

@@ -19,6 +19,7 @@ An address on the web works, too. The bot then downloads the file and sends it o
 file := fluxer.NewAttachmentBuilder("https://example.com/cat.png")
 ```
 
+> [!CAUTION]
 > **Only use addresses and paths you trust.** The bot opens whatever they name, so never take them from a message.
 
 If the file only exists in memory, pass its bytes and give it a name:
@@ -68,6 +69,7 @@ for _, attachment := range message.Attachments {
 
 `Download` also works on instances where only signed-in people can open files, and it renews addresses that have expired.
 
+> [!CAUTION]
 > **Do not use `attachment.Name` as a path without checking it.** Other people have chosen it, and it could lead out of your folder.
 
 ## Files of a message you edit

@@ -1,5 +1,6 @@
 This page is about calls in direct messages and groups.
 
+> [!IMPORTANT]
 > **Only user accounts can call and be called.** Fluxer does not let bots do that, they use [voice channels](Voice-and-Video) instead. How to sign in with an account is on the page about [user accounts](User-Accounts).
 
 ## Calling somebody
@@ -96,6 +97,7 @@ if err != nil {
 log.Print("direct: ", connection.Direct())
 ```
 
+> [!CAUTION]
 > **Everybody in the call then learns the IP address of the others.** That is why it only happens if everybody agrees, with this option or with a click in Fluxer.
 
 What you should know about it:

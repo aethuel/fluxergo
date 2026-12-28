@@ -122,7 +122,8 @@ connection.On(voice.VoiceConnectionStatus.Disconnected, func(old, now voice.Voic
 })
 ```
 
-> **Note:** if the voice server fails, the connection comes back by itself, and it follows when somebody moves the bot. So `Disconnected` really means that it is over: somebody has removed the bot, or the channel is gone.
+> [!NOTE]
+> If the voice server fails, the connection comes back by itself, and it follows when somebody moves the bot. So `Disconnected` really means that it is over: somebody has removed the bot, or the channel is gone.
 
 `EntersState` waits for a state instead. It works with connections and players, and gives up when `ctx` ends:
 
@@ -162,6 +163,7 @@ Good to know: the Fluxer instance hands out the key. So the voice server cannot 
 
 Today, Fluxer uses LiveKit for voice, and so does this module. Fluxer is working on a voice server of its own, which will replace it.
 
+> [!IMPORTANT]
 > **Bots cannot join calls on the new voice server.** Fluxer refuses them there, and fluxergo cannot change that. `JoinVoiceChannel` then returns an error. On self-hosted instances, LiveKit is still the default.
 
 This module does not support the new server yet, neither for bots nor for user accounts.

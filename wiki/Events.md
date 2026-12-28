@@ -52,6 +52,7 @@ client.On(fluxer.Events.MessageUpdate, func(old, now *fluxer.Message) {
 })
 ```
 
+> [!IMPORTANT]
 > **`old` is `nil` if the bot does not know it.** That is the case for everything it has not seen since it started.
 
 By default, the bot remembers the latest 200 messages of every channel and the members it has seen. The [client options](Client-Options#what-the-bot-remembers) change that.
@@ -139,7 +140,8 @@ client.On(fluxer.Events.UserUpdate, func(old, now *fluxer.User) {
 
 Whether somebody is online is `PresenceUpdate`. And if the bot meets a member it did not know, because something about them has changed, you get `GuildMemberAvailable`.
 
-> **Note:** `UserUpdate` compares with what the bot has last seen of that person. Fluxer does not report changes of people who share no server with the bot. They are only noticed with their next message.
+> [!NOTE]
+> `UserUpdate` compares with what the bot has last seen of that person. Fluxer does not report changes of people who share no server with the bot. They are only noticed with their next message.
 
 ## Starting, joining and leaving
 
@@ -229,7 +231,8 @@ client.WS.On(fluxer.WebSocketShardEvents.Dispatch, func(packet *fluxer.RawPacket
 })
 ```
 
-> **Note:** every event is copied for this, so do not leave it in a large bot.
+> [!NOTE]
+> Every event is copied for this, so do not leave it in a large bot.
 
 **In Fluxer's documentation:** [gateway events](https://docs.fluxer.com/gateway/events/), and [which events a bot gets](https://docs.fluxer.com/gateway/event-filtering/).
 

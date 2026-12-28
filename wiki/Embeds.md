@@ -68,7 +68,8 @@ embed := fluxer.NewEmbedBuilder().AddFields(
 )
 ```
 
-> **Note:** write `"\u200b"` in double quotes. In backquotes, Go would not turn it into the character. If only the name or only the value should be empty, use it just there.
+> [!NOTE]
+> Write `"\u200b"` in double quotes. In backquotes, Go would not turn it into the character. If only the name or only the value should be empty, use it just there.
 
 ### Colours
 

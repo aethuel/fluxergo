@@ -28,6 +28,7 @@ client.On(fluxer.Events.MessageCreate, func(message *fluxer.Message) {
 
 While this handler waits, the bot keeps reacting to everything else.
 
+> [!WARNING]
 > **Always set `Time`.** Without it, the bot waits until `ctx` ends, even if nobody ever answers.
 
 ## Asking with reactions
@@ -87,7 +88,8 @@ for message := range collector.All() {
 }
 ```
 
-> **Note:** as in discord.js, collectors also take what **the bot itself** writes and clicks. `!message.Author.Bot` or `!user.Bot` in the `Filter` leaves out all bots.
+> [!NOTE]
+> As in discord.js, collectors also take what **the bot itself** writes and clicks. `!message.Author.Bot` or `!user.Bot` in the `Filter` leaves out all bots.
 
 ## Options
 

@@ -4,6 +4,7 @@ With a webhook you can write to a channel **without any bot**. That is ideal for
 
 In Fluxer, open the settings of a channel, create a webhook there and copy its address.
 
+> [!CAUTION]
 > **The address is a password.** Anyone who knows it can write to the channel. That is why fluxergo never puts it in an error message.
 
 A bot can create one, too. For that, it needs the permission `ManageWebhooks`:
@@ -83,7 +84,8 @@ if err == nil {
 
 If the message is in a thread, name it at the end: `webhook.FetchMessage(ctx, messageID, threadID)`. When editing, it is the field `ThreadID`.
 
-> **Note:** the files of a webhook message cannot be changed afterwards.
+> [!NOTE]
+> The files of a webhook message cannot be changed afterwards.
 
 ## Changing the webhook
 

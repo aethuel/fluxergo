@@ -107,7 +107,8 @@ This also works for messages from before the bot has started, because it only ne
 
 To wait for reactions to **one** message for a while, use a [collector](Collectors#asking-with-reactions).
 
-> **Note:** a message can have up to 30 different emojis.
+> [!NOTE]
+> A message can have up to 30 different emojis.
 
 **In Fluxer's documentation:** [reactions](https://docs.fluxer.com/http-api/messages/#reaction-object).
 

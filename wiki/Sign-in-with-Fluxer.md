@@ -6,6 +6,7 @@ The package `auth` does this. It only needs `rest` and nothing of the bot.
 
 In Fluxer, open Settings → Applications and create an application. Enter the address people come back to afterwards, for example `https://example.org/callback`. On the same page you find the client ID and the client secret.
 
+> [!CAUTION]
 > **The client secret is like a password.** It belongs on your server, never into a website or an app that others can open.
 
 ## How it works
@@ -77,6 +78,7 @@ http.HandleFunc("/callback", func(w http.ResponseWriter, r *http.Request) {
 http.ListenAndServe("127.0.0.1:8000", nil)
 ```
 
+> [!WARNING]
 > **Keep the cookie.** It makes sure that the person who comes back is the one who has started.
 
 To recognise people again, store `user.ID`. Names can change.

@@ -29,7 +29,8 @@ if err == nil {
 }
 ```
 
-> **Note:** Fluxer allows this only about every 30 seconds for each server. fluxergo then waits by itself.
+> [!NOTE]
+> Fluxer allows this only about every 30 seconds for each server. fluxergo then waits by itself.
 
 If there are many and you do not want to keep them all in memory, go through them one by one:
 
@@ -71,6 +72,7 @@ You can also ban somebody who is not on the server (any more):
 guild.Bans.Create(ctx, userID, fluxer.BanOptions{Reason: "Spam"})
 ```
 
+> [!WARNING]
 > **The bot's role has to be above that of the member.** Otherwise you get the error `MISSING_PERMISSIONS`, even if the bot has the permission.
 
 You can ask before you try:
@@ -179,10 +181,12 @@ How many people have it?
 count, err := role.FetchMemberCount(ctx)
 ```
 
-> **Note:** some roles belong to a bot. Then `role.Managed` is true, and `role.Tags.BotID` says which one. Nobody can give such a role to somebody else, take it away or delete it.
+> [!NOTE]
+> Some roles belong to a bot. Then `role.Managed` is true, and `role.Tags.BotID` says which one. Nobody can give such a role to somebody else, take it away or delete it.
 
 ### Roles people take themselves
 
+> [!IMPORTANT]
 > **Not available everywhere yet.** Fluxer has this built in, but is only turning it on step by step. At the end of 2026 it was still off for most servers. On your own instance, an administrator can [turn it on](https://docs.fluxer.com/admin-api/instance/#self-assignable-roles-configuration-object).
 
 Where it is on, members see an entry called **Roles** at the top of the channel list. On that page they choose roles for themselves, for example a colour or what interests them. You decide which roles are there, in sections:
@@ -220,6 +224,33 @@ voice.SetMute(ctx, true)          // for everybody
 voice.SetChannel(ctx, channelID)  // move
 voice.Disconnect(ctx)
 ```
+
+## Friends of a bot
+
+People can be friends with a bot. The nice thing about it: the bot may write to its friends, even if they have no server in common.
+
+This is off at first. The owner of the bot turns it on in Fluxer, in the settings of the application: **Friendly bot**. From then on, Fluxer accepts every friend request to the bot by itself.
+
+This greets every new friend:
+
+```go
+client.On(fluxer.Events.RelationshipUpdate, func(friend *fluxer.Friend) {
+	if friend.Type == fluxer.RelationshipType.Friend {
+		client.Users.Send(ctx, friend.ID, "Hello, my friend!")
+	}
+})
+```
+
+| Event | When |
+| ----- | ---- |
+| `RelationshipAdd` | somebody has sent a friend request |
+| `RelationshipUpdate` | the request was accepted, now they are friends |
+| `RelationshipRemove` | the friendship or the request is gone |
+
+The other direction does not work. Fluxer does not let a bot send friend requests, accept them itself or list its friends. This also means:
+
+- **Remember friends yourself.** After a restart, Fluxer does not tell the bot who they are. Save the IDs, for example in a file or a database.
+- **Leave "Require manual friend approval" off.** With it, every request stays open, because Fluxer does not let the bot accept or decline it. If it was on, people have to take back their request and send it again.
 
 **In Fluxer's documentation:** [members](https://docs.fluxer.com/http-api/guild-members/), [bans](https://docs.fluxer.com/http-api/guild-moderation/) and [roles](https://docs.fluxer.com/http-api/permissions/).
 

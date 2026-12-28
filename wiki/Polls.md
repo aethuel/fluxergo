@@ -74,6 +74,7 @@ message.Poll.End(ctx)
 
 This only works with the bot's own polls.
 
+> [!IMPORTANT]
 > **Bots are not allowed to vote.** Fluxer refuses it with the error `BOTS_CANNOT_VOTE`.
 
 **In Fluxer's documentation:** [polls](https://docs.fluxer.com/http-api/polls/).

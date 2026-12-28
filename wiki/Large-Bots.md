@@ -136,6 +136,7 @@ client := fluxer.NewClient(fluxer.ClientOptions{REST: rest.Options{
 }})
 ```
 
+> [!CAUTION]
 > **Only your own programs may reach the proxy**, because they send the token along.
 
 To build it into a program of your own, use `rest.Proxy`.

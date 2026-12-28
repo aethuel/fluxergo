@@ -18,7 +18,8 @@ if message.Member.PermissionsIn(channel).Has(fluxer.PermissionFlagsBits.SendMess
 }
 ```
 
-> **Note:** in direct messages, `message.Member` is `nil`. Check that first.
+> [!IMPORTANT]
+> In direct messages, `message.Member` is `nil`. Check that first.
 
 Administrators may do everything, so `Has` is always true for them.
 

@@ -20,6 +20,7 @@ player.Play(resource)
 
 `Play` returns at once. The music goes on in the background, and in Fluxer the bot is shown as speaking while there is something to hear.
 
+> [!IMPORTANT]
 > **A player only plays one resource at a time.** If you play another one, it replaces the first.
 
 ## Pausing and stopping
@@ -95,7 +96,8 @@ playNext()
 
 To skip a song, `player.Stop()` is enough: the player becomes `Idle`, and the next one begins.
 
-> **Note:** if commands can change `queue` as well, protect it with a `sync.Mutex`, see [Running a bot](Running-a-Bot#several-things-at-the-same-time).
+> [!NOTE]
+> If commands can change `queue` as well, protect it with a `sync.Mutex`, see [Running a bot](Running-a-Bot#several-things-at-the-same-time).
 
 ## Handling errors
 

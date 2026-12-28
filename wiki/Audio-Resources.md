@@ -24,6 +24,7 @@ if err != nil {
 resource, err := voice.CreateAudioResource(response.Body) // closed at the end
 ```
 
+> [!CAUTION]
 > **Only use addresses and paths you trust.** ffmpeg opens whatever they name, so never take them from a message.
 
 A resource can only be played **once**. To play the same song again, create a new one.
@@ -68,7 +69,8 @@ People do not hear half the numbers as half as loud. For a slider, this one suit
 resource.Volume.SetVolumeLogarithmic(0.5) // sounds half as loud
 ```
 
-> **Tip:** set the volume before you play the resource. Then it is only converted once.
+> [!TIP]
+> Set the volume before you play the resource. Then it is only converted once.
 
 ## Knowing what is playing
 

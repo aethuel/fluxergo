@@ -5,6 +5,7 @@ On this page you build a small bot that answers `!ping` with `Pong!`.
 - **Go 1.27 or newer**, from [go.dev/dl](https://go.dev/dl/). `go version` shows which one you have.
 - **A bot token.** In Fluxer, open Settings → Applications, create an application and copy the bot token. On the same page you find the link to invite the bot to your server.
 
+> [!CAUTION]
 > **The token is like a password.** Anyone who has it controls your bot. Never write it into your code and never publish it.
 
 ## The quick way
@@ -102,7 +103,8 @@ if err != nil {
 log.Println("sent", sent.ID)
 ```
 
-> **Note:** short examples in this guide sometimes leave out the check. In your own bot, better look at every error. The page about [errors](Errors) shows how.
+> [!NOTE]
+> Short examples in this guide sometimes leave out the check. In your own bot, better look at every error. The page about [errors](Errors) shows how.
 
 ## A self-hosted instance
 

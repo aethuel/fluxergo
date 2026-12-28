@@ -1,5 +1,6 @@
 A bot can hear everybody in the voice channel, each person separately.
 
+> [!CAUTION]
 > **Ask people before you record them.** In many countries it is illegal otherwise.
 
 ## Joining to listen
@@ -104,7 +105,8 @@ for packet := range stream.Packets() {
 }
 ```
 
-> **Note:** the bot only downloads what somebody listens to, and nothing at all while it is deaf.
+> [!NOTE]
+> The bot only downloads what somebody listens to, and nothing at all while it is deaf.
 
 ---
 

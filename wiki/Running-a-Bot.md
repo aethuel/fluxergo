@@ -19,6 +19,7 @@ client.On(fluxer.Events.MessageCreate, func(message *fluxer.Message) {
 })
 ```
 
+> [!WARNING]
 > **Unlike in JavaScript, two handlers can really run at the same moment.** Without the mutex, Go stops the program when both write to the map.
 
 ### When the order matters
@@ -57,6 +58,7 @@ You do not have to do anything here, either. The bot is usually back within a fe
 
 If Fluxer cannot be reached when the bot starts, it keeps trying: at once, then after 1, 2, 4 seconds and so on, at most a minute apart.
 
+> [!TIP]
 > **The bot does not come online?** Look at the log. If it says `instance not reachable`, the address may simply be mistyped, which looks just like a server that is down.
 
 ## How is it doing?

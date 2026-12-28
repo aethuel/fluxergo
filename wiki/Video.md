@@ -28,6 +28,7 @@ stop() // enough
 
 It works with every file [ffmpeg](https://ffmpeg.org) knows, and with addresses on the web.
 
+> [!CAUTION]
 > **Only use addresses and paths you trust.** ffmpeg opens whatever they name, so never take them from a message.
 
 ## Size
@@ -68,7 +69,8 @@ connection.PlayVideoFile(ctx, "movie.h264", 30, voice.VideoOptions{
 })
 ```
 
-> **Note:** for `.h264` and `.h265`, the number of pictures per second has to be the same as in the file. Otherwise the video runs too fast or too slowly.
+> [!NOTE]
+> For `.h264` and `.h265`, the number of pictures per second has to be the same as in the file. Otherwise the video runs too fast or too slowly.
 
 These formats can be sent without converting:
 

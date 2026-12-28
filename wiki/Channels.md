@@ -148,7 +148,8 @@ if err == nil {
 }
 ```
 
-> **Note:** a copy never notifies anybody, not even with `@everyone`.
+> [!NOTE]
+> A copy never notifies anybody, not even with `@everyone`.
 
 ## Stages
 

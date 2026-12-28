@@ -1,5 +1,6 @@
 fluxergo can also sign in with a normal account instead of a bot: for your own app, a command-line client or a bridge to another chat.
 
+> [!CAUTION]
 > **Check the rules of the instance first.** Automating a user account can get it banned. On your own instance, you decide yourself.
 
 ## Signing in with the browser
@@ -20,6 +21,7 @@ app := fluxer.NewClient(fluxer.ClientOptions{Instance: where.Instance, UserAccou
 app.Login(ctx, session)
 ```
 
+> [!CAUTION]
 > **The code is only for the person in front of the screen.** Whoever enters it signs your app in to their account.
 
 From here on, everything from the other pages works the same: events, messages, channels, servers.
@@ -56,7 +58,8 @@ who := auth.Credentials{
 
 Each code works only once. If the program signs in again right away, it waits for the next code, up to 30 seconds.
 
-> **Note:** the second factor then protects less, because the program has both. Better do that only with an account made for it.
+> [!WARNING]
+> The second factor then protects less, because the program has both. Better do that only with an account made for it.
 
 After several wrong attempts, Fluxer locks the account for a while. The error tells you for how long:
 

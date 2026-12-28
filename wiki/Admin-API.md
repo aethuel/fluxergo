@@ -8,6 +8,7 @@ It is a **separate module** with its own license:
 go get github.com/aethuel/fluxergo/admin
 ```
 
+> [!IMPORTANT]
 > **License:** `admin` is under AGPL-3.0-or-later, everything else in fluxergo is MIT. If you share a program that uses `admin`, or let others use it over a network, you generally have to offer them its source code. Bots without `admin` are not affected.
 
 ## The first request
@@ -69,7 +70,8 @@ log.Println(config)
 
 A reason for the audit log works as everywhere: `rest.WithReason(ctx, "asked for it")`.
 
-> **Note:** these functions can change with every update of Fluxer.
+> [!NOTE]
+> These functions can change with every update of Fluxer.
 
 **In Fluxer's documentation:** [the admin API](https://docs.fluxer.com/admin-api/), and [running an instance](https://docs.fluxer.com/operator/).
 

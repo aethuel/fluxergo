@@ -117,7 +117,8 @@ client.On(fluxer.Events.VoiceChannelEffectSend, func(effect *fluxer.VoiceChannel
 })
 ```
 
-> **Note:** at the end of 2026, the soundboard was still off on fluxer.com. On your own instance, it depends on the setting `soundboard_enabled`. Everybody in the channel hears the sounds then, but Fluxer's app only shows people a button for it together with the [new voice server](Voice-and-Video#fluxers-new-voice-server).
+> [!NOTE]
+> At the end of 2026, the soundboard was still off on fluxer.com. On your own instance, it depends on the setting `soundboard_enabled`. Everybody in the channel hears the sounds then, but Fluxer's app only shows people a button for it together with the [new voice server](Voice-and-Video#fluxers-new-voice-server).
 
 ## Events
 

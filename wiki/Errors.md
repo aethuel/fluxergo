@@ -10,6 +10,7 @@ if _, err := message.Reply(ctx, "Pong!"); err != nil {
 }
 ```
 
+> [!WARNING]
 > **Look at every error**, at least by writing it to the log. Otherwise your bot simply does nothing, and you do not know why.
 
 ## Reacting to certain errors
@@ -94,7 +95,8 @@ if err == nil && !about.Features.Soundboard {
 
 If you use [`client.REST`](REST-API) directly, a function the instance does not know gives you `fluxer.IsNotFound(err)`. Events of new features simply never arrive.
 
-> **Note:** an old instance ignores permissions it does not know. A role created with `UseSoundboard` is then created without it, and there is no error.
+> [!WARNING]
+> An old instance ignores permissions it does not know. A role created with `UseSoundboard` is then created without it, and there is no error.
 
 ## Errors from the network
 
