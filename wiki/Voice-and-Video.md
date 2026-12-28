@@ -1,139 +1,173 @@
-Voice is a **separate module** (`github.com/aethuel/fluxergo/voice`). It brings many dependencies that a normal bot does not need:
+Your bot can join voice channels, play music, listen, record and show videos. This page is about the connection to a voice channel. What you do with it has pages of its own:
+
+- [Audio player](Audio-Player): play, pause, a list of songs
+- [Audio resources](Audio-Resources): what can be played, and how loud
+- [Recording](Recording): hear what others say
+- [Video](Video): show a film or the screen
+
+## Installing
+
+Voice is a **separate module**, because it brings many dependencies that a normal bot does not need:
 
 ```sh
 go get github.com/aethuel/fluxergo/voice
 ```
 
-## Playing music
+For everything that is not Opus yet, such as MP3 or MP4, you also need [ffmpeg](https://ffmpeg.org) on the computer the bot runs on.
+
+## How it works
+
+It works like `@discordjs/voice`. There are three parts:
+
+| Part | What it is |
+| ---- | ---------- |
+| **Connection** | in which channel the bot is |
+| **Player** | plays, pauses, stops |
+| **Resource** | one song |
+
+The connection listens to a player, and the player plays a resource. Because they are separate, one player can play in several channels at once.
+
+This plays a song when somebody writes `!play`:
 
 ```go
-client.On(fluxer.Events.MessageCreate, func(m *fluxer.Message) {
-	if m.Content != "!play" {
+client.On(fluxer.Events.MessageCreate, func(message *fluxer.Message) {
+	if message.Content != "!play" || message.Member == nil {
 		return
 	}
-	go func() { // in the background, so the bot keeps responding
-		conn, err := voice.Join(ctx, client, m.GuildID, voiceChannelID)
-		if err != nil {
-			log.Print(err)
-			return
-		}
-		defer conn.Leave()
-		if err := conn.PlayFile(ctx, "music.ogg"); err != nil {
-			log.Print(err)
-		}
-	}()
+	if message.Member.Voice().ChannelID == "" {
+		message.Reply(ctx, "Join a voice channel first.")
+		return
+	}
+
+	connection, err := voice.JoinVoiceChannel(ctx, client, voice.JoinVoiceChannelOptions{
+		ChannelID: message.Member.Voice().ChannelID,
+		GuildID:   message.GuildID,
+	})
+	if err != nil {
+		log.Print(err)
+		return
+	}
+
+	resource, err := voice.CreateAudioResource("music.mp3")
+	if err != nil {
+		log.Print(err)
+		return
+	}
+
+	player := voice.CreateAudioPlayer()
+	connection.Subscribe(player)
+	player.On(voice.AudioPlayerStatus.Idle, func(old, now voice.AudioPlayerState) {
+		connection.Destroy() // the song is over
+	})
+	player.Play(resource)
 })
 ```
 
-fluxergo plays **Ogg files with Opus audio**. Convert everything else:
+## Joining and leaving
 
-```sh
-ffmpeg -i music.mp3 -c:a libopus music.ogg
-```
+`JoinVoiceChannel` waits until the connection is up. If the bot is already in a channel of this server, it moves.
 
-Or directly while playing, without a temporary file:
+You do not have to keep the connection yourself. For each server there is one, and you can get it at any time:
 
 ```go
-cmd := exec.CommandContext(ctx, "ffmpeg", "-i", "music.mp3", "-c:a", "libopus", "-f", "ogg", "pipe:1")
-out, _ := cmd.StdoutPipe()
-cmd.Start()
-conn.PlayOgg(ctx, out)
-cmd.Wait()
-```
-
-**Stopping:** give `PlayFile` its own context and cancel it (`ctx, stop := context.WithCancel(ctx)`, later `stop()`).
-
-## Which channel is someone in?
-
-```go
-client := fluxer.New(token, fluxer.WithCache(fluxer.DefaultCache|fluxer.CacheVoiceStates))
-
-if v, ok := client.VoiceState(m.GuildID, m.Author.ID); ok {
-	conn, err := voice.Join(ctx, client, m.GuildID, v.ChannelID)
+if connection := voice.GetVoiceConnection(guild.ID); connection != nil {
+	connection.Destroy() // leaves the channel
 }
 ```
 
-## Showing video
-
-You need audio and video as separate files:
-
-```sh
-ffmpeg -i movie.mp4 -an -c:v libx264 -profile:v baseline -bf 0 -g 60 -f h264 movie.h264
-ffmpeg -i movie.mp4 -vn -c:a libopus movie.ogg
-```
+You can ask beforehand whether it is going to work:
 
 ```go
-audio, err := os.Open("movie.ogg")
-if err != nil {
-	return
+switch {
+case channel.Full():
+	log.Println("no room left")
+case !channel.Joinable():
+	log.Println("I am not allowed to join")
+case !channel.Speakable():
+	log.Println("I may join, but not speak")
 }
-defer audio.Close()
+```
 
-conn.PlayVideoFile(ctx, "movie.h264", 30, voice.VideoOptions{ // 30 pictures per second
-	Screen: true, // as a screen share; without it: as a camera
-	Width:  1280,
-	Height: 720,
-	Audio:  audio,
+`connection.Disconnect()` leaves as well, but keeps the connection. `connection.Rejoin(ctx)` then comes back.
+
+## Moving, muting
+
+`Rejoin` also changes the settings. What is playing goes on in the new channel:
+
+```go
+config := connection.JoinConfig()
+config.ChannelID = channelID
+config.SelfMute = true
+connection.Rejoin(ctx, config)
+```
+
+## Life cycle
+
+A connection is always in one of these states:
+
+| `voice.VoiceConnectionStatus.` | Meaning |
+| ------------------------------ | ------- |
+| `Signalling` | asks Fluxer for a place in the channel |
+| `Connecting` | connects to the voice server |
+| `Ready` | it is there |
+| `Disconnected` | it has lost its place, until `Rejoin` |
+| `Destroyed` | it is over |
+
+React to a change with `On`:
+
+```go
+connection.On(voice.VoiceConnectionStatus.Disconnected, func(old, now voice.VoiceConnectionState) {
+	log.Println("out of the channel:", now.Reason)
+	connection.Destroy()
 })
 ```
 
-fluxergo does not encode, ffmpeg does that. The bot needs the "Video" permission. All of Fluxer's formats work:
+> **Note:** if the voice server fails, the connection comes back by itself, and it follows when somebody moves the bot. So `Disconnected` really means that it is over: somebody has removed the bot, or the channel is gone.
 
-| Format | File | ffmpeg instead of `-c:v libx264 …` |
-| ------ | ---- | ------ |
-| **H.264**, if in doubt use this | `.h264` | see above |
-| VP8 | `.ivf` | `-c:v libvpx -g 60 -f ivf` |
-| VP9 | `.ivf` | `-c:v libvpx-vp9 -lag-in-frames 0 -g 60 -f ivf` |
-| AV1, smallest files | `.ivf` | `-c:v libaom-av1 -usage realtime -cpu-used 8 -lag-in-frames 0 -g 60 -f ivf` |
-| H.265 | `.h265` | `-c:v libx265 -x265-params keyint=60:bframes=0 -f hevc` |
-
-Whether viewers can play AV1 or H.265 depends on their device. fluxergo takes care of the lead-in, timing and encryption.
-
-## Receiving
+`EntersState` waits for a state instead. It works with connections and players, and gives up when `ctx` ends:
 
 ```go
-file, _ := os.Create("recording.ogg")
-rec, _ := voice.NewRecorder(file)
-conn, err := voice.Join(ctx, client, guildID, channelID,
-	voice.WithReceiver(func(p *voice.Packet) {
-		if p.UserID == userID { // one recording per person
-			rec.Write(p)
-		}
-	}),
-	voice.WithVideoReceiver(func(p *voice.Picture) {
-		log.Println(p.UserID, p.Codec, len(p.Data), "bytes")
-	}),
-)
+short, cancel := context.WithTimeout(ctx, 10*time.Second)
+defer cancel()
+
+if err := voice.EntersState(short, connection, voice.VoiceConnectionStatus.Ready); err != nil {
+	log.Println("it is not back after 10 seconds")
+}
 ```
 
-Without these options the bot downloads nothing. **Ask people before you record them**, in many countries it is illegal otherwise.
+## On a stage
+
+On a [stage](Channels#stages), the bot begins as a listener. The player waits until it may speak. As a moderator, or with an invitation, it can do that at once. Otherwise it raises its hand:
+
+```go
+me := guild.Members.Me().Voice()
+if err := me.SetSuppressed(ctx, false); err != nil {
+	me.SetRequestToSpeak(ctx, true)
+}
+```
 
 ## Encrypted channels
 
-If a server has turned on end-to-end encryption, **everything works the same**. fluxergo encrypts and decrypts on its own, `conn.Encrypted()` tells you whether it is on.
-
-Good to know: the Fluxer instance hands out the key. So the voice server cannot listen in, but the operator of the instance could.
-
-## Stages
-
-On a stage the bot starts as a listener, and `Play` returns `voice.ErrListener`.
+If a server has turned on end-to-end encryption, you do not have to do anything. fluxergo encrypts and decrypts by itself:
 
 ```go
-if err := conn.BecomeSpeaker(ctx); err != nil { // needs moderator permissions or an invitation
-	conn.RaiseHand(ctx) // otherwise: raise your hand and wait for a moderator
+if connection.Encrypted() {
+	log.Println("this conversation is encrypted")
 }
 ```
 
-## Also useful
+Good to know: the Fluxer instance hands out the key. So the voice server cannot listen in, but the operator of the instance could.
 
-| Action | Call |
-| ------ | ---- |
-| Switch channels | `conn.Move(ctx, channelID)`, whatever is playing continues there |
-| Mute | `conn.SetMute(ctx, true)` |
-| Notice when it is over | `<-conn.Done()`, the reason is in `conn.Err()` |
+## Fluxer's new voice server
 
-With fluxergo, calls always go through the voice server. If you want to build a direct connection between two users yourself, use `VoiceUpdate.P2P`, `client.SendVoiceSignal` and `Events.VoiceSignal`.
+Today, Fluxer uses LiveKit for voice, and so does this module. Fluxer is working on a voice server of its own, which will replace it.
+
+> **Bots cannot join calls on the new voice server.** Fluxer refuses them there, and fluxergo cannot change that. `JoinVoiceChannel` then returns an error. On self-hosted instances, LiveKit is still the default.
+
+This module does not support the new server yet, neither for bots nor for user accounts.
+
+**In Fluxer's documentation:** [voice](https://docs.fluxer.com/voice/).
 
 ---
 
-Next: [The full API](REST-API)
+Next: [Audio player](Audio-Player)

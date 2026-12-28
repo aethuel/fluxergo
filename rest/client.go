@@ -2,7 +2,6 @@
 package rest
 
 import (
-	"bytes"
 	"context"
 	"encoding/json/v2"
 	"errors"
@@ -10,13 +9,15 @@ import (
 	"io"
 	"math/rand/v2"
 	"net/http"
+	"net/http/httptrace"
 	"net/url"
-	"reflect"
-	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"time"
+
+	"github.com/aethuel/fluxergo/internal/listeners"
 )
 
 //go:generate go run ../internal/gen
@@ -45,32 +46,46 @@ func Anonymous() Auth { return Auth{} }
 
 // Client calls the REST API. It is safe for concurrent use.
 type Client struct {
-	// HTTP performs the requests.
+	// HTTP performs the requests, see Options.HTTP.
 	HTTP *http.Client
-	// GlobalRateLimit is the total number of requests per second. 0 means 50, like the
-	// server; a negative value disables the limit. Set it before the first request.
-	GlobalRateLimit int
 
-	auth     Auth
-	instance string
-	limit    limiter
+	options   Options
+	auth      atomic.Pointer[Auth]
+	instance  string
+	limit     limiter
+	listeners [eventCount]listeners.List
 
 	endpoints atomic.Pointer[Endpoints]
 	discover  chan struct{} // slot for one discovery request
 }
 
+// DefaultInstance is the address where the official instance serves its discovery.
+const DefaultInstance = "https://api.fluxer.app"
+
 // New creates a client for an instance, e.g. "https://api.fluxer.app".
-func New(instance string, auth Auth) *Client {
-	return &Client{HTTP: sharedHTTP(), auth: auth, instance: strings.TrimRight(instance, "/"), discover: make(chan struct{}, 1)}
+func New(instance string, auth Auth, options ...Options) *Client {
+	c := &Client{instance: strings.TrimRight(instance, "/"), discover: make(chan struct{}, 1)}
+	if len(options) > 0 {
+		c.options = options[0]
+	}
+	if c.HTTP = c.options.HTTP; c.HTTP == nil {
+		c.HTTP = sharedHTTP()
+	}
+	c.limit.options, c.limit.waits = &c.options, func(d *RateLimitData) { report(c, Events.RateLimited, d) }
+	c.SetAuth(auth)
+	return c
 }
 
 // NewAt creates a client for a known API address, which saves the discovery.
 // Endpoints then only knows this one address.
-func NewAt(api string, auth Auth) *Client {
-	c := New(api, auth)
+func NewAt(api string, auth Auth, options ...Options) *Client {
+	c := New(api, auth, options...)
 	c.endpoints.Store(&Endpoints{APIPublic: c.instance})
 	return c
 }
+
+// SetAuth changes who the client is.
+func (c *Client) SetAuth(auth Auth) { c.auth.Store(&auth) }
 
 var sharedHTTP = sync.OnceValue(func() *http.Client {
 	t, ok := http.DefaultTransport.(*http.Transport)
@@ -79,9 +94,11 @@ var sharedHTTP = sync.OnceValue(func() *http.Client {
 	}
 	t = t.Clone()
 	t.MaxIdleConnsPerHost = 64 // the default is 2: parallel handlers would constantly reconnect
-	t.ResponseHeaderTimeout = 30 * time.Second
 	return &http.Client{Transport: t}
 })
+
+// IsDefaultHTTP reports whether the client uses the HTTP client everybody gets who does not bring one.
+func (c *Client) IsDefaultHTTP() bool { return c.HTTP == sharedHTTP() }
 
 // Endpoints are the addresses from the instance's discovery.
 type Endpoints struct {
@@ -96,7 +113,11 @@ type Endpoints struct {
 	Webapp    string `json:"webapp"`
 
 	tagless bool // users have no numbers
+	ahead   bool // see UploadAttachments
 }
+
+// Known returns the addresses if the client has asked for them already, and otherwise nil.
+func (c *Client) Known() *Endpoints { return c.endpoints.Load() }
 
 // Endpoints queries the discovery and remembers the result.
 func (c *Client) Endpoints(ctx context.Context) (*Endpoints, error) {
@@ -116,7 +137,7 @@ func (c *Client) Endpoints(ctx context.Context) (*Endpoints, error) {
 	if err != nil || req.URL.Host == "" {
 		return nil, fmt.Errorf("fluxer: %q is no address like https://chat.example.org", c.instance)
 	}
-	res, err := c.HTTP.Do(req)
+	res, err := c.send(req)
 	if err != nil {
 		return nil, err
 	}
@@ -129,6 +150,7 @@ func (c *Client) Endpoints(ctx context.Context) (*Endpoints, error) {
 		Features  struct {
 			TagStyle string `json:"tag_style"`
 			Identity string `json:"account_identity"`
+			Ahead    bool   `json:"presigned_attachment_uploads"`
 		} `json:"features"`
 	}
 	if err := json.UnmarshalRead(res.Body, &doc); err != nil {
@@ -138,117 +160,313 @@ func (c *Client) Endpoints(ctx context.Context) (*Endpoints, error) {
 		return nil, errors.New("fluxer: discovery without an API address")
 	}
 	doc.Endpoints.tagless = doc.Features.TagStyle == "none" || doc.Features.Identity == "username"
+	doc.Endpoints.ahead = doc.Features.Ahead
 	c.endpoints.Store(&doc.Endpoints)
 	return &doc.Endpoints, nil
 }
 
-// Operation describes an API operation.
+// Operation describes an API operation. All of them are in Ops.
 type Operation struct {
 	ID     string
 	Method string
 	Route  string // with placeholders, e.g. /channels/{channel_id}
+	Major  string // the server counts this placeholder separately, e.g. channel_id
 }
 
 // Request is a single call of an operation.
 type Request struct {
-	Op    *Operation
-	Path  string // route with values filled in, and the query
-	Major string // guild, channel or webhook: the server counts each ID separately
-	Body  any    // sent as JSON
-	Form  bool   // send Body as a form instead
+	Op *Operation
+	// Args are the values for the placeholders of the route, in order.
+	Args  []string
+	Query url.Values
+
+	Path  string // instead of Args and Query: the finished path
+	Major string // same here: the value of Op.Major
+
+	Body  any  // sent as JSON
+	Form  bool // send Body as a form instead
 	Files []File
 	Raw   bool // send Files[0] as the plain body
 	// Out is where the response goes: a pointer to the JSON type or an *io.ReadCloser
 	// that receives the response unread. Nil discards it.
 	Out any
+	// Repeatable: sending it twice does no harm, so it may be repeated when the connection breaks. Requests that create
+	// something are otherwise only sent once.
+	Repeatable bool
 }
 
-const maxAttempts = 4
+// target is the path and the part of it that has a limit of its own.
+func (r *Request) target() (path, major string, err error) {
+	if r.Path != "" {
+		return r.Path, r.Major, nil
+	}
+	var p Path
+	rest, args := r.Op.Route, r.Args
+	for {
+		text, after, found := strings.Cut(rest, "{")
+		p.Lit(text)
+		if !found {
+			break
+		}
+		name, next, _ := strings.Cut(after, "}")
+		if len(args) == 0 || args[0] == "" {
+			return "", "", fmt.Errorf("fluxer: %s: %s is missing", r.Op.ID, name)
+		}
+		p.Arg(args[0])
+		if name == r.Op.Major {
+			major = args[0]
+		}
+		rest, args = next, args[1:]
+	}
+	if len(r.Query) > 0 {
+		p.Lit("?" + r.Query.Encode())
+	}
+	return p.String(), major, nil
+}
+
+const defaultRetries = 3
+
+// Whoever asks for more time than this is not just briefly overloaded.
+const patience = 10 * time.Second
 
 var userAgent = []string{"fluxergo"}
 
 // Without this, user accounts see no threads and roles silently lose newer permissions.
 var features = []string{"view_channel_members_permission,channel_threads,stage_channels,polls"}
 
-// Do performs a request, waits for rate limits and retries on 429 and, where
-// safe, on short server outages.
+// Do performs a request and waits for its rate limits. See Options for what it repeats.
 func (c *Client) Do(ctx context.Context, r *Request) error {
-	e, err := c.Endpoints(ctx)
+	if _, err := c.Endpoints(ctx); err != nil {
+		return err
+	}
+	path, major, err := r.target()
 	if err != nil {
 		return err
 	}
-	target := e.APIPublic + "/v1" + r.Path
 	b, err := newBody(r)
 	if err != nil {
 		return fmt.Errorf("fluxer: %s: %w", r.Op.ID, err)
 	}
-	var last error
-	var leave func()
-	for attempt := 1; ; {
-		t, err := c.limit.acquire(ctx, r.Op, r.Major, c.GlobalRateLimit)
-		if err != nil {
-			return errors.Join(err, last)
-		}
-		req, err := http.NewRequestWithContext(ctx, r.Op.Method, target, nil)
-		if err != nil {
-			c.limit.release(&t, nil, nil)
-			return err
-		}
+	x := &exchange{client: c, op: r.Op, path: path, major: major, prepare: func(req *http.Request) {
 		b.attach(req)
-		if c.auth.sign != nil {
-			req.Header.Set("Authorization", c.auth.sign(r.Op.Method, r.Op.Route, b.json))
-		} else if c.auth.header != "" {
-			req.Header.Set("Authorization", c.auth.header)
-		}
-		req.Header["User-Agent"] = userAgent
+		c.sign(req, r.Op, b.json)
 		req.Header["X-Fluxer-Features"] = features
 		if reason, ok := ctx.Value(reasonKey{}).(string); ok {
 			req.Header.Set("X-Audit-Log-Reason", url.PathEscape(reason))
 		}
-		res, err := c.HTTP.Do(req)
-		if err != nil {
-			c.limit.release(&t, nil, nil)
-			var ue *url.Error
-			if errors.As(err, &ue) { // the address may contain secret tokens
-				ue.URL = r.Op.Route
-			}
-			return err
-		}
-		if res.StatusCode < 300 {
-			c.limit.release(&t, res.Header, nil)
-			return readResult(res, r.Out, c.DecodeOptions())
-		}
+	}}
+	repeatable := r.Repeatable || r.Op.Method != http.MethodPost
+	res, err := x.run(ctx, repeatable, b.rewind)
+	if err != nil {
+		return err
+	}
+	return readResult(res, r.Out, c.DecodeOptions())
+}
 
-		apiErr := readError(res)
-		single := c.limit.release(&t, res.Header, apiErr)
-		last = apiErr
-		limited := res.StatusCode == http.StatusTooManyRequests // acquire waits, or lineUp below
-		outage := res.StatusCode >= 502 && res.StatusCode <= 504 && r.Op.Method != http.MethodPost
-		if !limited && (!outage || attempt == maxAttempts) || !b.rewind() {
-			return apiErr
+func (c *Client) sign(req *http.Request, op *Operation, body []byte) {
+	auth := c.auth.Load()
+	if auth.sign != nil {
+		req.Header.Set("Authorization", auth.sign(op.Method, op.Route, body))
+	} else if auth.header != "" {
+		req.Header.Set("Authorization", auth.header)
+	}
+}
+
+// exchange is a request with everything it takes to get an answer.
+type exchange struct {
+	client      *Client
+	op          *Operation
+	path, major string
+	prepare     func(*http.Request)
+	tries       int
+	leave       func() // the line for its address, see inOrder
+}
+
+// run repeats the request after a rate limit and, where that is safe, after a short outage.
+func (x *exchange) run(ctx context.Context, repeatable bool, rewind func(context.Context) bool) (*http.Response, error) {
+	c := x.client
+	var last error
+	var leave func()
+	defer x.stepOut()
+	for attempt := 1; ; {
+		res, e, single, err := x.once(ctx)
+		if err != nil {
+			if !repeatable || !broken(err) || attempt > c.options.retries() || !rewind(ctx) {
+				return nil, errors.Join(err, last)
+			}
+			if wait := x.backoff(attempt, 0); wait < 0 || sleep(ctx, wait) != nil {
+				return nil, errors.Join(err, last)
+			}
+			last = nil
+			attempt++
+			continue
+		}
+		if e == nil {
+			return res, nil
+		}
+		last = e
+		limited := e.Status == http.StatusTooManyRequests // acquire waits, or lineUp below
+		outage := e.Status >= 502 && e.Status <= 504 && repeatable && e.RetryAfter <= patience
+		if !limited && (!outage || attempt > c.options.retries()) || !rewind(ctx) {
+			return nil, e
 		}
 		if single {
-			free := time.Now().Add(apiErr.RetryAfter)
-			if err := inTime(ctx, apiErr.RetryAfter); err != nil {
-				return errors.Join(err, apiErr)
+			x.stepOut() // the others ask themselves, they may not want to wait that long
+			info := &RateLimitData{Method: x.op.Method, Route: x.op.Route, MajorParameter: x.major, RetryAfter: e.RetryAfter + c.options.Offset, Code: e.Code}
+			free := time.Now().Add(info.RetryAfter)
+			if err := c.limit.check(ctx, info); err != nil {
+				return nil, errors.Join(err, e)
 			}
 			if leave == nil {
-				if leave, err = c.limit.lineUp(ctx, r.Op.Method+r.Path+apiErr.Code); err != nil {
-					return errors.Join(err, apiErr)
+				if leave, err = c.limit.lineUp(ctx, x.op.Method+x.path+e.Code); err != nil {
+					return nil, errors.Join(err, e)
 				}
 				defer leave()
 			}
 			if err := sleep(ctx, time.Until(free)); err != nil {
-				return errors.Join(err, apiErr)
+				return nil, errors.Join(err, e)
 			}
 		}
 		if outage {
-			if err := sleep(ctx, time.Duration(attempt)*(250*time.Millisecond+rand.N(250*time.Millisecond))); err != nil {
-				return errors.Join(err, apiErr)
+			wait := x.backoff(attempt, e.Status)
+			if wait < 0 {
+				return nil, e
+			}
+			if err := sleep(ctx, max(wait, e.RetryAfter)); err != nil {
+				return nil, errors.Join(err, e)
 			}
 			attempt++
 		}
 	}
+}
+
+func (x *exchange) backoff(attempt, status int) time.Duration {
+	if choose := x.client.options.RetryBackoff; choose != nil {
+		return choose(&APIRequest{Method: x.op.Method, Path: masked(x.path, x.op.Route), Route: x.op.Route, Retries: attempt - 1}, status)
+	}
+	return backoff(attempt)
+}
+
+func backoff(attempt int) time.Duration {
+	return time.Duration(attempt) * (250*time.Millisecond + rand.N(250*time.Millisecond))
+}
+
+// broken reports whether the connection failed after it was up. A server that refuses connections is down, trying again at
+// once would not help.
+func broken(err error) bool {
+	return errors.Is(err, ErrTimeout) || errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, syscall.ECONNRESET) || errors.Is(err, syscall.EPIPE)
+}
+
+// inOrder lets changes at the same address go out one after another, in the order of the calls, as in discord.js. Otherwise two
+// messages to a channel could arrive the wrong way round.
+func (x *exchange) inOrder(ctx context.Context) (err error) {
+	if x.leave != nil || x.op.Method == http.MethodGet {
+		return nil
+	}
+	address, _, _ := strings.Cut(x.path, "?")
+	x.leave, err = x.client.limit.lineUp(ctx, address)
+	return err
+}
+
+func (x *exchange) stepOut() {
+	if x.leave != nil {
+		x.leave()
+		x.leave = nil
+	}
+}
+
+// once waits for a free slot and sends the request. single: the server refused only this one, see lineUp.
+func (x *exchange) once(ctx context.Context) (res *http.Response, e *Error, single bool, err error) {
+	c := x.client
+	t, err := c.limit.acquire(ctx, x.op, x.major, x.leave != nil)
+	if err != nil {
+		return nil, nil, false, err
+	}
+	err = x.inOrder(ctx)
+	var req *http.Request
+	if err == nil {
+		req, err = http.NewRequestWithContext(ctx, x.op.Method, c.api()+"/v1"+x.path, nil)
+	}
+	if err != nil {
+		c.limit.release(&t, nil, nil)
+		return nil, nil, false, err
+	}
+	req.Header["User-Agent"] = c.options.agent()
+	for name, values := range c.options.Headers {
+		req.Header[http.CanonicalHeaderKey(name)] = values
+	}
+	x.prepare(req)
+	res, err = c.send(req)
+	if err != nil {
+		c.limit.release(&t, nil, nil)
+		if ue, ok := errors.AsType[*url.Error](err); ok { // the address may contain secret tokens
+			ue.URL = x.op.Route
+		}
+		return nil, nil, false, err
+	}
+	c.answered(x, res)
+	if res.StatusCode < 300 {
+		c.limit.release(&t, res.Header, nil)
+		return res, nil, false, nil
+	}
+	e = readError(res)
+	e.Method, e.Route = x.op.Method, x.op.Route
+	return res, e, c.limit.release(&t, res.Header, e), nil
+}
+
+func (c *Client) api() string {
+	if c.options.API != "" {
+		return strings.TrimRight(c.options.API, "/")
+	}
+	return c.endpoints.Load().APIPublic
+}
+
+// ErrTimeout: a request was sent, but no answer came in time, see Options.Timeout.
+var ErrTimeout = errors.New("fluxer: no answer from the server")
+
+type waitingBody struct {
+	io.ReadCloser
+	done context.CancelCauseFunc
+}
+
+func (b waitingBody) Close() error {
+	defer b.done(nil)
+	return b.ReadCloser.Close()
+}
+
+// send counts the time from when everything is sent, so large files may take as long as they need.
+func (c *Client) send(req *http.Request) (*http.Response, error) {
+	limit := c.options.timeout()
+	if limit <= 0 {
+		return c.HTTP.Do(req)
+	}
+	ctx, cancel := context.WithCancelCause(req.Context())
+	var mu sync.Mutex
+	var timer *time.Timer
+	stop := func() {
+		if timer != nil {
+			timer.Stop()
+		}
+	}
+	trace := &httptrace.ClientTrace{WroteRequest: func(httptrace.WroteRequestInfo) {
+		mu.Lock()
+		defer mu.Unlock()
+		stop()
+		timer = time.AfterFunc(limit, func() { cancel(ErrTimeout) })
+	}}
+	res, err := c.HTTP.Do(req.WithContext(httptrace.WithClientTrace(ctx, trace)))
+	mu.Lock()
+	stop()
+	mu.Unlock()
+	if err != nil {
+		if errors.Is(context.Cause(ctx), ErrTimeout) {
+			err = fmt.Errorf("%w within %s", ErrTimeout, limit)
+		}
+		cancel(nil)
+		return nil, err
+	}
+	res.Body = waitingBody{res.Body, cancel}
+	return res, nil
 }
 
 func sleep(ctx context.Context, d time.Duration) error {
@@ -289,136 +507,4 @@ type reasonKey struct{}
 // WithReason sets a reason that shows up in the guild's audit log.
 func WithReason(ctx context.Context, reason string) context.Context {
 	return context.WithValue(ctx, reasonKey{}, reason)
-}
-
-// Error is an error response of the API.
-type Error struct {
-	Status     int           `json:"-"`
-	Code       string        `json:"code"`
-	Message    string        `json:"message"`
-	Fields     []FieldError  `json:"errors"`
-	Global     bool          `json:"global"`
-	RetryAfter time.Duration `json:"-"` // only with 429
-	// Extra holds further details of some errors, e.g. "ticket" for
-	// IP_AUTHORIZATION_REQUIRED.
-	Extra map[string]Raw `json:",embed"`
-}
-
-// FieldError tells which field of a request is invalid.
-type FieldError struct {
-	Path    string `json:"path"`
-	Code    string `json:"code"`
-	Message string `json:"message"`
-}
-
-func (e *Error) Error() string {
-	var s strings.Builder
-	fmt.Fprintf(&s, "fluxer: HTTP %d %s: %s", e.Status, e.Code, e.Message)
-	for _, f := range e.Fields {
-		fmt.Fprintf(&s, " [%s: %s]", f.Path, f.Message)
-	}
-	return s.String()
-}
-
-func readError(res *http.Response) *Error {
-	defer func() { _ = res.Body.Close() }()
-	data, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20))
-	e := &Error{}
-	// If the body is not JSON (proxy error page), the status is enough.
-	_ = json.Unmarshal(data, e)
-	e.Status = res.StatusCode
-	if res.StatusCode == http.StatusTooManyRequests {
-		var b struct {
-			RetryAfter float64 `json:"retry_after"`
-		}
-		_ = json.Unmarshal(data, &b)
-		if b.RetryAfter == 0 {
-			b.RetryAfter, _ = strconv.ParseFloat(res.Header.Get("Retry-After"), 64)
-		}
-		e.RetryAfter = max(time.Duration(b.RetryAfter*float64(time.Second)), 50*time.Millisecond)
-		e.Global = e.Global || res.Header.Get("X-RateLimit-Scope") == "global"
-	}
-	return e
-}
-
-type body struct {
-	json        []byte
-	contentType string
-	files       []File
-	form        url.Values
-	starts      []int64
-	raw         bool
-}
-
-func newBody(r *Request) (*body, error) {
-	b := &body{files: r.Files, raw: r.Raw}
-	if v := reflect.ValueOf(r.Body); v.Kind() == reflect.Pointer && v.IsNil() {
-		b.json, b.contentType = []byte("{}"), "application/json" // details omitted
-	} else if r.Body != nil {
-		data, err := json.Marshal(r.Body)
-		if err != nil {
-			return nil, err
-		}
-		b.json, b.contentType = data, "application/json"
-	}
-	if r.Form {
-		if err := b.toForm(); err != nil {
-			return nil, err
-		}
-	}
-	for _, f := range r.Files {
-		start := int64(-1)
-		if s, ok := f.Reader.(io.Seeker); ok {
-			start, _ = s.Seek(0, io.SeekCurrent)
-		}
-		b.starts = append(b.starts, start)
-	}
-	return b, nil
-}
-
-func (b *body) toForm() error {
-	var fields map[string]Raw
-	if err := json.Unmarshal(b.json, &fields); err != nil {
-		return err
-	}
-	b.form = url.Values{}
-	for k, v := range fields {
-		text := string(v)
-		if v.Kind() == '"' {
-			if err := json.Unmarshal(v, &text); err != nil {
-				return err
-			}
-		}
-		b.form.Set(k, text)
-	}
-	return nil
-}
-
-func (b *body) attach(req *http.Request) {
-	if len(b.files) == 0 && b.form == nil {
-		if b.json != nil {
-			req.Header.Set("Content-Type", b.contentType)
-			req.Body = io.NopCloser(bytes.NewReader(b.json))
-			req.ContentLength = int64(len(b.json))
-			req.GetBody = func() (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(b.json)), nil }
-		}
-		return
-	}
-	if b.raw {
-		b.file(req)
-		return
-	}
-	b.multipart(req)
-}
-
-func (b *body) rewind() bool {
-	for i, f := range b.files {
-		if b.starts[i] < 0 {
-			return false
-		}
-		if _, err := f.Reader.(io.Seeker).Seek(b.starts[i], io.SeekStart); err != nil {
-			return false
-		}
-	}
-	return true
 }

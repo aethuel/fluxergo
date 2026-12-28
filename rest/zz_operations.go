@@ -8,7 +8,1488 @@ import (
 	"strconv"
 )
 
-var opAbortMultipartMessageAttachmentUploads = Operation{ID: "abort_multipart_message_attachment_uploads", Method: "POST", Route: "/channels/{channel_id}/attachments/abort"}
+// Ops are all operations of the API, see Request.Op.
+var Ops = struct {
+	AbortMultipartMessageAttachmentUploads,
+	AcceptInvite,
+	AcceptOperatorPassOffer,
+	AcceptOrUpdateFriendRequest,
+	AcceptUpdatedTerms,
+	AckBulkMessages,
+	AckReadStates,
+	AcknowledgeMessage,
+	AcknowledgePins,
+	AddCurrentGuildMemberRole,
+	AddGroupDMRecipient,
+	AddGuildMemberRole,
+	AddReaction,
+	AddThreadMember,
+	ApplyEmailChange,
+	ApplyForDiscovery,
+	AuthenticateWithWebAuthn,
+	AuthorizeBlueskyConnection,
+	AuthorizeIPAddress,
+	AuthorizeOauthConnection,
+	BanGuildMember,
+	BootFavoriteItems,
+	BulkCreateGuildEmojis,
+	BulkCreateGuildStickers,
+	BulkDeleteMessages,
+	BulkDeleteMyMessages,
+	BulkDeleteMyMessagesInChannel,
+	BulkDeleteMyMessagesInGuild,
+	BulkDeleteUserOauth2Authorizations,
+	BulkIgnoreFriendRequests,
+	BulkListChannelMessages,
+	BulkUnfavoriteItems,
+	CancelBulkMessageDeletion,
+	CancelDonationWithLink,
+	CancelHandoff,
+	CancelPasskeyBridge,
+	CancelPendingSubscriptionChange,
+	CancelSubscription,
+	ChangeSubscriptionBillingCycle,
+	CheckInstanceSetupToken,
+	CheckUsernameTagAvailability,
+	ClaimAccount,
+	ClaimAppStoreTransaction,
+	ClaimGooglePlayPurchase,
+	ClearChannelReadState,
+	CloneGuildEmoji,
+	CloneGuildSticker,
+	CompleteHandoff,
+	CompleteMultipartMessageAttachmentUploads,
+	CompletePasskeyBridge,
+	CompletePasswordChange,
+	CompleteSSO,
+	CompleteWebAuthnMigration,
+	ConfirmEmailVerification,
+	CreateAccountHandoff,
+	CreateAppAttestChallenge,
+	CreateAttachmentToken,
+	CreateChannelInvite,
+	CreateCheckoutSession,
+	CreateCustomerPortal,
+	CreateDonationCheckout,
+	CreateDSAReport,
+	CreateForumTag,
+	CreateGiftCheckoutSession,
+	CreateGuild,
+	CreateGuildChannel,
+	CreateGuildEmoji,
+	CreateGuildRole,
+	CreateGuildSoundboardSound,
+	CreateGuildSticker,
+	CreateMemeFromMessage,
+	CreateMemeFromURL,
+	CreateOauthApplication,
+	CreateOperatorPassCheckout,
+	CreateOperatorPassOffer,
+	CreateOriginHandoff,
+	CreatePlayIntegrityChallenge,
+	CreatePrivateChannel,
+	CreateRecoveryKit,
+	CreateStageInstance,
+	CreateStreamPreviewUploadURL,
+	CreateTheme,
+	CreateUserGiftLink,
+	CreateUserGiftLinks,
+	CreateVoiceFluxerVoiceOutcomeReport,
+	CreateVoiceFluxerVoiceServerCheck,
+	CreateVoiceJoin,
+	CreateVoiceP2pConnectionReports,
+	CreateWebhook,
+	CrosspostMessage,
+	DebugUnfurl,
+	DeclineOperatorPassOffer,
+	DeleteChannel,
+	DeleteChannelPermissionOverwrite,
+	DeleteConnection,
+	DeleteCurrentUserAccount,
+	DeleteEntranceSound,
+	DeleteFavoriteMeme,
+	DeleteForumTag,
+	DeleteGuild,
+	DeleteGuildEmoji,
+	DeleteGuildRole,
+	DeleteGuildSoundboardSound,
+	DeleteGuildSticker,
+	DeleteInvite,
+	DeleteLegacySound,
+	DeleteMention,
+	DeleteMessage,
+	DeleteMessageAttachment,
+	DeleteMobilePushDevice,
+	DeleteOauthApplication,
+	DeleteStageInstance,
+	DeleteStreamPreview,
+	DeleteUserGiftLink,
+	DeleteUserOauth2Authorization,
+	DeleteVoiceNode,
+	DeleteWebAuthnCredential,
+	DeleteWebhook,
+	DeleteWebhookMessage,
+	DeleteWebhookWithToken,
+	DenyHandoff,
+	DisableCurrentUserAccount,
+	DisableTOTPMFA,
+	DownloadAdminSignedFile,
+	DownloadBillingDocument,
+	DownloadDataHarvestArchive,
+	EditDiscoveryApplication,
+	EditMessage,
+	EditWebhookMessage,
+	EnableTOTPMFA,
+	EndCall,
+	EndPoll,
+	EndPremiumGracePeriod,
+	ExchangeOauth2Token,
+	ExecuteGithubWebhook,
+	ExecuteInstatusWebhook,
+	ExecuteLibredeskWebhook,
+	ExecuteSlackWebhook,
+	ExecuteWebhook,
+	FavoriteItem,
+	FollowChannel,
+	ForgetAuthorizedIPs,
+	ForgotPassword,
+	GetAccountHandoffChallenge,
+	GetBackupCodesMFA,
+	GetCallEligibility,
+	GetChannel,
+	GetChannelFollowerStats,
+	GetChannelPostData,
+	GetChannelSlowmodeState,
+	GetClientGeolocation,
+	GetCurrentGuildMember,
+	GetCurrentSubscriptionPrice,
+	GetCurrentUser,
+	GetCurrentUserApplications,
+	GetCurrentUserOauth2,
+	GetCurrentUserSettings,
+	GetCurrentUserVoiceState,
+	GetDataHarvestDownloadURL,
+	GetDataHarvestStatus,
+	GetDiscoveryChannelPreview,
+	GetDiscoveryStatus,
+	GetEmojiMetadata,
+	GetEmojiSource,
+	GetExperiments,
+	GetFavoriteItem,
+	GetFavoriteMeme,
+	GetFavoritesState,
+	GetFeaturedGIFs,
+	GetFeaturedKlipy,
+	GetFeaturedTenor,
+	GetGatewayBot,
+	GetGIFsSearchSuggestions,
+	GetGiftCode,
+	GetGuild,
+	GetGuildBan,
+	GetGuildMember,
+	GetGuildRoleMemberCounts,
+	GetGuildSoundboardSound,
+	GetGuildVanityURL,
+	GetHandoffInfo,
+	GetHandoffStatus,
+	GetHandoffStatusWithSecret,
+	GetInvite,
+	GetKlipySearchSuggestions,
+	GetLatestDataHarvest,
+	GetMessage,
+	GetMessageCrosspostSource,
+	GetNoteOnUser,
+	GetOauth2Userinfo,
+	GetOauthApplication,
+	GetOauthApplicationsMe,
+	GetOperatorPassCertificate,
+	GetOperatorPassCertificatePdf,
+	GetOperatorPassLatestRelease,
+	GetOperatorPassListing,
+	GetOperatorPassOffer,
+	GetOperatorPassState,
+	GetOperatorPassWall,
+	GetPasskeyBridgeOptions,
+	GetPremiumState,
+	GetPriceIDs,
+	GetPublicApplication,
+	GetRecoveryKitStatus,
+	GetReportFlow,
+	GetSelfServeRefundEligibility,
+	GetSoundboardSoundGuild,
+	GetSSOStatus,
+	GetStageInstance,
+	GetStickerMetadata,
+	GetStickerSource,
+	GetStoreBillingContext,
+	GetStreamPreview,
+	GetSudoWebAuthnAuthenticationOptions,
+	GetTenorSearchSuggestions,
+	GetThreadMember,
+	GetTrendingGIFs,
+	GetTrendingKlipy,
+	GetTrendingTenor,
+	GetUserByID,
+	GetUserProfile,
+	GetUserVoiceState,
+	GetUsernameAvailability,
+	GetUsernameSuggestions,
+	GetVoiceNode,
+	GetWebAuthnAuthenticationOptions,
+	GetWebAuthnMFAOptions,
+	GetWebAuthnMigration,
+	GetWebAuthnMigrationRegistrationOptions,
+	GetWebAuthnRegistrationOptions,
+	GetWebhook,
+	GetWebhookMessage,
+	GetWebhookWithToken,
+	GetWellKnownFluxer,
+	IdentifyAccount,
+	IndicateTyping,
+	InitiateConnection,
+	InitiateHandoff,
+	IntrospectOauth2Token,
+	JoinDiscoveryGuild,
+	JoinOperatorPassLabs,
+	JoinThread,
+	JoinVisitedGuild,
+	LeaveGuild,
+	LeaveGuildVisit,
+	LeaveThread,
+	ListAuthSessions,
+	ListBillingDocuments,
+	ListChannelInvites,
+	ListChannelWebhooks,
+	ListConnections,
+	ListCurrentUserNotes,
+	ListDefaultSoundboardSounds,
+	ListDiscoveryCategories,
+	ListEntranceSounds,
+	ListFavoriteItems,
+	ListFavoriteMemes,
+	ListGuildActiveThreads,
+	ListGuildAuditLogs,
+	ListGuildBans,
+	ListGuildChannels,
+	ListGuildEmojis,
+	ListGuildInvites,
+	ListGuildMembers,
+	ListGuildRoles,
+	ListGuildSoundboardSounds,
+	ListGuildStickers,
+	ListGuildWebhooks,
+	ListGuilds,
+	ListInstanceBadges,
+	ListJoinedPrivateArchivedThreads,
+	ListLegacySounds,
+	ListMentionsForCurrentUser,
+	ListMessages,
+	ListMobilePushDevices,
+	ListMyGuildVisits,
+	ListOperatorPassPurchases,
+	ListOperatorPasses,
+	ListPinnedMessages,
+	ListPlutoniumWithdrawals,
+	ListPollAnswerVoters,
+	ListPrivateArchivedThreads,
+	ListPrivateChannels,
+	ListPublicArchivedThreads,
+	ListPushSubscriptions,
+	ListReactionUsers,
+	ListReactionUsersV2,
+	ListRTCRegions,
+	ListSavedMessages,
+	ListStorePurchases,
+	ListSudoMFAMethods,
+	ListThreadMembers,
+	ListUserApplications,
+	ListUserGifts,
+	ListUserOauth2Authorizations,
+	ListUserRelationships,
+	ListWebAuthnCredentials,
+	LoginUser,
+	LoginWithTOTP,
+	LoginWithWebAuthnMFA,
+	LogoutAllSessions,
+	LogoutUser,
+	ManageDonation,
+	MarkMentionsRead,
+	MatchVoicePublicKey,
+	PinDirectMessageChannel,
+	PinMessage,
+	PlayEntranceSound,
+	PollIPAuthorization,
+	PreloadMessagesForChannels,
+	PreloadMessagesForChannelsAlt,
+	PreviewProfileBadges,
+	PreviewVoiceJoin,
+	ProvideOauth2Consent,
+	PublishVoicePublicKey,
+	PurgePersonalNotesMessages,
+	ReactivateSubscription,
+	RecoverAccount,
+	RedeemAccountHandoff,
+	RedeemDonationMagicLink,
+	RedeemGiftCode,
+	RedeemOriginHandoff,
+	RedeemPasskeyBridgeLogin,
+	RedeemPasskeyBridgeSudo,
+	RedeemSignInLink,
+	RefreshAttachmentURLs,
+	RegenerateBackupCodesChallenge,
+	RegisterAccount,
+	RegisterAppAttestKey,
+	RegisterGIFsShare,
+	RegisterKlipyShare,
+	RegisterMobilePushDevice,
+	RegisterTenorShare,
+	RegisterWebAuthnCredential,
+	RejoinVisionaryGuild,
+	ReleaseStorePurchase,
+	RemoveAgeRange,
+	RemoveAllReactions,
+	RemoveAllReactionsForEmoji,
+	RemoveCurrentGuildMemberRole,
+	RemoveGroupDMRecipient,
+	RemoveGuildMember,
+	RemoveGuildMemberRole,
+	RemoveOwnReaction,
+	RemoveReaction,
+	RemoveRelationship,
+	RemoveThreadMember,
+	RenameEntranceSound,
+	ReorderConnections,
+	RequestBouncedEmailReplacement,
+	RequestBulkMessageDeletion,
+	RequestDataHarvest,
+	RequestDonationMagicLink,
+	RequestFilteredDataHarvest,
+	RequestNewEmailAddress,
+	RequestPresignedMessageAttachmentUploads,
+	ResendBackupCodesChallenge,
+	ResendBouncedEmailReplacementCode,
+	ResendIPAuthorization,
+	ResendNewEmailConfirmation,
+	ResendOriginalEmailConfirmation,
+	ResendPasswordChangeCode,
+	ResendVerificationEmail,
+	ResetBotToken,
+	ResetClientSecret,
+	ResetCurrentUserPremiumState,
+	ResetOperatorPassCertificateLink,
+	ResetPassword,
+	ResetRoleHoistPositions,
+	ResolveGIFURLs,
+	RestoreFavoriteFile,
+	RevertEmailChange,
+	RevokeAdminAccess,
+	RevokeOauth2Token,
+	RingCallRecipients,
+	RotatePushSubscription,
+	SaveMessage,
+	SearchDiscoveryGuilds,
+	SearchFavoriteItems,
+	SearchGIFs,
+	SearchGuildMembers,
+	SearchKlipy,
+	SearchMessages,
+	SearchTenor,
+	SearchThreads,
+	SelfServeRefundLatestPurchase,
+	SendCustomCallSound,
+	SendDSAReportEmail,
+	SendEmailCode,
+	SendEmailVerificationCode,
+	SendFriendRequest,
+	SendFriendRequestByTag,
+	SendMessage,
+	SendSoundboardSound,
+	SendSudoEmailCode,
+	SetChannelPermissionOverwrite,
+	SetEntranceSoundSelection,
+	SetInstanceAccountIdentity,
+	SetNoteOnUser,
+	SetPollVotes,
+	SetPremiumPerksDisabled,
+	SetUserDateOfBirth,
+	SetWebAuthnTwoFactor,
+	SkipUserDateOfBirth,
+	StartBackupCodesChallenge,
+	StartEmailChange,
+	StartPasskeyBridgeLogin,
+	StartPasskeyBridgeSudo,
+	StartPasswordChange,
+	StartSSO,
+	StartSSOLink,
+	StartThread,
+	StartThreadFromMessage,
+	StopRingingCallRecipients,
+	SubmitAgeRange,
+	SubmitGuildReportFlow,
+	SubmitMessageReportFlow,
+	SubmitPlayIntegrityAgeRange,
+	SubmitUserReportFlow,
+	SubscribeToPushNotifications,
+	SwitchSubscriptionToListPrice,
+	TransferGuildOwnership,
+	TurnOnOperatorPassVisionary,
+	UnbanGuildMember,
+	UnfavoriteItem,
+	UnlinkSSO,
+	UnpinDirectMessageChannel,
+	UnpinMessage,
+	UnregisterMobilePushDevice,
+	UnsaveMessage,
+	UnsubscribeFromPushNotifications,
+	UpdateBotProfile,
+	UpdateCallRegion,
+	UpdateChannel,
+	UpdateConnection,
+	UpdateCurrentGuildMember,
+	UpdateCurrentUser,
+	UpdateCurrentUserPassword,
+	UpdateCurrentUserSettings,
+	UpdateCurrentUserVoiceState,
+	UpdateDMNotificationSettings,
+	UpdateFavoriteItem,
+	UpdateFavoriteMeme,
+	UpdateForumTag,
+	UpdateGuild,
+	UpdateGuildChannelPositions,
+	UpdateGuildEmoji,
+	UpdateGuildMember,
+	UpdateGuildRole,
+	UpdateGuildRolePositions,
+	UpdateGuildSelfAssignableRoles,
+	UpdateGuildSettingsForUser,
+	UpdateGuildSoundboardSound,
+	UpdateGuildSticker,
+	UpdateGuildVanityURL,
+	UpdateOauthApplication,
+	UpdateOperatorPassLabsGreeting,
+	UpdateOperatorPassLabsOperators,
+	UpdateOperatorPassListing,
+	UpdateRelationshipNickname,
+	UpdateRoleHoistPositions,
+	UpdateStageInstance,
+	UpdateStreamRegion,
+	UpdateThreadMemberSettings,
+	UpdateUserGiftClaimRules,
+	UpdateUserVoiceState,
+	UpdateVoiceActivitySharingDefault,
+	UpdateVoiceNode,
+	UpdateWebAuthnCredential,
+	UpdateWebhook,
+	UpdateWebhookWithToken,
+	UploadEntranceSound,
+	UploadFavoriteItem,
+	UploadStreamPreview,
+	ValidateResetPasswordToken,
+	VerifyAndCreateConnection,
+	VerifyBackupCodesChallenge,
+	VerifyBouncedEmailReplacement,
+	VerifyDSAReportEmail,
+	VerifyEmail,
+	VerifyEmailCode,
+	VerifyNewEmailAddress,
+	VerifyOriginalEmailAddress,
+	VerifyPasswordChangeCode,
+	VisitDiscoveryGuild,
+	VisitInviteGuild,
+	WithdrawDiscoveryApplication,
+	WithdrawOperatorPass,
+	WithdrawOperatorPassOffer,
+	WithdrawOperatorPassPurchase,
+	WithdrawPlutoniumPurchase *Operation
+}{
+	AbortMultipartMessageAttachmentUploads:    &opAbortMultipartMessageAttachmentUploads,
+	AcceptInvite:                              &opAcceptInvite,
+	AcceptOperatorPassOffer:                   &opAcceptOperatorPassOffer,
+	AcceptOrUpdateFriendRequest:               &opAcceptOrUpdateFriendRequest,
+	AcceptUpdatedTerms:                        &opAcceptUpdatedTerms,
+	AckBulkMessages:                           &opAckBulkMessages,
+	AckReadStates:                             &opAckReadStates,
+	AcknowledgeMessage:                        &opAcknowledgeMessage,
+	AcknowledgePins:                           &opAcknowledgePins,
+	AddCurrentGuildMemberRole:                 &opAddCurrentGuildMemberRole,
+	AddGroupDMRecipient:                       &opAddGroupDMRecipient,
+	AddGuildMemberRole:                        &opAddGuildMemberRole,
+	AddReaction:                               &opAddReaction,
+	AddThreadMember:                           &opAddThreadMember,
+	ApplyEmailChange:                          &opApplyEmailChange,
+	ApplyForDiscovery:                         &opApplyForDiscovery,
+	AuthenticateWithWebAuthn:                  &opAuthenticateWithWebAuthn,
+	AuthorizeBlueskyConnection:                &opAuthorizeBlueskyConnection,
+	AuthorizeIPAddress:                        &opAuthorizeIPAddress,
+	AuthorizeOauthConnection:                  &opAuthorizeOauthConnection,
+	BanGuildMember:                            &opBanGuildMember,
+	BootFavoriteItems:                         &opBootFavoriteItems,
+	BulkCreateGuildEmojis:                     &opBulkCreateGuildEmojis,
+	BulkCreateGuildStickers:                   &opBulkCreateGuildStickers,
+	BulkDeleteMessages:                        &opBulkDeleteMessages,
+	BulkDeleteMyMessages:                      &opBulkDeleteMyMessages,
+	BulkDeleteMyMessagesInChannel:             &opBulkDeleteMyMessagesInChannel,
+	BulkDeleteMyMessagesInGuild:               &opBulkDeleteMyMessagesInGuild,
+	BulkDeleteUserOauth2Authorizations:        &opBulkDeleteUserOauth2Authorizations,
+	BulkIgnoreFriendRequests:                  &opBulkIgnoreFriendRequests,
+	BulkListChannelMessages:                   &opBulkListChannelMessages,
+	BulkUnfavoriteItems:                       &opBulkUnfavoriteItems,
+	CancelBulkMessageDeletion:                 &opCancelBulkMessageDeletion,
+	CancelDonationWithLink:                    &opCancelDonationWithLink,
+	CancelHandoff:                             &opCancelHandoff,
+	CancelPasskeyBridge:                       &opCancelPasskeyBridge,
+	CancelPendingSubscriptionChange:           &opCancelPendingSubscriptionChange,
+	CancelSubscription:                        &opCancelSubscription,
+	ChangeSubscriptionBillingCycle:            &opChangeSubscriptionBillingCycle,
+	CheckInstanceSetupToken:                   &opCheckInstanceSetupToken,
+	CheckUsernameTagAvailability:              &opCheckUsernameTagAvailability,
+	ClaimAccount:                              &opClaimAccount,
+	ClaimAppStoreTransaction:                  &opClaimAppStoreTransaction,
+	ClaimGooglePlayPurchase:                   &opClaimGooglePlayPurchase,
+	ClearChannelReadState:                     &opClearChannelReadState,
+	CloneGuildEmoji:                           &opCloneGuildEmoji,
+	CloneGuildSticker:                         &opCloneGuildSticker,
+	CompleteHandoff:                           &opCompleteHandoff,
+	CompleteMultipartMessageAttachmentUploads: &opCompleteMultipartMessageAttachmentUploads,
+	CompletePasskeyBridge:                     &opCompletePasskeyBridge,
+	CompletePasswordChange:                    &opCompletePasswordChange,
+	CompleteSSO:                               &opCompleteSSO,
+	CompleteWebAuthnMigration:                 &opCompleteWebAuthnMigration,
+	ConfirmEmailVerification:                  &opConfirmEmailVerification,
+	CreateAccountHandoff:                      &opCreateAccountHandoff,
+	CreateAppAttestChallenge:                  &opCreateAppAttestChallenge,
+	CreateAttachmentToken:                     &opCreateAttachmentToken,
+	CreateChannelInvite:                       &opCreateChannelInvite,
+	CreateCheckoutSession:                     &opCreateCheckoutSession,
+	CreateCustomerPortal:                      &opCreateCustomerPortal,
+	CreateDonationCheckout:                    &opCreateDonationCheckout,
+	CreateDSAReport:                           &opCreateDSAReport,
+	CreateForumTag:                            &opCreateForumTag,
+	CreateGiftCheckoutSession:                 &opCreateGiftCheckoutSession,
+	CreateGuild:                               &opCreateGuild,
+	CreateGuildChannel:                        &opCreateGuildChannel,
+	CreateGuildEmoji:                          &opCreateGuildEmoji,
+	CreateGuildRole:                           &opCreateGuildRole,
+	CreateGuildSoundboardSound:                &opCreateGuildSoundboardSound,
+	CreateGuildSticker:                        &opCreateGuildSticker,
+	CreateMemeFromMessage:                     &opCreateMemeFromMessage,
+	CreateMemeFromURL:                         &opCreateMemeFromURL,
+	CreateOauthApplication:                    &opCreateOauthApplication,
+	CreateOperatorPassCheckout:                &opCreateOperatorPassCheckout,
+	CreateOperatorPassOffer:                   &opCreateOperatorPassOffer,
+	CreateOriginHandoff:                       &opCreateOriginHandoff,
+	CreatePlayIntegrityChallenge:              &opCreatePlayIntegrityChallenge,
+	CreatePrivateChannel:                      &opCreatePrivateChannel,
+	CreateRecoveryKit:                         &opCreateRecoveryKit,
+	CreateStageInstance:                       &opCreateStageInstance,
+	CreateStreamPreviewUploadURL:              &opCreateStreamPreviewUploadURL,
+	CreateTheme:                               &opCreateTheme,
+	CreateUserGiftLink:                        &opCreateUserGiftLink,
+	CreateUserGiftLinks:                       &opCreateUserGiftLinks,
+	CreateVoiceFluxerVoiceOutcomeReport:       &opCreateVoiceFluxerVoiceOutcomeReport,
+	CreateVoiceFluxerVoiceServerCheck:         &opCreateVoiceFluxerVoiceServerCheck,
+	CreateVoiceJoin:                           &opCreateVoiceJoin,
+	CreateVoiceP2pConnectionReports:           &opCreateVoiceP2pConnectionReports,
+	CreateWebhook:                             &opCreateWebhook,
+	CrosspostMessage:                          &opCrosspostMessage,
+	DebugUnfurl:                               &opDebugUnfurl,
+	DeclineOperatorPassOffer:                  &opDeclineOperatorPassOffer,
+	DeleteChannel:                             &opDeleteChannel,
+	DeleteChannelPermissionOverwrite:          &opDeleteChannelPermissionOverwrite,
+	DeleteConnection:                          &opDeleteConnection,
+	DeleteCurrentUserAccount:                  &opDeleteCurrentUserAccount,
+	DeleteEntranceSound:                       &opDeleteEntranceSound,
+	DeleteFavoriteMeme:                        &opDeleteFavoriteMeme,
+	DeleteForumTag:                            &opDeleteForumTag,
+	DeleteGuild:                               &opDeleteGuild,
+	DeleteGuildEmoji:                          &opDeleteGuildEmoji,
+	DeleteGuildRole:                           &opDeleteGuildRole,
+	DeleteGuildSoundboardSound:                &opDeleteGuildSoundboardSound,
+	DeleteGuildSticker:                        &opDeleteGuildSticker,
+	DeleteInvite:                              &opDeleteInvite,
+	DeleteLegacySound:                         &opDeleteLegacySound,
+	DeleteMention:                             &opDeleteMention,
+	DeleteMessage:                             &opDeleteMessage,
+	DeleteMessageAttachment:                   &opDeleteMessageAttachment,
+	DeleteMobilePushDevice:                    &opDeleteMobilePushDevice,
+	DeleteOauthApplication:                    &opDeleteOauthApplication,
+	DeleteStageInstance:                       &opDeleteStageInstance,
+	DeleteStreamPreview:                       &opDeleteStreamPreview,
+	DeleteUserGiftLink:                        &opDeleteUserGiftLink,
+	DeleteUserOauth2Authorization:             &opDeleteUserOauth2Authorization,
+	DeleteVoiceNode:                           &opDeleteVoiceNode,
+	DeleteWebAuthnCredential:                  &opDeleteWebAuthnCredential,
+	DeleteWebhook:                             &opDeleteWebhook,
+	DeleteWebhookMessage:                      &opDeleteWebhookMessage,
+	DeleteWebhookWithToken:                    &opDeleteWebhookWithToken,
+	DenyHandoff:                               &opDenyHandoff,
+	DisableCurrentUserAccount:                 &opDisableCurrentUserAccount,
+	DisableTOTPMFA:                            &opDisableTOTPMFA,
+	DownloadAdminSignedFile:                   &opDownloadAdminSignedFile,
+	DownloadBillingDocument:                   &opDownloadBillingDocument,
+	DownloadDataHarvestArchive:                &opDownloadDataHarvestArchive,
+	EditDiscoveryApplication:                  &opEditDiscoveryApplication,
+	EditMessage:                               &opEditMessage,
+	EditWebhookMessage:                        &opEditWebhookMessage,
+	EnableTOTPMFA:                             &opEnableTOTPMFA,
+	EndCall:                                   &opEndCall,
+	EndPoll:                                   &opEndPoll,
+	EndPremiumGracePeriod:                     &opEndPremiumGracePeriod,
+	ExchangeOauth2Token:                       &opExchangeOauth2Token,
+	ExecuteGithubWebhook:                      &opExecuteGithubWebhook,
+	ExecuteInstatusWebhook:                    &opExecuteInstatusWebhook,
+	ExecuteLibredeskWebhook:                   &opExecuteLibredeskWebhook,
+	ExecuteSlackWebhook:                       &opExecuteSlackWebhook,
+	ExecuteWebhook:                            &opExecuteWebhook,
+	FavoriteItem:                              &opFavoriteItem,
+	FollowChannel:                             &opFollowChannel,
+	ForgetAuthorizedIPs:                       &opForgetAuthorizedIPs,
+	ForgotPassword:                            &opForgotPassword,
+	GetAccountHandoffChallenge:                &opGetAccountHandoffChallenge,
+	GetBackupCodesMFA:                         &opGetBackupCodesMFA,
+	GetCallEligibility:                        &opGetCallEligibility,
+	GetChannel:                                &opGetChannel,
+	GetChannelFollowerStats:                   &opGetChannelFollowerStats,
+	GetChannelPostData:                        &opGetChannelPostData,
+	GetChannelSlowmodeState:                   &opGetChannelSlowmodeState,
+	GetClientGeolocation:                      &opGetClientGeolocation,
+	GetCurrentGuildMember:                     &opGetCurrentGuildMember,
+	GetCurrentSubscriptionPrice:               &opGetCurrentSubscriptionPrice,
+	GetCurrentUser:                            &opGetCurrentUser,
+	GetCurrentUserApplications:                &opGetCurrentUserApplications,
+	GetCurrentUserOauth2:                      &opGetCurrentUserOauth2,
+	GetCurrentUserSettings:                    &opGetCurrentUserSettings,
+	GetCurrentUserVoiceState:                  &opGetCurrentUserVoiceState,
+	GetDataHarvestDownloadURL:                 &opGetDataHarvestDownloadURL,
+	GetDataHarvestStatus:                      &opGetDataHarvestStatus,
+	GetDiscoveryChannelPreview:                &opGetDiscoveryChannelPreview,
+	GetDiscoveryStatus:                        &opGetDiscoveryStatus,
+	GetEmojiMetadata:                          &opGetEmojiMetadata,
+	GetEmojiSource:                            &opGetEmojiSource,
+	GetExperiments:                            &opGetExperiments,
+	GetFavoriteItem:                           &opGetFavoriteItem,
+	GetFavoriteMeme:                           &opGetFavoriteMeme,
+	GetFavoritesState:                         &opGetFavoritesState,
+	GetFeaturedGIFs:                           &opGetFeaturedGIFs,
+	GetFeaturedKlipy:                          &opGetFeaturedKlipy,
+	GetFeaturedTenor:                          &opGetFeaturedTenor,
+	GetGatewayBot:                             &opGetGatewayBot,
+	GetGIFsSearchSuggestions:                  &opGetGIFsSearchSuggestions,
+	GetGiftCode:                               &opGetGiftCode,
+	GetGuild:                                  &opGetGuild,
+	GetGuildBan:                               &opGetGuildBan,
+	GetGuildMember:                            &opGetGuildMember,
+	GetGuildRoleMemberCounts:                  &opGetGuildRoleMemberCounts,
+	GetGuildSoundboardSound:                   &opGetGuildSoundboardSound,
+	GetGuildVanityURL:                         &opGetGuildVanityURL,
+	GetHandoffInfo:                            &opGetHandoffInfo,
+	GetHandoffStatus:                          &opGetHandoffStatus,
+	GetHandoffStatusWithSecret:                &opGetHandoffStatusWithSecret,
+	GetInvite:                                 &opGetInvite,
+	GetKlipySearchSuggestions:                 &opGetKlipySearchSuggestions,
+	GetLatestDataHarvest:                      &opGetLatestDataHarvest,
+	GetMessage:                                &opGetMessage,
+	GetMessageCrosspostSource:                 &opGetMessageCrosspostSource,
+	GetNoteOnUser:                             &opGetNoteOnUser,
+	GetOauth2Userinfo:                         &opGetOauth2Userinfo,
+	GetOauthApplication:                       &opGetOauthApplication,
+	GetOauthApplicationsMe:                    &opGetOauthApplicationsMe,
+	GetOperatorPassCertificate:                &opGetOperatorPassCertificate,
+	GetOperatorPassCertificatePdf:             &opGetOperatorPassCertificatePdf,
+	GetOperatorPassLatestRelease:              &opGetOperatorPassLatestRelease,
+	GetOperatorPassListing:                    &opGetOperatorPassListing,
+	GetOperatorPassOffer:                      &opGetOperatorPassOffer,
+	GetOperatorPassState:                      &opGetOperatorPassState,
+	GetOperatorPassWall:                       &opGetOperatorPassWall,
+	GetPasskeyBridgeOptions:                   &opGetPasskeyBridgeOptions,
+	GetPremiumState:                           &opGetPremiumState,
+	GetPriceIDs:                               &opGetPriceIDs,
+	GetPublicApplication:                      &opGetPublicApplication,
+	GetRecoveryKitStatus:                      &opGetRecoveryKitStatus,
+	GetReportFlow:                             &opGetReportFlow,
+	GetSelfServeRefundEligibility:             &opGetSelfServeRefundEligibility,
+	GetSoundboardSoundGuild:                   &opGetSoundboardSoundGuild,
+	GetSSOStatus:                              &opGetSSOStatus,
+	GetStageInstance:                          &opGetStageInstance,
+	GetStickerMetadata:                        &opGetStickerMetadata,
+	GetStickerSource:                          &opGetStickerSource,
+	GetStoreBillingContext:                    &opGetStoreBillingContext,
+	GetStreamPreview:                          &opGetStreamPreview,
+	GetSudoWebAuthnAuthenticationOptions:      &opGetSudoWebAuthnAuthenticationOptions,
+	GetTenorSearchSuggestions:                 &opGetTenorSearchSuggestions,
+	GetThreadMember:                           &opGetThreadMember,
+	GetTrendingGIFs:                           &opGetTrendingGIFs,
+	GetTrendingKlipy:                          &opGetTrendingKlipy,
+	GetTrendingTenor:                          &opGetTrendingTenor,
+	GetUserByID:                               &opGetUserByID,
+	GetUserProfile:                            &opGetUserProfile,
+	GetUserVoiceState:                         &opGetUserVoiceState,
+	GetUsernameAvailability:                   &opGetUsernameAvailability,
+	GetUsernameSuggestions:                    &opGetUsernameSuggestions,
+	GetVoiceNode:                              &opGetVoiceNode,
+	GetWebAuthnAuthenticationOptions:          &opGetWebAuthnAuthenticationOptions,
+	GetWebAuthnMFAOptions:                     &opGetWebAuthnMFAOptions,
+	GetWebAuthnMigration:                      &opGetWebAuthnMigration,
+	GetWebAuthnMigrationRegistrationOptions:   &opGetWebAuthnMigrationRegistrationOptions,
+	GetWebAuthnRegistrationOptions:            &opGetWebAuthnRegistrationOptions,
+	GetWebhook:                                &opGetWebhook,
+	GetWebhookMessage:                         &opGetWebhookMessage,
+	GetWebhookWithToken:                       &opGetWebhookWithToken,
+	GetWellKnownFluxer:                        &opGetWellKnownFluxer,
+	IdentifyAccount:                           &opIdentifyAccount,
+	IndicateTyping:                            &opIndicateTyping,
+	InitiateConnection:                        &opInitiateConnection,
+	InitiateHandoff:                           &opInitiateHandoff,
+	IntrospectOauth2Token:                     &opIntrospectOauth2Token,
+	JoinDiscoveryGuild:                        &opJoinDiscoveryGuild,
+	JoinOperatorPassLabs:                      &opJoinOperatorPassLabs,
+	JoinThread:                                &opJoinThread,
+	JoinVisitedGuild:                          &opJoinVisitedGuild,
+	LeaveGuild:                                &opLeaveGuild,
+	LeaveGuildVisit:                           &opLeaveGuildVisit,
+	LeaveThread:                               &opLeaveThread,
+	ListAuthSessions:                          &opListAuthSessions,
+	ListBillingDocuments:                      &opListBillingDocuments,
+	ListChannelInvites:                        &opListChannelInvites,
+	ListChannelWebhooks:                       &opListChannelWebhooks,
+	ListConnections:                           &opListConnections,
+	ListCurrentUserNotes:                      &opListCurrentUserNotes,
+	ListDefaultSoundboardSounds:               &opListDefaultSoundboardSounds,
+	ListDiscoveryCategories:                   &opListDiscoveryCategories,
+	ListEntranceSounds:                        &opListEntranceSounds,
+	ListFavoriteItems:                         &opListFavoriteItems,
+	ListFavoriteMemes:                         &opListFavoriteMemes,
+	ListGuildActiveThreads:                    &opListGuildActiveThreads,
+	ListGuildAuditLogs:                        &opListGuildAuditLogs,
+	ListGuildBans:                             &opListGuildBans,
+	ListGuildChannels:                         &opListGuildChannels,
+	ListGuildEmojis:                           &opListGuildEmojis,
+	ListGuildInvites:                          &opListGuildInvites,
+	ListGuildMembers:                          &opListGuildMembers,
+	ListGuildRoles:                            &opListGuildRoles,
+	ListGuildSoundboardSounds:                 &opListGuildSoundboardSounds,
+	ListGuildStickers:                         &opListGuildStickers,
+	ListGuildWebhooks:                         &opListGuildWebhooks,
+	ListGuilds:                                &opListGuilds,
+	ListInstanceBadges:                        &opListInstanceBadges,
+	ListJoinedPrivateArchivedThreads:          &opListJoinedPrivateArchivedThreads,
+	ListLegacySounds:                          &opListLegacySounds,
+	ListMentionsForCurrentUser:                &opListMentionsForCurrentUser,
+	ListMessages:                              &opListMessages,
+	ListMobilePushDevices:                     &opListMobilePushDevices,
+	ListMyGuildVisits:                         &opListMyGuildVisits,
+	ListOperatorPassPurchases:                 &opListOperatorPassPurchases,
+	ListOperatorPasses:                        &opListOperatorPasses,
+	ListPinnedMessages:                        &opListPinnedMessages,
+	ListPlutoniumWithdrawals:                  &opListPlutoniumWithdrawals,
+	ListPollAnswerVoters:                      &opListPollAnswerVoters,
+	ListPrivateArchivedThreads:                &opListPrivateArchivedThreads,
+	ListPrivateChannels:                       &opListPrivateChannels,
+	ListPublicArchivedThreads:                 &opListPublicArchivedThreads,
+	ListPushSubscriptions:                     &opListPushSubscriptions,
+	ListReactionUsers:                         &opListReactionUsers,
+	ListReactionUsersV2:                       &opListReactionUsersV2,
+	ListRTCRegions:                            &opListRTCRegions,
+	ListSavedMessages:                         &opListSavedMessages,
+	ListStorePurchases:                        &opListStorePurchases,
+	ListSudoMFAMethods:                        &opListSudoMFAMethods,
+	ListThreadMembers:                         &opListThreadMembers,
+	ListUserApplications:                      &opListUserApplications,
+	ListUserGifts:                             &opListUserGifts,
+	ListUserOauth2Authorizations:              &opListUserOauth2Authorizations,
+	ListUserRelationships:                     &opListUserRelationships,
+	ListWebAuthnCredentials:                   &opListWebAuthnCredentials,
+	LoginUser:                                 &opLoginUser,
+	LoginWithTOTP:                             &opLoginWithTOTP,
+	LoginWithWebAuthnMFA:                      &opLoginWithWebAuthnMFA,
+	LogoutAllSessions:                         &opLogoutAllSessions,
+	LogoutUser:                                &opLogoutUser,
+	ManageDonation:                            &opManageDonation,
+	MarkMentionsRead:                          &opMarkMentionsRead,
+	MatchVoicePublicKey:                       &opMatchVoicePublicKey,
+	PinDirectMessageChannel:                   &opPinDirectMessageChannel,
+	PinMessage:                                &opPinMessage,
+	PlayEntranceSound:                         &opPlayEntranceSound,
+	PollIPAuthorization:                       &opPollIPAuthorization,
+	PreloadMessagesForChannels:                &opPreloadMessagesForChannels,
+	PreloadMessagesForChannelsAlt:             &opPreloadMessagesForChannelsAlt,
+	PreviewProfileBadges:                      &opPreviewProfileBadges,
+	PreviewVoiceJoin:                          &opPreviewVoiceJoin,
+	ProvideOauth2Consent:                      &opProvideOauth2Consent,
+	PublishVoicePublicKey:                     &opPublishVoicePublicKey,
+	PurgePersonalNotesMessages:                &opPurgePersonalNotesMessages,
+	ReactivateSubscription:                    &opReactivateSubscription,
+	RecoverAccount:                            &opRecoverAccount,
+	RedeemAccountHandoff:                      &opRedeemAccountHandoff,
+	RedeemDonationMagicLink:                   &opRedeemDonationMagicLink,
+	RedeemGiftCode:                            &opRedeemGiftCode,
+	RedeemOriginHandoff:                       &opRedeemOriginHandoff,
+	RedeemPasskeyBridgeLogin:                  &opRedeemPasskeyBridgeLogin,
+	RedeemPasskeyBridgeSudo:                   &opRedeemPasskeyBridgeSudo,
+	RedeemSignInLink:                          &opRedeemSignInLink,
+	RefreshAttachmentURLs:                     &opRefreshAttachmentURLs,
+	RegenerateBackupCodesChallenge:            &opRegenerateBackupCodesChallenge,
+	RegisterAccount:                           &opRegisterAccount,
+	RegisterAppAttestKey:                      &opRegisterAppAttestKey,
+	RegisterGIFsShare:                         &opRegisterGIFsShare,
+	RegisterKlipyShare:                        &opRegisterKlipyShare,
+	RegisterMobilePushDevice:                  &opRegisterMobilePushDevice,
+	RegisterTenorShare:                        &opRegisterTenorShare,
+	RegisterWebAuthnCredential:                &opRegisterWebAuthnCredential,
+	RejoinVisionaryGuild:                      &opRejoinVisionaryGuild,
+	ReleaseStorePurchase:                      &opReleaseStorePurchase,
+	RemoveAgeRange:                            &opRemoveAgeRange,
+	RemoveAllReactions:                        &opRemoveAllReactions,
+	RemoveAllReactionsForEmoji:                &opRemoveAllReactionsForEmoji,
+	RemoveCurrentGuildMemberRole:              &opRemoveCurrentGuildMemberRole,
+	RemoveGroupDMRecipient:                    &opRemoveGroupDMRecipient,
+	RemoveGuildMember:                         &opRemoveGuildMember,
+	RemoveGuildMemberRole:                     &opRemoveGuildMemberRole,
+	RemoveOwnReaction:                         &opRemoveOwnReaction,
+	RemoveReaction:                            &opRemoveReaction,
+	RemoveRelationship:                        &opRemoveRelationship,
+	RemoveThreadMember:                        &opRemoveThreadMember,
+	RenameEntranceSound:                       &opRenameEntranceSound,
+	ReorderConnections:                        &opReorderConnections,
+	RequestBouncedEmailReplacement:            &opRequestBouncedEmailReplacement,
+	RequestBulkMessageDeletion:                &opRequestBulkMessageDeletion,
+	RequestDataHarvest:                        &opRequestDataHarvest,
+	RequestDonationMagicLink:                  &opRequestDonationMagicLink,
+	RequestFilteredDataHarvest:                &opRequestFilteredDataHarvest,
+	RequestNewEmailAddress:                    &opRequestNewEmailAddress,
+	RequestPresignedMessageAttachmentUploads:  &opRequestPresignedMessageAttachmentUploads,
+	ResendBackupCodesChallenge:                &opResendBackupCodesChallenge,
+	ResendBouncedEmailReplacementCode:         &opResendBouncedEmailReplacementCode,
+	ResendIPAuthorization:                     &opResendIPAuthorization,
+	ResendNewEmailConfirmation:                &opResendNewEmailConfirmation,
+	ResendOriginalEmailConfirmation:           &opResendOriginalEmailConfirmation,
+	ResendPasswordChangeCode:                  &opResendPasswordChangeCode,
+	ResendVerificationEmail:                   &opResendVerificationEmail,
+	ResetBotToken:                             &opResetBotToken,
+	ResetClientSecret:                         &opResetClientSecret,
+	ResetCurrentUserPremiumState:              &opResetCurrentUserPremiumState,
+	ResetOperatorPassCertificateLink:          &opResetOperatorPassCertificateLink,
+	ResetPassword:                             &opResetPassword,
+	ResetRoleHoistPositions:                   &opResetRoleHoistPositions,
+	ResolveGIFURLs:                            &opResolveGIFURLs,
+	RestoreFavoriteFile:                       &opRestoreFavoriteFile,
+	RevertEmailChange:                         &opRevertEmailChange,
+	RevokeAdminAccess:                         &opRevokeAdminAccess,
+	RevokeOauth2Token:                         &opRevokeOauth2Token,
+	RingCallRecipients:                        &opRingCallRecipients,
+	RotatePushSubscription:                    &opRotatePushSubscription,
+	SaveMessage:                               &opSaveMessage,
+	SearchDiscoveryGuilds:                     &opSearchDiscoveryGuilds,
+	SearchFavoriteItems:                       &opSearchFavoriteItems,
+	SearchGIFs:                                &opSearchGIFs,
+	SearchGuildMembers:                        &opSearchGuildMembers,
+	SearchKlipy:                               &opSearchKlipy,
+	SearchMessages:                            &opSearchMessages,
+	SearchTenor:                               &opSearchTenor,
+	SearchThreads:                             &opSearchThreads,
+	SelfServeRefundLatestPurchase:             &opSelfServeRefundLatestPurchase,
+	SendCustomCallSound:                       &opSendCustomCallSound,
+	SendDSAReportEmail:                        &opSendDSAReportEmail,
+	SendEmailCode:                             &opSendEmailCode,
+	SendEmailVerificationCode:                 &opSendEmailVerificationCode,
+	SendFriendRequest:                         &opSendFriendRequest,
+	SendFriendRequestByTag:                    &opSendFriendRequestByTag,
+	SendMessage:                               &opSendMessage,
+	SendSoundboardSound:                       &opSendSoundboardSound,
+	SendSudoEmailCode:                         &opSendSudoEmailCode,
+	SetChannelPermissionOverwrite:             &opSetChannelPermissionOverwrite,
+	SetEntranceSoundSelection:                 &opSetEntranceSoundSelection,
+	SetInstanceAccountIdentity:                &opSetInstanceAccountIdentity,
+	SetNoteOnUser:                             &opSetNoteOnUser,
+	SetPollVotes:                              &opSetPollVotes,
+	SetPremiumPerksDisabled:                   &opSetPremiumPerksDisabled,
+	SetUserDateOfBirth:                        &opSetUserDateOfBirth,
+	SetWebAuthnTwoFactor:                      &opSetWebAuthnTwoFactor,
+	SkipUserDateOfBirth:                       &opSkipUserDateOfBirth,
+	StartBackupCodesChallenge:                 &opStartBackupCodesChallenge,
+	StartEmailChange:                          &opStartEmailChange,
+	StartPasskeyBridgeLogin:                   &opStartPasskeyBridgeLogin,
+	StartPasskeyBridgeSudo:                    &opStartPasskeyBridgeSudo,
+	StartPasswordChange:                       &opStartPasswordChange,
+	StartSSO:                                  &opStartSSO,
+	StartSSOLink:                              &opStartSSOLink,
+	StartThread:                               &opStartThread,
+	StartThreadFromMessage:                    &opStartThreadFromMessage,
+	StopRingingCallRecipients:                 &opStopRingingCallRecipients,
+	SubmitAgeRange:                            &opSubmitAgeRange,
+	SubmitGuildReportFlow:                     &opSubmitGuildReportFlow,
+	SubmitMessageReportFlow:                   &opSubmitMessageReportFlow,
+	SubmitPlayIntegrityAgeRange:               &opSubmitPlayIntegrityAgeRange,
+	SubmitUserReportFlow:                      &opSubmitUserReportFlow,
+	SubscribeToPushNotifications:              &opSubscribeToPushNotifications,
+	SwitchSubscriptionToListPrice:             &opSwitchSubscriptionToListPrice,
+	TransferGuildOwnership:                    &opTransferGuildOwnership,
+	TurnOnOperatorPassVisionary:               &opTurnOnOperatorPassVisionary,
+	UnbanGuildMember:                          &opUnbanGuildMember,
+	UnfavoriteItem:                            &opUnfavoriteItem,
+	UnlinkSSO:                                 &opUnlinkSSO,
+	UnpinDirectMessageChannel:                 &opUnpinDirectMessageChannel,
+	UnpinMessage:                              &opUnpinMessage,
+	UnregisterMobilePushDevice:                &opUnregisterMobilePushDevice,
+	UnsaveMessage:                             &opUnsaveMessage,
+	UnsubscribeFromPushNotifications:          &opUnsubscribeFromPushNotifications,
+	UpdateBotProfile:                          &opUpdateBotProfile,
+	UpdateCallRegion:                          &opUpdateCallRegion,
+	UpdateChannel:                             &opUpdateChannel,
+	UpdateConnection:                          &opUpdateConnection,
+	UpdateCurrentGuildMember:                  &opUpdateCurrentGuildMember,
+	UpdateCurrentUser:                         &opUpdateCurrentUser,
+	UpdateCurrentUserPassword:                 &opUpdateCurrentUserPassword,
+	UpdateCurrentUserSettings:                 &opUpdateCurrentUserSettings,
+	UpdateCurrentUserVoiceState:               &opUpdateCurrentUserVoiceState,
+	UpdateDMNotificationSettings:              &opUpdateDMNotificationSettings,
+	UpdateFavoriteItem:                        &opUpdateFavoriteItem,
+	UpdateFavoriteMeme:                        &opUpdateFavoriteMeme,
+	UpdateForumTag:                            &opUpdateForumTag,
+	UpdateGuild:                               &opUpdateGuild,
+	UpdateGuildChannelPositions:               &opUpdateGuildChannelPositions,
+	UpdateGuildEmoji:                          &opUpdateGuildEmoji,
+	UpdateGuildMember:                         &opUpdateGuildMember,
+	UpdateGuildRole:                           &opUpdateGuildRole,
+	UpdateGuildRolePositions:                  &opUpdateGuildRolePositions,
+	UpdateGuildSelfAssignableRoles:            &opUpdateGuildSelfAssignableRoles,
+	UpdateGuildSettingsForUser:                &opUpdateGuildSettingsForUser,
+	UpdateGuildSoundboardSound:                &opUpdateGuildSoundboardSound,
+	UpdateGuildSticker:                        &opUpdateGuildSticker,
+	UpdateGuildVanityURL:                      &opUpdateGuildVanityURL,
+	UpdateOauthApplication:                    &opUpdateOauthApplication,
+	UpdateOperatorPassLabsGreeting:            &opUpdateOperatorPassLabsGreeting,
+	UpdateOperatorPassLabsOperators:           &opUpdateOperatorPassLabsOperators,
+	UpdateOperatorPassListing:                 &opUpdateOperatorPassListing,
+	UpdateRelationshipNickname:                &opUpdateRelationshipNickname,
+	UpdateRoleHoistPositions:                  &opUpdateRoleHoistPositions,
+	UpdateStageInstance:                       &opUpdateStageInstance,
+	UpdateStreamRegion:                        &opUpdateStreamRegion,
+	UpdateThreadMemberSettings:                &opUpdateThreadMemberSettings,
+	UpdateUserGiftClaimRules:                  &opUpdateUserGiftClaimRules,
+	UpdateUserVoiceState:                      &opUpdateUserVoiceState,
+	UpdateVoiceActivitySharingDefault:         &opUpdateVoiceActivitySharingDefault,
+	UpdateVoiceNode:                           &opUpdateVoiceNode,
+	UpdateWebAuthnCredential:                  &opUpdateWebAuthnCredential,
+	UpdateWebhook:                             &opUpdateWebhook,
+	UpdateWebhookWithToken:                    &opUpdateWebhookWithToken,
+	UploadEntranceSound:                       &opUploadEntranceSound,
+	UploadFavoriteItem:                        &opUploadFavoriteItem,
+	UploadStreamPreview:                       &opUploadStreamPreview,
+	ValidateResetPasswordToken:                &opValidateResetPasswordToken,
+	VerifyAndCreateConnection:                 &opVerifyAndCreateConnection,
+	VerifyBackupCodesChallenge:                &opVerifyBackupCodesChallenge,
+	VerifyBouncedEmailReplacement:             &opVerifyBouncedEmailReplacement,
+	VerifyDSAReportEmail:                      &opVerifyDSAReportEmail,
+	VerifyEmail:                               &opVerifyEmail,
+	VerifyEmailCode:                           &opVerifyEmailCode,
+	VerifyNewEmailAddress:                     &opVerifyNewEmailAddress,
+	VerifyOriginalEmailAddress:                &opVerifyOriginalEmailAddress,
+	VerifyPasswordChangeCode:                  &opVerifyPasswordChangeCode,
+	VisitDiscoveryGuild:                       &opVisitDiscoveryGuild,
+	VisitInviteGuild:                          &opVisitInviteGuild,
+	WithdrawDiscoveryApplication:              &opWithdrawDiscoveryApplication,
+	WithdrawOperatorPass:                      &opWithdrawOperatorPass,
+	WithdrawOperatorPassOffer:                 &opWithdrawOperatorPassOffer,
+	WithdrawOperatorPassPurchase:              &opWithdrawOperatorPassPurchase,
+	WithdrawPlutoniumPurchase:                 &opWithdrawPlutoniumPurchase,
+}
+
+var allOps = []*Operation{
+	&opAbortMultipartMessageAttachmentUploads,
+	&opAcceptInvite,
+	&opAcceptOperatorPassOffer,
+	&opAcceptOrUpdateFriendRequest,
+	&opAcceptUpdatedTerms,
+	&opAckBulkMessages,
+	&opAckReadStates,
+	&opAcknowledgeMessage,
+	&opAcknowledgePins,
+	&opAddCurrentGuildMemberRole,
+	&opAddGroupDMRecipient,
+	&opAddGuildMemberRole,
+	&opAddReaction,
+	&opAddThreadMember,
+	&opApplyEmailChange,
+	&opApplyForDiscovery,
+	&opAuthenticateWithWebAuthn,
+	&opAuthorizeBlueskyConnection,
+	&opAuthorizeIPAddress,
+	&opAuthorizeOauthConnection,
+	&opBanGuildMember,
+	&opBootFavoriteItems,
+	&opBulkCreateGuildEmojis,
+	&opBulkCreateGuildStickers,
+	&opBulkDeleteMessages,
+	&opBulkDeleteMyMessages,
+	&opBulkDeleteMyMessagesInChannel,
+	&opBulkDeleteMyMessagesInGuild,
+	&opBulkDeleteUserOauth2Authorizations,
+	&opBulkIgnoreFriendRequests,
+	&opBulkListChannelMessages,
+	&opBulkUnfavoriteItems,
+	&opCancelBulkMessageDeletion,
+	&opCancelDonationWithLink,
+	&opCancelHandoff,
+	&opCancelPasskeyBridge,
+	&opCancelPendingSubscriptionChange,
+	&opCancelSubscription,
+	&opChangeSubscriptionBillingCycle,
+	&opCheckInstanceSetupToken,
+	&opCheckUsernameTagAvailability,
+	&opClaimAccount,
+	&opClaimAppStoreTransaction,
+	&opClaimGooglePlayPurchase,
+	&opClearChannelReadState,
+	&opCloneGuildEmoji,
+	&opCloneGuildSticker,
+	&opCompleteHandoff,
+	&opCompleteMultipartMessageAttachmentUploads,
+	&opCompletePasskeyBridge,
+	&opCompletePasswordChange,
+	&opCompleteSSO,
+	&opCompleteWebAuthnMigration,
+	&opConfirmEmailVerification,
+	&opCreateAccountHandoff,
+	&opCreateAppAttestChallenge,
+	&opCreateAttachmentToken,
+	&opCreateChannelInvite,
+	&opCreateCheckoutSession,
+	&opCreateCustomerPortal,
+	&opCreateDonationCheckout,
+	&opCreateDSAReport,
+	&opCreateForumTag,
+	&opCreateGiftCheckoutSession,
+	&opCreateGuild,
+	&opCreateGuildChannel,
+	&opCreateGuildEmoji,
+	&opCreateGuildRole,
+	&opCreateGuildSoundboardSound,
+	&opCreateGuildSticker,
+	&opCreateMemeFromMessage,
+	&opCreateMemeFromURL,
+	&opCreateOauthApplication,
+	&opCreateOperatorPassCheckout,
+	&opCreateOperatorPassOffer,
+	&opCreateOriginHandoff,
+	&opCreatePlayIntegrityChallenge,
+	&opCreatePrivateChannel,
+	&opCreateRecoveryKit,
+	&opCreateStageInstance,
+	&opCreateStreamPreviewUploadURL,
+	&opCreateTheme,
+	&opCreateUserGiftLink,
+	&opCreateUserGiftLinks,
+	&opCreateVoiceFluxerVoiceOutcomeReport,
+	&opCreateVoiceFluxerVoiceServerCheck,
+	&opCreateVoiceJoin,
+	&opCreateVoiceP2pConnectionReports,
+	&opCreateWebhook,
+	&opCrosspostMessage,
+	&opDebugUnfurl,
+	&opDeclineOperatorPassOffer,
+	&opDeleteChannel,
+	&opDeleteChannelPermissionOverwrite,
+	&opDeleteConnection,
+	&opDeleteCurrentUserAccount,
+	&opDeleteEntranceSound,
+	&opDeleteFavoriteMeme,
+	&opDeleteForumTag,
+	&opDeleteGuild,
+	&opDeleteGuildEmoji,
+	&opDeleteGuildRole,
+	&opDeleteGuildSoundboardSound,
+	&opDeleteGuildSticker,
+	&opDeleteInvite,
+	&opDeleteLegacySound,
+	&opDeleteMention,
+	&opDeleteMessage,
+	&opDeleteMessageAttachment,
+	&opDeleteMobilePushDevice,
+	&opDeleteOauthApplication,
+	&opDeleteStageInstance,
+	&opDeleteStreamPreview,
+	&opDeleteUserGiftLink,
+	&opDeleteUserOauth2Authorization,
+	&opDeleteVoiceNode,
+	&opDeleteWebAuthnCredential,
+	&opDeleteWebhook,
+	&opDeleteWebhookMessage,
+	&opDeleteWebhookWithToken,
+	&opDenyHandoff,
+	&opDisableCurrentUserAccount,
+	&opDisableTOTPMFA,
+	&opDownloadAdminSignedFile,
+	&opDownloadBillingDocument,
+	&opDownloadDataHarvestArchive,
+	&opEditDiscoveryApplication,
+	&opEditMessage,
+	&opEditWebhookMessage,
+	&opEnableTOTPMFA,
+	&opEndCall,
+	&opEndPoll,
+	&opEndPremiumGracePeriod,
+	&opExchangeOauth2Token,
+	&opExecuteGithubWebhook,
+	&opExecuteInstatusWebhook,
+	&opExecuteLibredeskWebhook,
+	&opExecuteSlackWebhook,
+	&opExecuteWebhook,
+	&opFavoriteItem,
+	&opFollowChannel,
+	&opForgetAuthorizedIPs,
+	&opForgotPassword,
+	&opGetAccountHandoffChallenge,
+	&opGetBackupCodesMFA,
+	&opGetCallEligibility,
+	&opGetChannel,
+	&opGetChannelFollowerStats,
+	&opGetChannelPostData,
+	&opGetChannelSlowmodeState,
+	&opGetClientGeolocation,
+	&opGetCurrentGuildMember,
+	&opGetCurrentSubscriptionPrice,
+	&opGetCurrentUser,
+	&opGetCurrentUserApplications,
+	&opGetCurrentUserOauth2,
+	&opGetCurrentUserSettings,
+	&opGetCurrentUserVoiceState,
+	&opGetDataHarvestDownloadURL,
+	&opGetDataHarvestStatus,
+	&opGetDiscoveryChannelPreview,
+	&opGetDiscoveryStatus,
+	&opGetEmojiMetadata,
+	&opGetEmojiSource,
+	&opGetExperiments,
+	&opGetFavoriteItem,
+	&opGetFavoriteMeme,
+	&opGetFavoritesState,
+	&opGetFeaturedGIFs,
+	&opGetFeaturedKlipy,
+	&opGetFeaturedTenor,
+	&opGetGatewayBot,
+	&opGetGIFsSearchSuggestions,
+	&opGetGiftCode,
+	&opGetGuild,
+	&opGetGuildBan,
+	&opGetGuildMember,
+	&opGetGuildRoleMemberCounts,
+	&opGetGuildSoundboardSound,
+	&opGetGuildVanityURL,
+	&opGetHandoffInfo,
+	&opGetHandoffStatus,
+	&opGetHandoffStatusWithSecret,
+	&opGetInvite,
+	&opGetKlipySearchSuggestions,
+	&opGetLatestDataHarvest,
+	&opGetMessage,
+	&opGetMessageCrosspostSource,
+	&opGetNoteOnUser,
+	&opGetOauth2Userinfo,
+	&opGetOauthApplication,
+	&opGetOauthApplicationsMe,
+	&opGetOperatorPassCertificate,
+	&opGetOperatorPassCertificatePdf,
+	&opGetOperatorPassLatestRelease,
+	&opGetOperatorPassListing,
+	&opGetOperatorPassOffer,
+	&opGetOperatorPassState,
+	&opGetOperatorPassWall,
+	&opGetPasskeyBridgeOptions,
+	&opGetPremiumState,
+	&opGetPriceIDs,
+	&opGetPublicApplication,
+	&opGetRecoveryKitStatus,
+	&opGetReportFlow,
+	&opGetSelfServeRefundEligibility,
+	&opGetSoundboardSoundGuild,
+	&opGetSSOStatus,
+	&opGetStageInstance,
+	&opGetStickerMetadata,
+	&opGetStickerSource,
+	&opGetStoreBillingContext,
+	&opGetStreamPreview,
+	&opGetSudoWebAuthnAuthenticationOptions,
+	&opGetTenorSearchSuggestions,
+	&opGetThreadMember,
+	&opGetTrendingGIFs,
+	&opGetTrendingKlipy,
+	&opGetTrendingTenor,
+	&opGetUserByID,
+	&opGetUserProfile,
+	&opGetUserVoiceState,
+	&opGetUsernameAvailability,
+	&opGetUsernameSuggestions,
+	&opGetVoiceNode,
+	&opGetWebAuthnAuthenticationOptions,
+	&opGetWebAuthnMFAOptions,
+	&opGetWebAuthnMigration,
+	&opGetWebAuthnMigrationRegistrationOptions,
+	&opGetWebAuthnRegistrationOptions,
+	&opGetWebhook,
+	&opGetWebhookMessage,
+	&opGetWebhookWithToken,
+	&opGetWellKnownFluxer,
+	&opIdentifyAccount,
+	&opIndicateTyping,
+	&opInitiateConnection,
+	&opInitiateHandoff,
+	&opIntrospectOauth2Token,
+	&opJoinDiscoveryGuild,
+	&opJoinOperatorPassLabs,
+	&opJoinThread,
+	&opJoinVisitedGuild,
+	&opLeaveGuild,
+	&opLeaveGuildVisit,
+	&opLeaveThread,
+	&opListAuthSessions,
+	&opListBillingDocuments,
+	&opListChannelInvites,
+	&opListChannelWebhooks,
+	&opListConnections,
+	&opListCurrentUserNotes,
+	&opListDefaultSoundboardSounds,
+	&opListDiscoveryCategories,
+	&opListEntranceSounds,
+	&opListFavoriteItems,
+	&opListFavoriteMemes,
+	&opListGuildActiveThreads,
+	&opListGuildAuditLogs,
+	&opListGuildBans,
+	&opListGuildChannels,
+	&opListGuildEmojis,
+	&opListGuildInvites,
+	&opListGuildMembers,
+	&opListGuildRoles,
+	&opListGuildSoundboardSounds,
+	&opListGuildStickers,
+	&opListGuildWebhooks,
+	&opListGuilds,
+	&opListInstanceBadges,
+	&opListJoinedPrivateArchivedThreads,
+	&opListLegacySounds,
+	&opListMentionsForCurrentUser,
+	&opListMessages,
+	&opListMobilePushDevices,
+	&opListMyGuildVisits,
+	&opListOperatorPassPurchases,
+	&opListOperatorPasses,
+	&opListPinnedMessages,
+	&opListPlutoniumWithdrawals,
+	&opListPollAnswerVoters,
+	&opListPrivateArchivedThreads,
+	&opListPrivateChannels,
+	&opListPublicArchivedThreads,
+	&opListPushSubscriptions,
+	&opListReactionUsers,
+	&opListReactionUsersV2,
+	&opListRTCRegions,
+	&opListSavedMessages,
+	&opListStorePurchases,
+	&opListSudoMFAMethods,
+	&opListThreadMembers,
+	&opListUserApplications,
+	&opListUserGifts,
+	&opListUserOauth2Authorizations,
+	&opListUserRelationships,
+	&opListWebAuthnCredentials,
+	&opLoginUser,
+	&opLoginWithTOTP,
+	&opLoginWithWebAuthnMFA,
+	&opLogoutAllSessions,
+	&opLogoutUser,
+	&opManageDonation,
+	&opMarkMentionsRead,
+	&opMatchVoicePublicKey,
+	&opPinDirectMessageChannel,
+	&opPinMessage,
+	&opPlayEntranceSound,
+	&opPollIPAuthorization,
+	&opPreloadMessagesForChannels,
+	&opPreloadMessagesForChannelsAlt,
+	&opPreviewProfileBadges,
+	&opPreviewVoiceJoin,
+	&opProvideOauth2Consent,
+	&opPublishVoicePublicKey,
+	&opPurgePersonalNotesMessages,
+	&opReactivateSubscription,
+	&opRecoverAccount,
+	&opRedeemAccountHandoff,
+	&opRedeemDonationMagicLink,
+	&opRedeemGiftCode,
+	&opRedeemOriginHandoff,
+	&opRedeemPasskeyBridgeLogin,
+	&opRedeemPasskeyBridgeSudo,
+	&opRedeemSignInLink,
+	&opRefreshAttachmentURLs,
+	&opRegenerateBackupCodesChallenge,
+	&opRegisterAccount,
+	&opRegisterAppAttestKey,
+	&opRegisterGIFsShare,
+	&opRegisterKlipyShare,
+	&opRegisterMobilePushDevice,
+	&opRegisterTenorShare,
+	&opRegisterWebAuthnCredential,
+	&opRejoinVisionaryGuild,
+	&opReleaseStorePurchase,
+	&opRemoveAgeRange,
+	&opRemoveAllReactions,
+	&opRemoveAllReactionsForEmoji,
+	&opRemoveCurrentGuildMemberRole,
+	&opRemoveGroupDMRecipient,
+	&opRemoveGuildMember,
+	&opRemoveGuildMemberRole,
+	&opRemoveOwnReaction,
+	&opRemoveReaction,
+	&opRemoveRelationship,
+	&opRemoveThreadMember,
+	&opRenameEntranceSound,
+	&opReorderConnections,
+	&opRequestBouncedEmailReplacement,
+	&opRequestBulkMessageDeletion,
+	&opRequestDataHarvest,
+	&opRequestDonationMagicLink,
+	&opRequestFilteredDataHarvest,
+	&opRequestNewEmailAddress,
+	&opRequestPresignedMessageAttachmentUploads,
+	&opResendBackupCodesChallenge,
+	&opResendBouncedEmailReplacementCode,
+	&opResendIPAuthorization,
+	&opResendNewEmailConfirmation,
+	&opResendOriginalEmailConfirmation,
+	&opResendPasswordChangeCode,
+	&opResendVerificationEmail,
+	&opResetBotToken,
+	&opResetClientSecret,
+	&opResetCurrentUserPremiumState,
+	&opResetOperatorPassCertificateLink,
+	&opResetPassword,
+	&opResetRoleHoistPositions,
+	&opResolveGIFURLs,
+	&opRestoreFavoriteFile,
+	&opRevertEmailChange,
+	&opRevokeAdminAccess,
+	&opRevokeOauth2Token,
+	&opRingCallRecipients,
+	&opRotatePushSubscription,
+	&opSaveMessage,
+	&opSearchDiscoveryGuilds,
+	&opSearchFavoriteItems,
+	&opSearchGIFs,
+	&opSearchGuildMembers,
+	&opSearchKlipy,
+	&opSearchMessages,
+	&opSearchTenor,
+	&opSearchThreads,
+	&opSelfServeRefundLatestPurchase,
+	&opSendCustomCallSound,
+	&opSendDSAReportEmail,
+	&opSendEmailCode,
+	&opSendEmailVerificationCode,
+	&opSendFriendRequest,
+	&opSendFriendRequestByTag,
+	&opSendMessage,
+	&opSendSoundboardSound,
+	&opSendSudoEmailCode,
+	&opSetChannelPermissionOverwrite,
+	&opSetEntranceSoundSelection,
+	&opSetInstanceAccountIdentity,
+	&opSetNoteOnUser,
+	&opSetPollVotes,
+	&opSetPremiumPerksDisabled,
+	&opSetUserDateOfBirth,
+	&opSetWebAuthnTwoFactor,
+	&opSkipUserDateOfBirth,
+	&opStartBackupCodesChallenge,
+	&opStartEmailChange,
+	&opStartPasskeyBridgeLogin,
+	&opStartPasskeyBridgeSudo,
+	&opStartPasswordChange,
+	&opStartSSO,
+	&opStartSSOLink,
+	&opStartThread,
+	&opStartThreadFromMessage,
+	&opStopRingingCallRecipients,
+	&opSubmitAgeRange,
+	&opSubmitGuildReportFlow,
+	&opSubmitMessageReportFlow,
+	&opSubmitPlayIntegrityAgeRange,
+	&opSubmitUserReportFlow,
+	&opSubscribeToPushNotifications,
+	&opSwitchSubscriptionToListPrice,
+	&opTransferGuildOwnership,
+	&opTurnOnOperatorPassVisionary,
+	&opUnbanGuildMember,
+	&opUnfavoriteItem,
+	&opUnlinkSSO,
+	&opUnpinDirectMessageChannel,
+	&opUnpinMessage,
+	&opUnregisterMobilePushDevice,
+	&opUnsaveMessage,
+	&opUnsubscribeFromPushNotifications,
+	&opUpdateBotProfile,
+	&opUpdateCallRegion,
+	&opUpdateChannel,
+	&opUpdateConnection,
+	&opUpdateCurrentGuildMember,
+	&opUpdateCurrentUser,
+	&opUpdateCurrentUserPassword,
+	&opUpdateCurrentUserSettings,
+	&opUpdateCurrentUserVoiceState,
+	&opUpdateDMNotificationSettings,
+	&opUpdateFavoriteItem,
+	&opUpdateFavoriteMeme,
+	&opUpdateForumTag,
+	&opUpdateGuild,
+	&opUpdateGuildChannelPositions,
+	&opUpdateGuildEmoji,
+	&opUpdateGuildMember,
+	&opUpdateGuildRole,
+	&opUpdateGuildRolePositions,
+	&opUpdateGuildSelfAssignableRoles,
+	&opUpdateGuildSettingsForUser,
+	&opUpdateGuildSoundboardSound,
+	&opUpdateGuildSticker,
+	&opUpdateGuildVanityURL,
+	&opUpdateOauthApplication,
+	&opUpdateOperatorPassLabsGreeting,
+	&opUpdateOperatorPassLabsOperators,
+	&opUpdateOperatorPassListing,
+	&opUpdateRelationshipNickname,
+	&opUpdateRoleHoistPositions,
+	&opUpdateStageInstance,
+	&opUpdateStreamRegion,
+	&opUpdateThreadMemberSettings,
+	&opUpdateUserGiftClaimRules,
+	&opUpdateUserVoiceState,
+	&opUpdateVoiceActivitySharingDefault,
+	&opUpdateVoiceNode,
+	&opUpdateWebAuthnCredential,
+	&opUpdateWebhook,
+	&opUpdateWebhookWithToken,
+	&opUploadEntranceSound,
+	&opUploadFavoriteItem,
+	&opUploadStreamPreview,
+	&opValidateResetPasswordToken,
+	&opVerifyAndCreateConnection,
+	&opVerifyBackupCodesChallenge,
+	&opVerifyBouncedEmailReplacement,
+	&opVerifyDSAReportEmail,
+	&opVerifyEmail,
+	&opVerifyEmailCode,
+	&opVerifyNewEmailAddress,
+	&opVerifyOriginalEmailAddress,
+	&opVerifyPasswordChangeCode,
+	&opVisitDiscoveryGuild,
+	&opVisitInviteGuild,
+	&opWithdrawDiscoveryApplication,
+	&opWithdrawOperatorPass,
+	&opWithdrawOperatorPassOffer,
+	&opWithdrawOperatorPassPurchase,
+	&opWithdrawPlutoniumPurchase,
+}
+
+var opAbortMultipartMessageAttachmentUploads = Operation{ID: "abort_multipart_message_attachment_uploads", Method: "POST", Route: "/channels/{channel_id}/attachments/abort", Major: "channel_id"}
 
 // AbortMultipartMessageAttachmentUploads: POST /channels/{channel_id}/attachments/abort · Auth: Bot, User
 func (c *Client) AbortMultipartMessageAttachmentUploads(ctx context.Context, channelID Snowflake, body *AbortMultipartAttachmentUploadRequest) error {
@@ -19,7 +1500,7 @@ func (c *Client) AbortMultipartMessageAttachmentUploads(ctx context.Context, cha
 	return c.Do(ctx, &Request{Op: &opAbortMultipartMessageAttachmentUploads, Path: p.String(), Major: string(channelID), Body: body})
 }
 
-var opAcceptInvite = Operation{ID: "accept_invite", Method: "POST", Route: "/invites/{invite_code}"}
+var opAcceptInvite = Operation{ID: "accept_invite", Method: "POST", Route: "/invites/{invite_code}", Major: "invite_code"}
 
 // AcceptInvite: POST /invites/{invite_code} · Auth: User
 func (c *Client) AcceptInvite(ctx context.Context, inviteCode string) (*InviteResponse, error) {
@@ -97,7 +1578,7 @@ func (c *Client) AckReadStates(ctx context.Context, body *ReadStateAckRequest) (
 	return &out, nil
 }
 
-var opAcknowledgeMessage = Operation{ID: "acknowledge_message", Method: "POST", Route: "/channels/{channel_id}/messages/{message_id}/ack"}
+var opAcknowledgeMessage = Operation{ID: "acknowledge_message", Method: "POST", Route: "/channels/{channel_id}/messages/{message_id}/ack", Major: "channel_id"}
 
 // AcknowledgeMessage: POST /channels/{channel_id}/messages/{message_id}/ack · Auth: User
 func (c *Client) AcknowledgeMessage(ctx context.Context, channelID Snowflake, messageID Snowflake, body *MessageAckRequest) error {
@@ -110,7 +1591,7 @@ func (c *Client) AcknowledgeMessage(ctx context.Context, channelID Snowflake, me
 	return c.Do(ctx, &Request{Op: &opAcknowledgeMessage, Path: p.String(), Major: string(channelID), Body: body})
 }
 
-var opAcknowledgePins = Operation{ID: "acknowledge_pins", Method: "POST", Route: "/channels/{channel_id}/pins/ack"}
+var opAcknowledgePins = Operation{ID: "acknowledge_pins", Method: "POST", Route: "/channels/{channel_id}/pins/ack", Major: "channel_id"}
 
 // AcknowledgePins: POST /channels/{channel_id}/pins/ack · Auth: Bot, User
 func (c *Client) AcknowledgePins(ctx context.Context, channelID Snowflake) error {
@@ -121,7 +1602,7 @@ func (c *Client) AcknowledgePins(ctx context.Context, channelID Snowflake) error
 	return c.Do(ctx, &Request{Op: &opAcknowledgePins, Path: p.String(), Major: string(channelID)})
 }
 
-var opAddCurrentGuildMemberRole = Operation{ID: "add_current_guild_member_role", Method: "PUT", Route: "/guilds/{guild_id}/members/@me/roles/{role_id}"}
+var opAddCurrentGuildMemberRole = Operation{ID: "add_current_guild_member_role", Method: "PUT", Route: "/guilds/{guild_id}/members/@me/roles/{role_id}", Major: "guild_id"}
 
 // AddCurrentGuildMemberRole: PUT /guilds/{guild_id}/members/@me/roles/{role_id} · Auth: Bot, User
 func (c *Client) AddCurrentGuildMemberRole(ctx context.Context, guildID Snowflake, roleID Snowflake) error {
@@ -133,7 +1614,7 @@ func (c *Client) AddCurrentGuildMemberRole(ctx context.Context, guildID Snowflak
 	return c.Do(ctx, &Request{Op: &opAddCurrentGuildMemberRole, Path: p.String(), Major: string(guildID)})
 }
 
-var opAddGroupDMRecipient = Operation{ID: "add_group_dm_recipient", Method: "PUT", Route: "/channels/{channel_id}/recipients/{user_id}"}
+var opAddGroupDMRecipient = Operation{ID: "add_group_dm_recipient", Method: "PUT", Route: "/channels/{channel_id}/recipients/{user_id}", Major: "channel_id"}
 
 // AddGroupDMRecipient: PUT /channels/{channel_id}/recipients/{user_id} · Auth: Bot, User
 func (c *Client) AddGroupDMRecipient(ctx context.Context, channelID Snowflake, userID Snowflake) error {
@@ -145,7 +1626,7 @@ func (c *Client) AddGroupDMRecipient(ctx context.Context, channelID Snowflake, u
 	return c.Do(ctx, &Request{Op: &opAddGroupDMRecipient, Path: p.String(), Major: string(channelID)})
 }
 
-var opAddGuildMemberRole = Operation{ID: "add_guild_member_role", Method: "PUT", Route: "/guilds/{guild_id}/members/{user_id}/roles/{role_id}"}
+var opAddGuildMemberRole = Operation{ID: "add_guild_member_role", Method: "PUT", Route: "/guilds/{guild_id}/members/{user_id}/roles/{role_id}", Major: "guild_id"}
 
 // AddGuildMemberRole: PUT /guilds/{guild_id}/members/{user_id}/roles/{role_id} · Auth: Bot, User
 func (c *Client) AddGuildMemberRole(ctx context.Context, guildID Snowflake, userID Snowflake, roleID Snowflake) error {
@@ -159,7 +1640,7 @@ func (c *Client) AddGuildMemberRole(ctx context.Context, guildID Snowflake, user
 	return c.Do(ctx, &Request{Op: &opAddGuildMemberRole, Path: p.String(), Major: string(guildID)})
 }
 
-var opAddReaction = Operation{ID: "add_reaction", Method: "PUT", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/@me"}
+var opAddReaction = Operation{ID: "add_reaction", Method: "PUT", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/@me", Major: "channel_id"}
 
 // AddReaction: PUT /channels/{channel_id}/messages/{message_id}/reactions/{emoji}/@me · Auth: Bot, User
 func (c *Client) AddReaction(ctx context.Context, channelID Snowflake, messageID Snowflake, emoji string, params *AddReactionParams) error {
@@ -177,7 +1658,7 @@ func (c *Client) AddReaction(ctx context.Context, channelID Snowflake, messageID
 	return c.Do(ctx, &Request{Op: &opAddReaction, Path: p.String(), Major: string(channelID)})
 }
 
-var opAddThreadMember = Operation{ID: "add_thread_member", Method: "PUT", Route: "/channels/{channel_id}/thread-members/{user_id}"}
+var opAddThreadMember = Operation{ID: "add_thread_member", Method: "PUT", Route: "/channels/{channel_id}/thread-members/{user_id}", Major: "channel_id"}
 
 // AddThreadMember: PUT /channels/{channel_id}/thread-members/{user_id} · Auth: Bot, User
 func (c *Client) AddThreadMember(ctx context.Context, channelID Snowflake, userID Snowflake) error {
@@ -202,7 +1683,7 @@ func (c *Client) ApplyEmailChange(ctx context.Context, body *EmailChangeApplyReq
 	return &out, nil
 }
 
-var opApplyForDiscovery = Operation{ID: "apply_for_discovery", Method: "POST", Route: "/guilds/{guild_id}/discovery"}
+var opApplyForDiscovery = Operation{ID: "apply_for_discovery", Method: "POST", Route: "/guilds/{guild_id}/discovery", Major: "guild_id"}
 
 // ApplyForDiscovery: POST /guilds/{guild_id}/discovery · Auth: Bot, User
 func (c *Client) ApplyForDiscovery(ctx context.Context, guildID Snowflake, body *DiscoveryApplicationRequest) (*DiscoveryApplicationResponse, error) {
@@ -267,7 +1748,7 @@ func (c *Client) AuthorizeOauthConnection(ctx context.Context, providerID string
 	return &out, nil
 }
 
-var opBanGuildMember = Operation{ID: "ban_guild_member", Method: "PUT", Route: "/guilds/{guild_id}/bans/{user_id}"}
+var opBanGuildMember = Operation{ID: "ban_guild_member", Method: "PUT", Route: "/guilds/{guild_id}/bans/{user_id}", Major: "guild_id"}
 
 // BanGuildMember: PUT /guilds/{guild_id}/bans/{user_id} · Auth: Bot, User
 func (c *Client) BanGuildMember(ctx context.Context, guildID Snowflake, userID Snowflake, body *GuildBanCreateRequest) error {
@@ -295,7 +1776,7 @@ func (c *Client) BootFavoriteItems(ctx context.Context, params *BootFavoriteItem
 	return &out, nil
 }
 
-var opBulkCreateGuildEmojis = Operation{ID: "bulk_create_guild_emojis", Method: "POST", Route: "/guilds/{guild_id}/emojis/bulk"}
+var opBulkCreateGuildEmojis = Operation{ID: "bulk_create_guild_emojis", Method: "POST", Route: "/guilds/{guild_id}/emojis/bulk", Major: "guild_id"}
 
 // BulkCreateGuildEmojis: POST /guilds/{guild_id}/emojis/bulk · Auth: Bot, User
 func (c *Client) BulkCreateGuildEmojis(ctx context.Context, guildID Snowflake, body *GuildEmojiBulkCreateRequest) (*GuildEmojiBulkCreateResponse, error) {
@@ -310,7 +1791,7 @@ func (c *Client) BulkCreateGuildEmojis(ctx context.Context, guildID Snowflake, b
 	return &out, nil
 }
 
-var opBulkCreateGuildStickers = Operation{ID: "bulk_create_guild_stickers", Method: "POST", Route: "/guilds/{guild_id}/stickers/bulk"}
+var opBulkCreateGuildStickers = Operation{ID: "bulk_create_guild_stickers", Method: "POST", Route: "/guilds/{guild_id}/stickers/bulk", Major: "guild_id"}
 
 // BulkCreateGuildStickers: POST /guilds/{guild_id}/stickers/bulk · Auth: Bot, User
 func (c *Client) BulkCreateGuildStickers(ctx context.Context, guildID Snowflake, body *GuildStickerBulkCreateRequest) (*GuildStickerBulkCreateResponse, error) {
@@ -325,7 +1806,7 @@ func (c *Client) BulkCreateGuildStickers(ctx context.Context, guildID Snowflake,
 	return &out, nil
 }
 
-var opBulkDeleteMessages = Operation{ID: "bulk_delete_messages", Method: "POST", Route: "/channels/{channel_id}/messages/bulk-delete"}
+var opBulkDeleteMessages = Operation{ID: "bulk_delete_messages", Method: "POST", Route: "/channels/{channel_id}/messages/bulk-delete", Major: "channel_id"}
 
 // BulkDeleteMessages: POST /channels/{channel_id}/messages/bulk-delete · Auth: Bot, User
 func (c *Client) BulkDeleteMessages(ctx context.Context, channelID Snowflake, body *BulkDeleteMessagesRequest) error {
@@ -345,7 +1826,7 @@ func (c *Client) BulkDeleteMyMessages(ctx context.Context, body *BulkDeleteSelfM
 	return c.Do(ctx, &Request{Op: &opBulkDeleteMyMessages, Path: p.String(), Body: body})
 }
 
-var opBulkDeleteMyMessagesInChannel = Operation{ID: "bulk_delete_my_messages_in_channel", Method: "POST", Route: "/channels/{channel_id}/messages/bulk-delete-mine"}
+var opBulkDeleteMyMessagesInChannel = Operation{ID: "bulk_delete_my_messages_in_channel", Method: "POST", Route: "/channels/{channel_id}/messages/bulk-delete-mine", Major: "channel_id"}
 
 // BulkDeleteMyMessagesInChannel: POST /channels/{channel_id}/messages/bulk-delete-mine · Auth: Bot, User
 func (c *Client) BulkDeleteMyMessagesInChannel(ctx context.Context, channelID Snowflake, body *SudoVerification) error {
@@ -356,7 +1837,7 @@ func (c *Client) BulkDeleteMyMessagesInChannel(ctx context.Context, channelID Sn
 	return c.Do(ctx, &Request{Op: &opBulkDeleteMyMessagesInChannel, Path: p.String(), Major: string(channelID), Body: body})
 }
 
-var opBulkDeleteMyMessagesInGuild = Operation{ID: "bulk_delete_my_messages_in_guild", Method: "POST", Route: "/users/@me/guilds/{guild_id}/messages/bulk-delete-mine"}
+var opBulkDeleteMyMessagesInGuild = Operation{ID: "bulk_delete_my_messages_in_guild", Method: "POST", Route: "/users/@me/guilds/{guild_id}/messages/bulk-delete-mine", Major: "guild_id"}
 
 // BulkDeleteMyMessagesInGuild: POST /users/@me/guilds/{guild_id}/messages/bulk-delete-mine · Auth: Bot, User
 func (c *Client) BulkDeleteMyMessagesInGuild(ctx context.Context, guildID Snowflake, body *SudoVerification) error {
@@ -553,7 +2034,7 @@ func (c *Client) ClaimGooglePlayPurchase(ctx context.Context, body *ClaimGoogleP
 	return &out, nil
 }
 
-var opClearChannelReadState = Operation{ID: "clear_channel_read_state", Method: "DELETE", Route: "/channels/{channel_id}/messages/ack"}
+var opClearChannelReadState = Operation{ID: "clear_channel_read_state", Method: "DELETE", Route: "/channels/{channel_id}/messages/ack", Major: "channel_id"}
 
 // ClearChannelReadState: DELETE /channels/{channel_id}/messages/ack · Auth: Bot, User
 //
@@ -566,7 +2047,7 @@ func (c *Client) ClearChannelReadState(ctx context.Context, channelID Snowflake)
 	return c.Do(ctx, &Request{Op: &opClearChannelReadState, Path: p.String(), Major: string(channelID)})
 }
 
-var opCloneGuildEmoji = Operation{ID: "clone_guild_emoji", Method: "POST", Route: "/guilds/{guild_id}/emojis/clone"}
+var opCloneGuildEmoji = Operation{ID: "clone_guild_emoji", Method: "POST", Route: "/guilds/{guild_id}/emojis/clone", Major: "guild_id"}
 
 // CloneGuildEmoji: POST /guilds/{guild_id}/emojis/clone · Auth: Bot, User
 func (c *Client) CloneGuildEmoji(ctx context.Context, guildID Snowflake, body *GuildEmojiCloneRequest) (*GuildEmojiResponse, error) {
@@ -581,7 +2062,7 @@ func (c *Client) CloneGuildEmoji(ctx context.Context, guildID Snowflake, body *G
 	return &out, nil
 }
 
-var opCloneGuildSticker = Operation{ID: "clone_guild_sticker", Method: "POST", Route: "/guilds/{guild_id}/stickers/clone"}
+var opCloneGuildSticker = Operation{ID: "clone_guild_sticker", Method: "POST", Route: "/guilds/{guild_id}/stickers/clone", Major: "guild_id"}
 
 // CloneGuildSticker: POST /guilds/{guild_id}/stickers/clone · Auth: Bot, User
 func (c *Client) CloneGuildSticker(ctx context.Context, guildID Snowflake, body *GuildStickerCloneRequest) (*GuildStickerResponse, error) {
@@ -609,7 +2090,7 @@ func (c *Client) CompleteHandoff(ctx context.Context, body *HandoffCompleteReque
 	return &out, nil
 }
 
-var opCompleteMultipartMessageAttachmentUploads = Operation{ID: "complete_multipart_message_attachment_uploads", Method: "POST", Route: "/channels/{channel_id}/attachments/complete"}
+var opCompleteMultipartMessageAttachmentUploads = Operation{ID: "complete_multipart_message_attachment_uploads", Method: "POST", Route: "/channels/{channel_id}/attachments/complete", Major: "channel_id"}
 
 // CompleteMultipartMessageAttachmentUploads: POST /channels/{channel_id}/attachments/complete · Auth: Bot, User
 func (c *Client) CompleteMultipartMessageAttachmentUploads(ctx context.Context, channelID Snowflake, body *CompleteMultipartAttachmentUploadRequest) (*CompleteMultipartAttachmentUploadResponse, error) {
@@ -726,7 +2207,7 @@ func (c *Client) CreateAttachmentToken(ctx context.Context, body *AttachmentAcce
 	return &out, nil
 }
 
-var opCreateChannelInvite = Operation{ID: "create_channel_invite", Method: "POST", Route: "/channels/{channel_id}/invites"}
+var opCreateChannelInvite = Operation{ID: "create_channel_invite", Method: "POST", Route: "/channels/{channel_id}/invites", Major: "channel_id"}
 
 // CreateChannelInvite: POST /channels/{channel_id}/invites · Auth: Bot, User
 func (c *Client) CreateChannelInvite(ctx context.Context, channelID Snowflake, body *ChannelInviteCreateRequest) (*InviteMetadataResponse, error) {
@@ -793,7 +2274,7 @@ func (c *Client) CreateDSAReport(ctx context.Context, body *DsaReportFlowRequest
 	return &out, nil
 }
 
-var opCreateForumTag = Operation{ID: "create_forum_tag", Method: "POST", Route: "/channels/{channel_id}/tags"}
+var opCreateForumTag = Operation{ID: "create_forum_tag", Method: "POST", Route: "/channels/{channel_id}/tags", Major: "channel_id"}
 
 // CreateForumTag: POST /channels/{channel_id}/tags · Auth: Bot, User
 func (c *Client) CreateForumTag(ctx context.Context, channelID Snowflake, body *ForumTagRequest) (*ChannelResponse, error) {
@@ -834,7 +2315,7 @@ func (c *Client) CreateGuild(ctx context.Context, body *GuildCreateRequest) (*Gu
 	return &out, nil
 }
 
-var opCreateGuildChannel = Operation{ID: "create_guild_channel", Method: "POST", Route: "/guilds/{guild_id}/channels"}
+var opCreateGuildChannel = Operation{ID: "create_guild_channel", Method: "POST", Route: "/guilds/{guild_id}/channels", Major: "guild_id"}
 
 // CreateGuildChannel: POST /guilds/{guild_id}/channels · Auth: Bot, User
 func (c *Client) CreateGuildChannel(ctx context.Context, guildID Snowflake, body *ChannelCreateRequest) (*ChannelResponse, error) {
@@ -849,7 +2330,7 @@ func (c *Client) CreateGuildChannel(ctx context.Context, guildID Snowflake, body
 	return &out, nil
 }
 
-var opCreateGuildEmoji = Operation{ID: "create_guild_emoji", Method: "POST", Route: "/guilds/{guild_id}/emojis"}
+var opCreateGuildEmoji = Operation{ID: "create_guild_emoji", Method: "POST", Route: "/guilds/{guild_id}/emojis", Major: "guild_id"}
 
 // CreateGuildEmoji: POST /guilds/{guild_id}/emojis · Auth: Bot, User
 func (c *Client) CreateGuildEmoji(ctx context.Context, guildID Snowflake, body *GuildEmojiCreateRequest) (*GuildEmojiResponse, error) {
@@ -864,7 +2345,7 @@ func (c *Client) CreateGuildEmoji(ctx context.Context, guildID Snowflake, body *
 	return &out, nil
 }
 
-var opCreateGuildRole = Operation{ID: "create_guild_role", Method: "POST", Route: "/guilds/{guild_id}/roles"}
+var opCreateGuildRole = Operation{ID: "create_guild_role", Method: "POST", Route: "/guilds/{guild_id}/roles", Major: "guild_id"}
 
 // CreateGuildRole: POST /guilds/{guild_id}/roles · Auth: Bot, User
 func (c *Client) CreateGuildRole(ctx context.Context, guildID Snowflake, body *GuildRoleCreateRequest) (*GuildRoleResponse, error) {
@@ -879,7 +2360,22 @@ func (c *Client) CreateGuildRole(ctx context.Context, guildID Snowflake, body *G
 	return &out, nil
 }
 
-var opCreateGuildSticker = Operation{ID: "create_guild_sticker", Method: "POST", Route: "/guilds/{guild_id}/stickers"}
+var opCreateGuildSoundboardSound = Operation{ID: "create_guild_soundboard_sound", Method: "POST", Route: "/guilds/{guild_id}/soundboard-sounds", Major: "guild_id"}
+
+// CreateGuildSoundboardSound: POST /guilds/{guild_id}/soundboard-sounds · Auth: Bot, User
+func (c *Client) CreateGuildSoundboardSound(ctx context.Context, guildID Snowflake, body *GuildSoundboardSoundCreateRequest) (*SoundboardSoundResponse, error) {
+	var p Path
+	p.Lit("/guilds/")
+	p.Arg(string(guildID))
+	p.Lit("/soundboard-sounds")
+	var out SoundboardSoundResponse
+	if err := c.Do(ctx, &Request{Op: &opCreateGuildSoundboardSound, Path: p.String(), Major: string(guildID), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opCreateGuildSticker = Operation{ID: "create_guild_sticker", Method: "POST", Route: "/guilds/{guild_id}/stickers", Major: "guild_id"}
 
 // CreateGuildSticker: POST /guilds/{guild_id}/stickers · Auth: Bot, User
 func (c *Client) CreateGuildSticker(ctx context.Context, guildID Snowflake, body *GuildStickerCreateRequest) (*GuildStickerResponse, error) {
@@ -894,7 +2390,7 @@ func (c *Client) CreateGuildSticker(ctx context.Context, guildID Snowflake, body
 	return &out, nil
 }
 
-var opCreateMemeFromMessage = Operation{ID: "create_meme_from_message", Method: "POST", Route: "/channels/{channel_id}/messages/{message_id}/memes"}
+var opCreateMemeFromMessage = Operation{ID: "create_meme_from_message", Method: "POST", Route: "/channels/{channel_id}/messages/{message_id}/memes", Major: "channel_id"}
 
 // CreateMemeFromMessage: POST /channels/{channel_id}/messages/{message_id}/memes · Auth: User
 func (c *Client) CreateMemeFromMessage(ctx context.Context, channelID Snowflake, messageID Snowflake, body *CreateFavoriteMemeBody) (*FavoriteMemeResponse, error) {
@@ -1030,7 +2526,7 @@ func (c *Client) CreateStageInstance(ctx context.Context, body *StageInstanceCre
 	return &out, nil
 }
 
-var opCreateStreamPreviewUploadURL = Operation{ID: "create_stream_preview_upload_url", Method: "POST", Route: "/streams/{stream_key}/preview/upload-url"}
+var opCreateStreamPreviewUploadURL = Operation{ID: "create_stream_preview_upload_url", Method: "POST", Route: "/streams/{stream_key}/preview/upload-url", Major: "stream_key"}
 
 // CreateStreamPreviewUploadURL: POST /streams/{stream_key}/preview/upload-url · Auth: User
 func (c *Client) CreateStreamPreviewUploadURL(ctx context.Context, streamKey string, body *StreamPreviewUploadUrlBody) (*StreamPreviewUploadUrlResponse, error) {
@@ -1086,6 +2582,28 @@ func (c *Client) CreateUserGiftLinks(ctx context.Context, body *CreateGiftLinksR
 	return &out, nil
 }
 
+var opCreateVoiceFluxerVoiceOutcomeReport = Operation{ID: "create_voice_fluxer_voice_outcome_report", Method: "POST", Route: "/voice/fluxer-voice/outcome-reports"}
+
+// CreateVoiceFluxerVoiceOutcomeReport: POST /voice/fluxer-voice/outcome-reports · Auth: User
+func (c *Client) CreateVoiceFluxerVoiceOutcomeReport(ctx context.Context, body *VoiceFluxerVoiceOutcomeReportRequest) error {
+	var p Path
+	p.Lit("/voice/fluxer-voice/outcome-reports")
+	return c.Do(ctx, &Request{Op: &opCreateVoiceFluxerVoiceOutcomeReport, Path: p.String(), Body: body})
+}
+
+var opCreateVoiceFluxerVoiceServerCheck = Operation{ID: "create_voice_fluxer_voice_server_check", Method: "POST", Route: "/voice/fluxer-voice/server-checks"}
+
+// CreateVoiceFluxerVoiceServerCheck: POST /voice/fluxer-voice/server-checks · Auth: User
+func (c *Client) CreateVoiceFluxerVoiceServerCheck(ctx context.Context, body *VoiceFluxerVoiceServerCheckRequest) (*VoiceFluxerVoiceServerCheckResponse, error) {
+	var p Path
+	p.Lit("/voice/fluxer-voice/server-checks")
+	var out VoiceFluxerVoiceServerCheckResponse
+	if err := c.Do(ctx, &Request{Op: &opCreateVoiceFluxerVoiceServerCheck, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 var opCreateVoiceJoin = Operation{ID: "create_voice_join", Method: "POST", Route: "/voice/join"}
 
 // CreateVoiceJoin: POST /voice/join
@@ -1110,7 +2628,7 @@ func (c *Client) CreateVoiceP2pConnectionReports(ctx context.Context) error {
 	return c.Do(ctx, &Request{Op: &opCreateVoiceP2pConnectionReports, Path: p.String()})
 }
 
-var opCreateWebhook = Operation{ID: "create_webhook", Method: "POST", Route: "/channels/{channel_id}/webhooks"}
+var opCreateWebhook = Operation{ID: "create_webhook", Method: "POST", Route: "/channels/{channel_id}/webhooks", Major: "channel_id"}
 
 // CreateWebhook: POST /channels/{channel_id}/webhooks · Auth: Bot, User
 func (c *Client) CreateWebhook(ctx context.Context, channelID Snowflake, body *WebhookCreateRequest) (*WebhookCreateResponse, error) {
@@ -1125,7 +2643,7 @@ func (c *Client) CreateWebhook(ctx context.Context, channelID Snowflake, body *W
 	return &out, nil
 }
 
-var opCrosspostMessage = Operation{ID: "crosspost_message", Method: "POST", Route: "/channels/{channel_id}/messages/{message_id}/crosspost"}
+var opCrosspostMessage = Operation{ID: "crosspost_message", Method: "POST", Route: "/channels/{channel_id}/messages/{message_id}/crosspost", Major: "channel_id"}
 
 // CrosspostMessage: POST /channels/{channel_id}/messages/{message_id}/crosspost · Auth: Bot, User
 func (c *Client) CrosspostMessage(ctx context.Context, channelID Snowflake, messageID Snowflake) (*MessageResponse, error) {
@@ -1168,7 +2686,7 @@ func (c *Client) DeclineOperatorPassOffer(ctx context.Context, offerID string) (
 	return &out, nil
 }
 
-var opDeleteChannel = Operation{ID: "delete_channel", Method: "DELETE", Route: "/channels/{channel_id}"}
+var opDeleteChannel = Operation{ID: "delete_channel", Method: "DELETE", Route: "/channels/{channel_id}", Major: "channel_id"}
 
 // DeleteChannel: DELETE /channels/{channel_id} · Auth: Bot, User
 func (c *Client) DeleteChannel(ctx context.Context, channelID Snowflake, body *SudoVerification, params *DeleteChannelParams) error {
@@ -1182,7 +2700,7 @@ func (c *Client) DeleteChannel(ctx context.Context, channelID Snowflake, body *S
 	return c.Do(ctx, &Request{Op: &opDeleteChannel, Path: p.String(), Major: string(channelID), Body: body})
 }
 
-var opDeleteChannelPermissionOverwrite = Operation{ID: "delete_channel_permission_overwrite", Method: "DELETE", Route: "/channels/{channel_id}/permissions/{overwrite_id}"}
+var opDeleteChannelPermissionOverwrite = Operation{ID: "delete_channel_permission_overwrite", Method: "DELETE", Route: "/channels/{channel_id}/permissions/{overwrite_id}", Major: "channel_id"}
 
 // DeleteChannelPermissionOverwrite: DELETE /channels/{channel_id}/permissions/{overwrite_id} · Auth: Bot, User
 func (c *Client) DeleteChannelPermissionOverwrite(ctx context.Context, channelID Snowflake, overwriteID Snowflake) error {
@@ -1239,7 +2757,7 @@ func (c *Client) DeleteFavoriteMeme(ctx context.Context, memeID Snowflake) error
 	return c.Do(ctx, &Request{Op: &opDeleteFavoriteMeme, Path: p.String()})
 }
 
-var opDeleteForumTag = Operation{ID: "delete_forum_tag", Method: "DELETE", Route: "/channels/{channel_id}/tags/{tag_id}"}
+var opDeleteForumTag = Operation{ID: "delete_forum_tag", Method: "DELETE", Route: "/channels/{channel_id}/tags/{tag_id}", Major: "channel_id"}
 
 // DeleteForumTag: DELETE /channels/{channel_id}/tags/{tag_id} · Auth: Bot, User
 func (c *Client) DeleteForumTag(ctx context.Context, channelID Snowflake, tagID Snowflake) (*ChannelResponse, error) {
@@ -1255,7 +2773,7 @@ func (c *Client) DeleteForumTag(ctx context.Context, channelID Snowflake, tagID 
 	return &out, nil
 }
 
-var opDeleteGuild = Operation{ID: "delete_guild", Method: "POST", Route: "/guilds/{guild_id}/delete"}
+var opDeleteGuild = Operation{ID: "delete_guild", Method: "POST", Route: "/guilds/{guild_id}/delete", Major: "guild_id"}
 
 // DeleteGuild: POST /guilds/{guild_id}/delete · Auth: Bot, User
 func (c *Client) DeleteGuild(ctx context.Context, guildID Snowflake, body *GuildDeleteRequest) error {
@@ -1266,7 +2784,7 @@ func (c *Client) DeleteGuild(ctx context.Context, guildID Snowflake, body *Guild
 	return c.Do(ctx, &Request{Op: &opDeleteGuild, Path: p.String(), Major: string(guildID), Body: body})
 }
 
-var opDeleteGuildEmoji = Operation{ID: "delete_guild_emoji", Method: "DELETE", Route: "/guilds/{guild_id}/emojis/{emoji_id}"}
+var opDeleteGuildEmoji = Operation{ID: "delete_guild_emoji", Method: "DELETE", Route: "/guilds/{guild_id}/emojis/{emoji_id}", Major: "guild_id"}
 
 // DeleteGuildEmoji: DELETE /guilds/{guild_id}/emojis/{emoji_id} · Auth: Bot, User
 func (c *Client) DeleteGuildEmoji(ctx context.Context, guildID Snowflake, emojiID Snowflake, params *DeleteGuildEmojiParams) error {
@@ -1281,7 +2799,7 @@ func (c *Client) DeleteGuildEmoji(ctx context.Context, guildID Snowflake, emojiI
 	return c.Do(ctx, &Request{Op: &opDeleteGuildEmoji, Path: p.String(), Major: string(guildID)})
 }
 
-var opDeleteGuildRole = Operation{ID: "delete_guild_role", Method: "DELETE", Route: "/guilds/{guild_id}/roles/{role_id}"}
+var opDeleteGuildRole = Operation{ID: "delete_guild_role", Method: "DELETE", Route: "/guilds/{guild_id}/roles/{role_id}", Major: "guild_id"}
 
 // DeleteGuildRole: DELETE /guilds/{guild_id}/roles/{role_id} · Auth: Bot, User
 func (c *Client) DeleteGuildRole(ctx context.Context, guildID Snowflake, roleID Snowflake) error {
@@ -1293,7 +2811,19 @@ func (c *Client) DeleteGuildRole(ctx context.Context, guildID Snowflake, roleID 
 	return c.Do(ctx, &Request{Op: &opDeleteGuildRole, Path: p.String(), Major: string(guildID)})
 }
 
-var opDeleteGuildSticker = Operation{ID: "delete_guild_sticker", Method: "DELETE", Route: "/guilds/{guild_id}/stickers/{sticker_id}"}
+var opDeleteGuildSoundboardSound = Operation{ID: "delete_guild_soundboard_sound", Method: "DELETE", Route: "/guilds/{guild_id}/soundboard-sounds/{sound_id}", Major: "guild_id"}
+
+// DeleteGuildSoundboardSound: DELETE /guilds/{guild_id}/soundboard-sounds/{sound_id} · Auth: Bot, User
+func (c *Client) DeleteGuildSoundboardSound(ctx context.Context, guildID Snowflake, soundID Snowflake) error {
+	var p Path
+	p.Lit("/guilds/")
+	p.Arg(string(guildID))
+	p.Lit("/soundboard-sounds/")
+	p.Arg(string(soundID))
+	return c.Do(ctx, &Request{Op: &opDeleteGuildSoundboardSound, Path: p.String(), Major: string(guildID)})
+}
+
+var opDeleteGuildSticker = Operation{ID: "delete_guild_sticker", Method: "DELETE", Route: "/guilds/{guild_id}/stickers/{sticker_id}", Major: "guild_id"}
 
 // DeleteGuildSticker: DELETE /guilds/{guild_id}/stickers/{sticker_id} · Auth: Bot, User
 func (c *Client) DeleteGuildSticker(ctx context.Context, guildID Snowflake, stickerID Snowflake, params *DeleteGuildStickerParams) error {
@@ -1308,7 +2838,7 @@ func (c *Client) DeleteGuildSticker(ctx context.Context, guildID Snowflake, stic
 	return c.Do(ctx, &Request{Op: &opDeleteGuildSticker, Path: p.String(), Major: string(guildID)})
 }
 
-var opDeleteInvite = Operation{ID: "delete_invite", Method: "DELETE", Route: "/invites/{invite_code}"}
+var opDeleteInvite = Operation{ID: "delete_invite", Method: "DELETE", Route: "/invites/{invite_code}", Major: "invite_code"}
 
 // DeleteInvite: DELETE /invites/{invite_code} · Auth: Bot, User
 func (c *Client) DeleteInvite(ctx context.Context, inviteCode string) error {
@@ -1316,6 +2846,16 @@ func (c *Client) DeleteInvite(ctx context.Context, inviteCode string) error {
 	p.Lit("/invites/")
 	p.Arg(inviteCode)
 	return c.Do(ctx, &Request{Op: &opDeleteInvite, Path: p.String(), Major: inviteCode})
+}
+
+var opDeleteLegacySound = Operation{ID: "delete_legacy_sound", Method: "DELETE", Route: "/users/@me/legacy-sounds/{sound_id}"}
+
+// DeleteLegacySound: DELETE /users/@me/legacy-sounds/{sound_id} · Auth: User
+func (c *Client) DeleteLegacySound(ctx context.Context, soundID Snowflake) error {
+	var p Path
+	p.Lit("/users/@me/legacy-sounds/")
+	p.Arg(string(soundID))
+	return c.Do(ctx, &Request{Op: &opDeleteLegacySound, Path: p.String()})
 }
 
 var opDeleteMention = Operation{ID: "delete_mention", Method: "DELETE", Route: "/users/@me/mentions/{message_id}"}
@@ -1328,7 +2868,7 @@ func (c *Client) DeleteMention(ctx context.Context, messageID Snowflake) error {
 	return c.Do(ctx, &Request{Op: &opDeleteMention, Path: p.String()})
 }
 
-var opDeleteMessage = Operation{ID: "delete_message", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}"}
+var opDeleteMessage = Operation{ID: "delete_message", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}", Major: "channel_id"}
 
 // DeleteMessage: DELETE /channels/{channel_id}/messages/{message_id} · Auth: Bot, User
 func (c *Client) DeleteMessage(ctx context.Context, channelID Snowflake, messageID Snowflake) error {
@@ -1340,7 +2880,7 @@ func (c *Client) DeleteMessage(ctx context.Context, channelID Snowflake, message
 	return c.Do(ctx, &Request{Op: &opDeleteMessage, Path: p.String(), Major: string(channelID)})
 }
 
-var opDeleteMessageAttachment = Operation{ID: "delete_message_attachment", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/attachments/{attachment_id}"}
+var opDeleteMessageAttachment = Operation{ID: "delete_message_attachment", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/attachments/{attachment_id}", Major: "channel_id"}
 
 // DeleteMessageAttachment: DELETE /channels/{channel_id}/messages/{message_id}/attachments/{attachment_id} · Auth: Bot, User
 func (c *Client) DeleteMessageAttachment(ctx context.Context, channelID Snowflake, messageID Snowflake, attachmentID Snowflake) error {
@@ -1378,7 +2918,7 @@ func (c *Client) DeleteOauthApplication(ctx context.Context, id Snowflake, body 
 	return c.Do(ctx, &Request{Op: &opDeleteOauthApplication, Path: p.String(), Body: body})
 }
 
-var opDeleteStageInstance = Operation{ID: "delete_stage_instance", Method: "DELETE", Route: "/stage-instances/{channel_id}"}
+var opDeleteStageInstance = Operation{ID: "delete_stage_instance", Method: "DELETE", Route: "/stage-instances/{channel_id}", Major: "channel_id"}
 
 // DeleteStageInstance: DELETE /stage-instances/{channel_id} · Auth: Bot, User
 func (c *Client) DeleteStageInstance(ctx context.Context, channelID Snowflake, params *DeleteStageInstanceParams) error {
@@ -1391,7 +2931,7 @@ func (c *Client) DeleteStageInstance(ctx context.Context, channelID Snowflake, p
 	return c.Do(ctx, &Request{Op: &opDeleteStageInstance, Path: p.String(), Major: string(channelID)})
 }
 
-var opDeleteStreamPreview = Operation{ID: "delete_stream_preview", Method: "DELETE", Route: "/streams/{stream_key}/preview"}
+var opDeleteStreamPreview = Operation{ID: "delete_stream_preview", Method: "DELETE", Route: "/streams/{stream_key}/preview", Major: "stream_key"}
 
 // DeleteStreamPreview: DELETE /streams/{stream_key}/preview · Auth: User
 func (c *Client) DeleteStreamPreview(ctx context.Context, streamKey string) error {
@@ -1446,7 +2986,7 @@ func (c *Client) DeleteWebAuthnCredential(ctx context.Context, credentialID stri
 	return c.Do(ctx, &Request{Op: &opDeleteWebAuthnCredential, Path: p.String(), Body: body})
 }
 
-var opDeleteWebhook = Operation{ID: "delete_webhook", Method: "DELETE", Route: "/webhooks/{webhook_id}"}
+var opDeleteWebhook = Operation{ID: "delete_webhook", Method: "DELETE", Route: "/webhooks/{webhook_id}", Major: "webhook_id"}
 
 // DeleteWebhook: DELETE /webhooks/{webhook_id} · Auth: Bot, User
 func (c *Client) DeleteWebhook(ctx context.Context, webhookID Snowflake) error {
@@ -1456,7 +2996,7 @@ func (c *Client) DeleteWebhook(ctx context.Context, webhookID Snowflake) error {
 	return c.Do(ctx, &Request{Op: &opDeleteWebhook, Path: p.String(), Major: string(webhookID)})
 }
 
-var opDeleteWebhookMessage = Operation{ID: "delete_webhook_message", Method: "DELETE", Route: "/webhooks/{webhook_id}/{token}/messages/{message_id}"}
+var opDeleteWebhookMessage = Operation{ID: "delete_webhook_message", Method: "DELETE", Route: "/webhooks/{webhook_id}/{token}/messages/{message_id}", Major: "webhook_id"}
 
 // DeleteWebhookMessage: DELETE /webhooks/{webhook_id}/{token}/messages/{message_id}
 func (c *Client) DeleteWebhookMessage(ctx context.Context, webhookID Snowflake, token string, messageID Snowflake, params *DeleteWebhookMessageParams) error {
@@ -1473,7 +3013,7 @@ func (c *Client) DeleteWebhookMessage(ctx context.Context, webhookID Snowflake, 
 	return c.Do(ctx, &Request{Op: &opDeleteWebhookMessage, Path: p.String(), Major: string(webhookID)})
 }
 
-var opDeleteWebhookWithToken = Operation{ID: "delete_webhook_with_token", Method: "DELETE", Route: "/webhooks/{webhook_id}/{token}"}
+var opDeleteWebhookWithToken = Operation{ID: "delete_webhook_with_token", Method: "DELETE", Route: "/webhooks/{webhook_id}/{token}", Major: "webhook_id"}
 
 // DeleteWebhookWithToken: DELETE /webhooks/{webhook_id}/{token}
 func (c *Client) DeleteWebhookWithToken(ctx context.Context, webhookID Snowflake, token string) error {
@@ -1560,7 +3100,7 @@ func (c *Client) DownloadDataHarvestArchive(ctx context.Context, harvestID Snowf
 	return out, err
 }
 
-var opEditDiscoveryApplication = Operation{ID: "edit_discovery_application", Method: "PATCH", Route: "/guilds/{guild_id}/discovery"}
+var opEditDiscoveryApplication = Operation{ID: "edit_discovery_application", Method: "PATCH", Route: "/guilds/{guild_id}/discovery", Major: "guild_id"}
 
 // EditDiscoveryApplication: PATCH /guilds/{guild_id}/discovery · Auth: Bot, User
 func (c *Client) EditDiscoveryApplication(ctx context.Context, guildID Snowflake, body *DiscoveryApplicationPatchRequest) (*DiscoveryApplicationResponse, error) {
@@ -1575,7 +3115,7 @@ func (c *Client) EditDiscoveryApplication(ctx context.Context, guildID Snowflake
 	return &out, nil
 }
 
-var opEditMessage = Operation{ID: "edit_message", Method: "PATCH", Route: "/channels/{channel_id}/messages/{message_id}"}
+var opEditMessage = Operation{ID: "edit_message", Method: "PATCH", Route: "/channels/{channel_id}/messages/{message_id}", Major: "channel_id"}
 
 // EditMessage: PATCH /channels/{channel_id}/messages/{message_id} · Auth: Bot, User
 func (c *Client) EditMessage(ctx context.Context, channelID Snowflake, messageID Snowflake, body *MessageUpdateRequest, files ...File) (*MessageResponse, error) {
@@ -1591,7 +3131,7 @@ func (c *Client) EditMessage(ctx context.Context, channelID Snowflake, messageID
 	return &out, nil
 }
 
-var opEditWebhookMessage = Operation{ID: "edit_webhook_message", Method: "PATCH", Route: "/webhooks/{webhook_id}/{token}/messages/{message_id}"}
+var opEditWebhookMessage = Operation{ID: "edit_webhook_message", Method: "PATCH", Route: "/webhooks/{webhook_id}/{token}/messages/{message_id}", Major: "webhook_id"}
 
 // EditWebhookMessage: PATCH /webhooks/{webhook_id}/{token}/messages/{message_id}
 func (c *Client) EditWebhookMessage(ctx context.Context, webhookID Snowflake, token string, messageID Snowflake, body *WebhookMessageEditRequest, params *EditWebhookMessageParams) (*MessageResponse, error) {
@@ -1625,7 +3165,7 @@ func (c *Client) EnableTOTPMFA(ctx context.Context, body *EnableMfaTotpRequest) 
 	return &out, nil
 }
 
-var opEndCall = Operation{ID: "end_call", Method: "POST", Route: "/channels/{channel_id}/call/end"}
+var opEndCall = Operation{ID: "end_call", Method: "POST", Route: "/channels/{channel_id}/call/end", Major: "channel_id"}
 
 // EndCall: POST /channels/{channel_id}/call/end · Auth: User
 func (c *Client) EndCall(ctx context.Context, channelID Snowflake) error {
@@ -1636,7 +3176,7 @@ func (c *Client) EndCall(ctx context.Context, channelID Snowflake) error {
 	return c.Do(ctx, &Request{Op: &opEndCall, Path: p.String(), Major: string(channelID)})
 }
 
-var opEndPoll = Operation{ID: "end_poll", Method: "POST", Route: "/channels/{channel_id}/polls/{message_id}/expire"}
+var opEndPoll = Operation{ID: "end_poll", Method: "POST", Route: "/channels/{channel_id}/polls/{message_id}/expire", Major: "channel_id"}
 
 // EndPoll: POST /channels/{channel_id}/polls/{message_id}/expire · Auth: Bot, User
 func (c *Client) EndPoll(ctx context.Context, channelID Snowflake, messageID Snowflake) (*MessageResponse, error) {
@@ -1679,7 +3219,7 @@ func (c *Client) ExchangeOauth2Token(ctx context.Context, body *TokenRequest) (*
 	return &out, nil
 }
 
-var opExecuteGithubWebhook = Operation{ID: "execute_github_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}/github"}
+var opExecuteGithubWebhook = Operation{ID: "execute_github_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}/github", Major: "webhook_id"}
 
 // ExecuteGithubWebhook: POST /webhooks/{webhook_id}/{token}/github
 func (c *Client) ExecuteGithubWebhook(ctx context.Context, webhookID Snowflake, token string, body *GitHubWebhook, params *ExecuteGithubWebhookParams) error {
@@ -1695,7 +3235,7 @@ func (c *Client) ExecuteGithubWebhook(ctx context.Context, webhookID Snowflake, 
 	return c.Do(ctx, &Request{Op: &opExecuteGithubWebhook, Path: p.String(), Major: string(webhookID), Body: body})
 }
 
-var opExecuteInstatusWebhook = Operation{ID: "execute_instatus_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}/instatus"}
+var opExecuteInstatusWebhook = Operation{ID: "execute_instatus_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}/instatus", Major: "webhook_id"}
 
 // ExecuteInstatusWebhook: POST /webhooks/{webhook_id}/{token}/instatus
 func (c *Client) ExecuteInstatusWebhook(ctx context.Context, webhookID Snowflake, token string, body *InstatusWebhook) error {
@@ -1708,7 +3248,7 @@ func (c *Client) ExecuteInstatusWebhook(ctx context.Context, webhookID Snowflake
 	return c.Do(ctx, &Request{Op: &opExecuteInstatusWebhook, Path: p.String(), Major: string(webhookID), Body: body})
 }
 
-var opExecuteLibredeskWebhook = Operation{ID: "execute_libredesk_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}/libredesk"}
+var opExecuteLibredeskWebhook = Operation{ID: "execute_libredesk_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}/libredesk", Major: "webhook_id"}
 
 // ExecuteLibredeskWebhook: POST /webhooks/{webhook_id}/{token}/libredesk
 func (c *Client) ExecuteLibredeskWebhook(ctx context.Context, webhookID Snowflake, token string, body *LibredeskWebhook, params *ExecuteLibredeskWebhookParams) error {
@@ -1724,7 +3264,7 @@ func (c *Client) ExecuteLibredeskWebhook(ctx context.Context, webhookID Snowflak
 	return c.Do(ctx, &Request{Op: &opExecuteLibredeskWebhook, Path: p.String(), Major: string(webhookID), Body: body})
 }
 
-var opExecuteSlackWebhook = Operation{ID: "execute_slack_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}/slack"}
+var opExecuteSlackWebhook = Operation{ID: "execute_slack_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}/slack", Major: "webhook_id"}
 
 // ExecuteSlackWebhook: POST /webhooks/{webhook_id}/{token}/slack
 func (c *Client) ExecuteSlackWebhook(ctx context.Context, webhookID Snowflake, token string, body *SlackWebhookRequest, params *ExecuteSlackWebhookParams) (string, error) {
@@ -1742,7 +3282,7 @@ func (c *Client) ExecuteSlackWebhook(ctx context.Context, webhookID Snowflake, t
 	return out, err
 }
 
-var opExecuteWebhook = Operation{ID: "execute_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}"}
+var opExecuteWebhook = Operation{ID: "execute_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}", Major: "webhook_id"}
 
 // ExecuteWebhook: POST /webhooks/{webhook_id}/{token}
 func (c *Client) ExecuteWebhook(ctx context.Context, webhookID Snowflake, token string, body *WebhookMessageRequest, params *ExecuteWebhookParams, files ...File) (*MessageResponse, error) {
@@ -1775,7 +3315,7 @@ func (c *Client) FavoriteItem(ctx context.Context, body *FavoriteItemRequest) (*
 	return &out, nil
 }
 
-var opFollowChannel = Operation{ID: "follow_channel", Method: "POST", Route: "/channels/{channel_id}/followers"}
+var opFollowChannel = Operation{ID: "follow_channel", Method: "POST", Route: "/channels/{channel_id}/followers", Major: "channel_id"}
 
 // FollowChannel: POST /channels/{channel_id}/followers · Auth: Bot, User
 func (c *Client) FollowChannel(ctx context.Context, channelID Snowflake, body *ChannelFollowRequest) (*FollowedChannelResponse, error) {
@@ -1834,7 +3374,7 @@ func (c *Client) GetBackupCodesMFA(ctx context.Context, body *MfaBackupCodesRequ
 	return &out, nil
 }
 
-var opGetCallEligibility = Operation{ID: "get_call_eligibility", Method: "GET", Route: "/channels/{channel_id}/call"}
+var opGetCallEligibility = Operation{ID: "get_call_eligibility", Method: "GET", Route: "/channels/{channel_id}/call", Major: "channel_id"}
 
 // GetCallEligibility: GET /channels/{channel_id}/call · Auth: User
 func (c *Client) GetCallEligibility(ctx context.Context, channelID Snowflake) (*CallEligibilityResponse, error) {
@@ -1849,7 +3389,7 @@ func (c *Client) GetCallEligibility(ctx context.Context, channelID Snowflake) (*
 	return &out, nil
 }
 
-var opGetChannel = Operation{ID: "get_channel", Method: "GET", Route: "/channels/{channel_id}"}
+var opGetChannel = Operation{ID: "get_channel", Method: "GET", Route: "/channels/{channel_id}", Major: "channel_id"}
 
 // GetChannel: GET /channels/{channel_id} · Auth: Bot, User
 func (c *Client) GetChannel(ctx context.Context, channelID Snowflake) (*ChannelResponse, error) {
@@ -1863,7 +3403,7 @@ func (c *Client) GetChannel(ctx context.Context, channelID Snowflake) (*ChannelR
 	return &out, nil
 }
 
-var opGetChannelFollowerStats = Operation{ID: "get_channel_follower_stats", Method: "GET", Route: "/channels/{channel_id}/follower-stats"}
+var opGetChannelFollowerStats = Operation{ID: "get_channel_follower_stats", Method: "GET", Route: "/channels/{channel_id}/follower-stats", Major: "channel_id"}
 
 // GetChannelFollowerStats: GET /channels/{channel_id}/follower-stats · Auth: Bot, User
 func (c *Client) GetChannelFollowerStats(ctx context.Context, channelID Snowflake) (*ChannelFollowerStatsResponse, error) {
@@ -1878,7 +3418,7 @@ func (c *Client) GetChannelFollowerStats(ctx context.Context, channelID Snowflak
 	return &out, nil
 }
 
-var opGetChannelPostData = Operation{ID: "get_channel_post_data", Method: "POST", Route: "/channels/{channel_id}/post-data"}
+var opGetChannelPostData = Operation{ID: "get_channel_post_data", Method: "POST", Route: "/channels/{channel_id}/post-data", Major: "channel_id"}
 
 // GetChannelPostData: POST /channels/{channel_id}/post-data · Auth: Bot, User
 func (c *Client) GetChannelPostData(ctx context.Context, channelID Snowflake, body *ThreadPostDataRequest, params *GetChannelPostDataParams) (*ThreadPostDataResponse, error) {
@@ -1896,7 +3436,7 @@ func (c *Client) GetChannelPostData(ctx context.Context, channelID Snowflake, bo
 	return &out, nil
 }
 
-var opGetChannelSlowmodeState = Operation{ID: "get_channel_slowmode_state", Method: "GET", Route: "/channels/{channel_id}/slowmode"}
+var opGetChannelSlowmodeState = Operation{ID: "get_channel_slowmode_state", Method: "GET", Route: "/channels/{channel_id}/slowmode", Major: "channel_id"}
 
 // GetChannelSlowmodeState: GET /channels/{channel_id}/slowmode · Auth: Bot, User
 func (c *Client) GetChannelSlowmodeState(ctx context.Context, channelID Snowflake) (*ChannelSlowmodeStateResponse, error) {
@@ -1924,7 +3464,7 @@ func (c *Client) GetClientGeolocation(ctx context.Context) (*GeolocationResponse
 	return &out, nil
 }
 
-var opGetCurrentGuildMember = Operation{ID: "get_current_guild_member", Method: "GET", Route: "/guilds/{guild_id}/members/@me"}
+var opGetCurrentGuildMember = Operation{ID: "get_current_guild_member", Method: "GET", Route: "/guilds/{guild_id}/members/@me", Major: "guild_id"}
 
 // GetCurrentGuildMember: GET /guilds/{guild_id}/members/@me · Auth: Bot, User
 func (c *Client) GetCurrentGuildMember(ctx context.Context, guildID Snowflake) (*GuildMemberResponse, error) {
@@ -2004,7 +3544,7 @@ func (c *Client) GetCurrentUserSettings(ctx context.Context) (*UserSettingsRespo
 	return &out, nil
 }
 
-var opGetCurrentUserVoiceState = Operation{ID: "get_current_user_voice_state", Method: "GET", Route: "/guilds/{guild_id}/voice-states/@me"}
+var opGetCurrentUserVoiceState = Operation{ID: "get_current_user_voice_state", Method: "GET", Route: "/guilds/{guild_id}/voice-states/@me", Major: "guild_id"}
 
 // GetCurrentUserVoiceState: GET /guilds/{guild_id}/voice-states/@me · Auth: Bot, User
 func (c *Client) GetCurrentUserVoiceState(ctx context.Context, guildID Snowflake) (*VoiceStateResponse, error) {
@@ -2048,7 +3588,7 @@ func (c *Client) GetDataHarvestStatus(ctx context.Context, harvestID Snowflake) 
 	return &out, nil
 }
 
-var opGetDiscoveryChannelPreview = Operation{ID: "get_discovery_channel_preview", Method: "GET", Route: "/discovery/guilds/{guild_id}/channels/{channel_id}"}
+var opGetDiscoveryChannelPreview = Operation{ID: "get_discovery_channel_preview", Method: "GET", Route: "/discovery/guilds/{guild_id}/channels/{channel_id}", Major: "guild_id"}
 
 // GetDiscoveryChannelPreview: GET /discovery/guilds/{guild_id}/channels/{channel_id} · Auth: User
 func (c *Client) GetDiscoveryChannelPreview(ctx context.Context, guildID Snowflake, channelID Snowflake) (*DiscoveryChannelPreviewResponse, error) {
@@ -2064,7 +3604,7 @@ func (c *Client) GetDiscoveryChannelPreview(ctx context.Context, guildID Snowfla
 	return &out, nil
 }
 
-var opGetDiscoveryStatus = Operation{ID: "get_discovery_status", Method: "GET", Route: "/guilds/{guild_id}/discovery"}
+var opGetDiscoveryStatus = Operation{ID: "get_discovery_status", Method: "GET", Route: "/guilds/{guild_id}/discovery", Major: "guild_id"}
 
 // GetDiscoveryStatus: GET /guilds/{guild_id}/discovery · Auth: Bot, User
 func (c *Client) GetDiscoveryStatus(ctx context.Context, guildID Snowflake) (*DiscoveryStatusResponse, error) {
@@ -2253,7 +3793,7 @@ func (c *Client) GetGiftCode(ctx context.Context, code string) (*GiftCodeRespons
 	return &out, nil
 }
 
-var opGetGuild = Operation{ID: "get_guild", Method: "GET", Route: "/guilds/{guild_id}"}
+var opGetGuild = Operation{ID: "get_guild", Method: "GET", Route: "/guilds/{guild_id}", Major: "guild_id"}
 
 // GetGuild: GET /guilds/{guild_id} · Auth: Bot, User, OAuth2
 func (c *Client) GetGuild(ctx context.Context, guildID Snowflake) (*GuildResponse, error) {
@@ -2267,7 +3807,7 @@ func (c *Client) GetGuild(ctx context.Context, guildID Snowflake) (*GuildRespons
 	return &out, nil
 }
 
-var opGetGuildBan = Operation{ID: "get_guild_ban", Method: "GET", Route: "/guilds/{guild_id}/bans/{user_id}"}
+var opGetGuildBan = Operation{ID: "get_guild_ban", Method: "GET", Route: "/guilds/{guild_id}/bans/{user_id}", Major: "guild_id"}
 
 // GetGuildBan: GET /guilds/{guild_id}/bans/{user_id} · Auth: Bot, User
 func (c *Client) GetGuildBan(ctx context.Context, guildID Snowflake, userID Snowflake) (*GuildBanResponse, error) {
@@ -2283,7 +3823,7 @@ func (c *Client) GetGuildBan(ctx context.Context, guildID Snowflake, userID Snow
 	return &out, nil
 }
 
-var opGetGuildMember = Operation{ID: "get_guild_member", Method: "GET", Route: "/guilds/{guild_id}/members/{user_id}"}
+var opGetGuildMember = Operation{ID: "get_guild_member", Method: "GET", Route: "/guilds/{guild_id}/members/{user_id}", Major: "guild_id"}
 
 // GetGuildMember: GET /guilds/{guild_id}/members/{user_id} · Auth: Bot, User
 func (c *Client) GetGuildMember(ctx context.Context, guildID Snowflake, userID Snowflake) (*GuildMemberResponse, error) {
@@ -2299,7 +3839,36 @@ func (c *Client) GetGuildMember(ctx context.Context, guildID Snowflake, userID S
 	return &out, nil
 }
 
-var opGetGuildVanityURL = Operation{ID: "get_guild_vanity_url", Method: "GET", Route: "/guilds/{guild_id}/vanity-url"}
+var opGetGuildRoleMemberCounts = Operation{ID: "get_guild_role_member_counts", Method: "GET", Route: "/guilds/{guild_id}/roles/member-counts", Major: "guild_id"}
+
+// GetGuildRoleMemberCounts: GET /guilds/{guild_id}/roles/member-counts · Auth: Bot, User
+func (c *Client) GetGuildRoleMemberCounts(ctx context.Context, guildID Snowflake) (map[string]int, error) {
+	var p Path
+	p.Lit("/guilds/")
+	p.Arg(string(guildID))
+	p.Lit("/roles/member-counts")
+	var out map[string]int
+	err := c.Do(ctx, &Request{Op: &opGetGuildRoleMemberCounts, Path: p.String(), Major: string(guildID), Out: &out})
+	return out, err
+}
+
+var opGetGuildSoundboardSound = Operation{ID: "get_guild_soundboard_sound", Method: "GET", Route: "/guilds/{guild_id}/soundboard-sounds/{sound_id}", Major: "guild_id"}
+
+// GetGuildSoundboardSound: GET /guilds/{guild_id}/soundboard-sounds/{sound_id} · Auth: Bot, User
+func (c *Client) GetGuildSoundboardSound(ctx context.Context, guildID Snowflake, soundID Snowflake) (*SoundboardSoundResponse, error) {
+	var p Path
+	p.Lit("/guilds/")
+	p.Arg(string(guildID))
+	p.Lit("/soundboard-sounds/")
+	p.Arg(string(soundID))
+	var out SoundboardSoundResponse
+	if err := c.Do(ctx, &Request{Op: &opGetGuildSoundboardSound, Path: p.String(), Major: string(guildID), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opGetGuildVanityURL = Operation{ID: "get_guild_vanity_url", Method: "GET", Route: "/guilds/{guild_id}/vanity-url", Major: "guild_id"}
 
 // GetGuildVanityURL: GET /guilds/{guild_id}/vanity-url · Auth: Bot, User
 func (c *Client) GetGuildVanityURL(ctx context.Context, guildID Snowflake) (*GuildVanityURLResponse, error) {
@@ -2359,7 +3928,7 @@ func (c *Client) GetHandoffStatusWithSecret(ctx context.Context, code string, bo
 	return &out, nil
 }
 
-var opGetInvite = Operation{ID: "get_invite", Method: "GET", Route: "/invites/{invite_code}"}
+var opGetInvite = Operation{ID: "get_invite", Method: "GET", Route: "/invites/{invite_code}", Major: "invite_code"}
 
 // GetInvite: GET /invites/{invite_code}
 func (c *Client) GetInvite(ctx context.Context, inviteCode string) (*InviteResponse, error) {
@@ -2401,7 +3970,7 @@ func (c *Client) GetLatestDataHarvest(ctx context.Context) (*HarvestStatusRespon
 	return &out, nil
 }
 
-var opGetMessage = Operation{ID: "get_message", Method: "GET", Route: "/channels/{channel_id}/messages/{message_id}"}
+var opGetMessage = Operation{ID: "get_message", Method: "GET", Route: "/channels/{channel_id}/messages/{message_id}", Major: "channel_id"}
 
 // GetMessage: GET /channels/{channel_id}/messages/{message_id} · Auth: Bot, User
 func (c *Client) GetMessage(ctx context.Context, channelID Snowflake, messageID Snowflake, params *GetMessageParams) (*MessageResponse, error) {
@@ -2420,7 +3989,7 @@ func (c *Client) GetMessage(ctx context.Context, channelID Snowflake, messageID 
 	return &out, nil
 }
 
-var opGetMessageCrosspostSource = Operation{ID: "get_message_crosspost_source", Method: "GET", Route: "/channels/{channel_id}/messages/{message_id}/crosspost-source"}
+var opGetMessageCrosspostSource = Operation{ID: "get_message_crosspost_source", Method: "GET", Route: "/channels/{channel_id}/messages/{message_id}/crosspost-source", Major: "channel_id"}
 
 // GetMessageCrosspostSource: GET /channels/{channel_id}/messages/{message_id}/crosspost-source · Auth: Bot, User
 func (c *Client) GetMessageCrosspostSource(ctx context.Context, channelID Snowflake, messageID Snowflake) (*CrosspostSourceResponse, error) {
@@ -2694,6 +4263,22 @@ func (c *Client) GetSelfServeRefundEligibility(ctx context.Context) (*SelfServeR
 	return &out, nil
 }
 
+var opGetSoundboardSoundGuild = Operation{ID: "get_soundboard_sound_guild", Method: "GET", Route: "/soundboard-sounds/{sound_id}/guild/{guild_id}", Major: "guild_id"}
+
+// GetSoundboardSoundGuild: GET /soundboard-sounds/{sound_id}/guild/{guild_id} · Auth: Bot, User
+func (c *Client) GetSoundboardSoundGuild(ctx context.Context, soundID Snowflake, guildID Snowflake) (*GuildExpressionSourceGuildResponse, error) {
+	var p Path
+	p.Lit("/soundboard-sounds/")
+	p.Arg(string(soundID))
+	p.Lit("/guild/")
+	p.Arg(string(guildID))
+	var out GuildExpressionSourceGuildResponse
+	if err := c.Do(ctx, &Request{Op: &opGetSoundboardSoundGuild, Path: p.String(), Major: string(guildID), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 var opGetSSOStatus = Operation{ID: "get_sso_status", Method: "GET", Route: "/auth/sso/status"}
 
 // GetSSOStatus: GET /auth/sso/status
@@ -2707,7 +4292,7 @@ func (c *Client) GetSSOStatus(ctx context.Context) (*SsoStatusResponse, error) {
 	return &out, nil
 }
 
-var opGetStageInstance = Operation{ID: "get_stage_instance", Method: "GET", Route: "/stage-instances/{channel_id}"}
+var opGetStageInstance = Operation{ID: "get_stage_instance", Method: "GET", Route: "/stage-instances/{channel_id}", Major: "channel_id"}
 
 // GetStageInstance: GET /stage-instances/{channel_id} · Auth: Bot, User
 func (c *Client) GetStageInstance(ctx context.Context, channelID Snowflake) (*StageInstanceResponse, error) {
@@ -2764,7 +4349,7 @@ func (c *Client) GetStoreBillingContext(ctx context.Context) (*StoreBillingConte
 	return &out, nil
 }
 
-var opGetStreamPreview = Operation{ID: "get_stream_preview", Method: "GET", Route: "/streams/{stream_key}/preview"}
+var opGetStreamPreview = Operation{ID: "get_stream_preview", Method: "GET", Route: "/streams/{stream_key}/preview", Major: "stream_key"}
 
 // GetStreamPreview: GET /streams/{stream_key}/preview · Auth: User
 // The caller must close the response.
@@ -2809,7 +4394,7 @@ func (c *Client) GetTenorSearchSuggestions(ctx context.Context, params *GetTenor
 	return out, err
 }
 
-var opGetThreadMember = Operation{ID: "get_thread_member", Method: "GET", Route: "/channels/{channel_id}/thread-members/{user_id}"}
+var opGetThreadMember = Operation{ID: "get_thread_member", Method: "GET", Route: "/channels/{channel_id}/thread-members/{user_id}", Major: "channel_id"}
 
 // GetThreadMember: GET /channels/{channel_id}/thread-members/{user_id} · Auth: Bot
 func (c *Client) GetThreadMember(ctx context.Context, channelID Snowflake, userID Snowflake, params *GetThreadMemberParams) (*ThreadMemberResponse, error) {
@@ -2904,7 +4489,7 @@ func (c *Client) GetUserProfile(ctx context.Context, targetID Snowflake, params 
 	return &out, nil
 }
 
-var opGetUserVoiceState = Operation{ID: "get_user_voice_state", Method: "GET", Route: "/guilds/{guild_id}/voice-states/{user_id}"}
+var opGetUserVoiceState = Operation{ID: "get_user_voice_state", Method: "GET", Route: "/guilds/{guild_id}/voice-states/{user_id}", Major: "guild_id"}
 
 // GetUserVoiceState: GET /guilds/{guild_id}/voice-states/{user_id} · Auth: Bot, User
 func (c *Client) GetUserVoiceState(ctx context.Context, guildID Snowflake, userID Snowflake) (*VoiceStateResponse, error) {
@@ -3036,7 +4621,7 @@ func (c *Client) GetWebAuthnRegistrationOptions(ctx context.Context, body *SudoV
 	return &out, nil
 }
 
-var opGetWebhook = Operation{ID: "get_webhook", Method: "GET", Route: "/webhooks/{webhook_id}"}
+var opGetWebhook = Operation{ID: "get_webhook", Method: "GET", Route: "/webhooks/{webhook_id}", Major: "webhook_id"}
 
 // GetWebhook: GET /webhooks/{webhook_id} · Auth: Bot, User
 func (c *Client) GetWebhook(ctx context.Context, webhookID Snowflake) (*WebhookResponse, error) {
@@ -3050,7 +4635,7 @@ func (c *Client) GetWebhook(ctx context.Context, webhookID Snowflake) (*WebhookR
 	return &out, nil
 }
 
-var opGetWebhookMessage = Operation{ID: "get_webhook_message", Method: "GET", Route: "/webhooks/{webhook_id}/{token}/messages/{message_id}"}
+var opGetWebhookMessage = Operation{ID: "get_webhook_message", Method: "GET", Route: "/webhooks/{webhook_id}/{token}/messages/{message_id}", Major: "webhook_id"}
 
 // GetWebhookMessage: GET /webhooks/{webhook_id}/{token}/messages/{message_id}
 func (c *Client) GetWebhookMessage(ctx context.Context, webhookID Snowflake, token string, messageID Snowflake, params *GetWebhookMessageParams) (*MessageResponse, error) {
@@ -3071,7 +4656,7 @@ func (c *Client) GetWebhookMessage(ctx context.Context, webhookID Snowflake, tok
 	return &out, nil
 }
 
-var opGetWebhookWithToken = Operation{ID: "get_webhook_with_token", Method: "GET", Route: "/webhooks/{webhook_id}/{token}"}
+var opGetWebhookWithToken = Operation{ID: "get_webhook_with_token", Method: "GET", Route: "/webhooks/{webhook_id}/{token}", Major: "webhook_id"}
 
 // GetWebhookWithToken: GET /webhooks/{webhook_id}/{token}
 func (c *Client) GetWebhookWithToken(ctx context.Context, webhookID Snowflake, token string) (*WebhookTokenResponse, error) {
@@ -3113,7 +4698,7 @@ func (c *Client) IdentifyAccount(ctx context.Context, body *IdentifyRequest) (*I
 	return &out, nil
 }
 
-var opIndicateTyping = Operation{ID: "indicate_typing", Method: "POST", Route: "/channels/{channel_id}/typing"}
+var opIndicateTyping = Operation{ID: "indicate_typing", Method: "POST", Route: "/channels/{channel_id}/typing", Major: "channel_id"}
 
 // IndicateTyping: POST /channels/{channel_id}/typing · Auth: Bot, User
 func (c *Client) IndicateTyping(ctx context.Context, channelID Snowflake) (*TypingCooldownResponse, error) {
@@ -3167,7 +4752,7 @@ func (c *Client) IntrospectOauth2Token(ctx context.Context, body *IntrospectRequ
 	return &out, nil
 }
 
-var opJoinDiscoveryGuild = Operation{ID: "join_discovery_guild", Method: "POST", Route: "/discovery/guilds/{guild_id}/join"}
+var opJoinDiscoveryGuild = Operation{ID: "join_discovery_guild", Method: "POST", Route: "/discovery/guilds/{guild_id}/join", Major: "guild_id"}
 
 // JoinDiscoveryGuild: POST /discovery/guilds/{guild_id}/join · Auth: User
 func (c *Client) JoinDiscoveryGuild(ctx context.Context, guildID Snowflake) error {
@@ -3191,7 +4776,7 @@ func (c *Client) JoinOperatorPassLabs(ctx context.Context) (*OperatorPassLabsJoi
 	return &out, nil
 }
 
-var opJoinThread = Operation{ID: "join_thread", Method: "PUT", Route: "/channels/{channel_id}/thread-members/@me"}
+var opJoinThread = Operation{ID: "join_thread", Method: "PUT", Route: "/channels/{channel_id}/thread-members/@me", Major: "channel_id"}
 
 // JoinThread: PUT /channels/{channel_id}/thread-members/@me · Auth: Bot, User
 func (c *Client) JoinThread(ctx context.Context, channelID Snowflake) error {
@@ -3202,7 +4787,7 @@ func (c *Client) JoinThread(ctx context.Context, channelID Snowflake) error {
 	return c.Do(ctx, &Request{Op: &opJoinThread, Path: p.String(), Major: string(channelID)})
 }
 
-var opJoinVisitedGuild = Operation{ID: "join_visited_guild", Method: "POST", Route: "/users/@me/guild-visits/{guild_id}/join"}
+var opJoinVisitedGuild = Operation{ID: "join_visited_guild", Method: "POST", Route: "/users/@me/guild-visits/{guild_id}/join", Major: "guild_id"}
 
 // JoinVisitedGuild: POST /users/@me/guild-visits/{guild_id}/join · Auth: User
 func (c *Client) JoinVisitedGuild(ctx context.Context, guildID Snowflake) (*GuildResponse, error) {
@@ -3217,7 +4802,7 @@ func (c *Client) JoinVisitedGuild(ctx context.Context, guildID Snowflake) (*Guil
 	return &out, nil
 }
 
-var opLeaveGuild = Operation{ID: "leave_guild", Method: "DELETE", Route: "/users/@me/guilds/{guild_id}"}
+var opLeaveGuild = Operation{ID: "leave_guild", Method: "DELETE", Route: "/users/@me/guilds/{guild_id}", Major: "guild_id"}
 
 // LeaveGuild: DELETE /users/@me/guilds/{guild_id} · Auth: Bot, User
 func (c *Client) LeaveGuild(ctx context.Context, guildID Snowflake, body *SudoVerification, params *LeaveGuildParams) error {
@@ -3230,7 +4815,7 @@ func (c *Client) LeaveGuild(ctx context.Context, guildID Snowflake, body *SudoVe
 	return c.Do(ctx, &Request{Op: &opLeaveGuild, Path: p.String(), Major: string(guildID), Body: body})
 }
 
-var opLeaveGuildVisit = Operation{ID: "leave_guild_visit", Method: "DELETE", Route: "/users/@me/guild-visits/{guild_id}"}
+var opLeaveGuildVisit = Operation{ID: "leave_guild_visit", Method: "DELETE", Route: "/users/@me/guild-visits/{guild_id}", Major: "guild_id"}
 
 // LeaveGuildVisit: DELETE /users/@me/guild-visits/{guild_id} · Auth: User
 func (c *Client) LeaveGuildVisit(ctx context.Context, guildID Snowflake) error {
@@ -3240,7 +4825,7 @@ func (c *Client) LeaveGuildVisit(ctx context.Context, guildID Snowflake) error {
 	return c.Do(ctx, &Request{Op: &opLeaveGuildVisit, Path: p.String(), Major: string(guildID)})
 }
 
-var opLeaveThread = Operation{ID: "leave_thread", Method: "DELETE", Route: "/channels/{channel_id}/thread-members/@me"}
+var opLeaveThread = Operation{ID: "leave_thread", Method: "DELETE", Route: "/channels/{channel_id}/thread-members/@me", Major: "channel_id"}
 
 // LeaveThread: DELETE /channels/{channel_id}/thread-members/@me · Auth: Bot, User
 func (c *Client) LeaveThread(ctx context.Context, channelID Snowflake) error {
@@ -3277,7 +4862,7 @@ func (c *Client) ListBillingDocuments(ctx context.Context, params *ListBillingDo
 	return out, err
 }
 
-var opListChannelInvites = Operation{ID: "list_channel_invites", Method: "GET", Route: "/channels/{channel_id}/invites"}
+var opListChannelInvites = Operation{ID: "list_channel_invites", Method: "GET", Route: "/channels/{channel_id}/invites", Major: "channel_id"}
 
 // ListChannelInvites: GET /channels/{channel_id}/invites · Auth: Bot, User
 func (c *Client) ListChannelInvites(ctx context.Context, channelID Snowflake) ([]InviteMetadataResponse, error) {
@@ -3290,7 +4875,7 @@ func (c *Client) ListChannelInvites(ctx context.Context, channelID Snowflake) ([
 	return out, err
 }
 
-var opListChannelWebhooks = Operation{ID: "list_channel_webhooks", Method: "GET", Route: "/channels/{channel_id}/webhooks"}
+var opListChannelWebhooks = Operation{ID: "list_channel_webhooks", Method: "GET", Route: "/channels/{channel_id}/webhooks", Major: "channel_id"}
 
 // ListChannelWebhooks: GET /channels/{channel_id}/webhooks · Auth: Bot, User
 func (c *Client) ListChannelWebhooks(ctx context.Context, channelID Snowflake) ([]WebhookResponse, error) {
@@ -3322,6 +4907,17 @@ func (c *Client) ListCurrentUserNotes(ctx context.Context) (map[string]string, e
 	p.Lit("/users/@me/notes")
 	var out map[string]string
 	err := c.Do(ctx, &Request{Op: &opListCurrentUserNotes, Path: p.String(), Out: &out})
+	return out, err
+}
+
+var opListDefaultSoundboardSounds = Operation{ID: "list_default_soundboard_sounds", Method: "GET", Route: "/soundboard-default-sounds"}
+
+// ListDefaultSoundboardSounds: GET /soundboard-default-sounds · Auth: Bot, User
+func (c *Client) ListDefaultSoundboardSounds(ctx context.Context) ([]SoundboardSoundResponse, error) {
+	var p Path
+	p.Lit("/soundboard-default-sounds")
+	var out []SoundboardSoundResponse
+	err := c.Do(ctx, &Request{Op: &opListDefaultSoundboardSounds, Path: p.String(), Out: &out})
 	return out, err
 }
 
@@ -3378,7 +4974,7 @@ func (c *Client) ListFavoriteMemes(ctx context.Context) ([]FavoriteMemeResponse,
 	return out, err
 }
 
-var opListGuildActiveThreads = Operation{ID: "list_guild_active_threads", Method: "GET", Route: "/guilds/{guild_id}/threads/active"}
+var opListGuildActiveThreads = Operation{ID: "list_guild_active_threads", Method: "GET", Route: "/guilds/{guild_id}/threads/active", Major: "guild_id"}
 
 // ListGuildActiveThreads: GET /guilds/{guild_id}/threads/active · Auth: Bot
 func (c *Client) ListGuildActiveThreads(ctx context.Context, guildID Snowflake) (*ActiveThreadsResponse, error) {
@@ -3393,7 +4989,7 @@ func (c *Client) ListGuildActiveThreads(ctx context.Context, guildID Snowflake) 
 	return &out, nil
 }
 
-var opListGuildAuditLogs = Operation{ID: "list_guild_audit_logs", Method: "GET", Route: "/guilds/{guild_id}/audit-logs"}
+var opListGuildAuditLogs = Operation{ID: "list_guild_audit_logs", Method: "GET", Route: "/guilds/{guild_id}/audit-logs", Major: "guild_id"}
 
 // ListGuildAuditLogs: GET /guilds/{guild_id}/audit-logs · Auth: Bot, User
 func (c *Client) ListGuildAuditLogs(ctx context.Context, guildID Snowflake, params *ListGuildAuditLogsParams) (*GuildAuditLogListResponse, error) {
@@ -3415,7 +5011,7 @@ func (c *Client) ListGuildAuditLogs(ctx context.Context, guildID Snowflake, para
 	return &out, nil
 }
 
-var opListGuildBans = Operation{ID: "list_guild_bans", Method: "GET", Route: "/guilds/{guild_id}/bans"}
+var opListGuildBans = Operation{ID: "list_guild_bans", Method: "GET", Route: "/guilds/{guild_id}/bans", Major: "guild_id"}
 
 // ListGuildBans: GET /guilds/{guild_id}/bans · Auth: Bot, User
 func (c *Client) ListGuildBans(ctx context.Context, guildID Snowflake) ([]GuildBanResponse, error) {
@@ -3428,7 +5024,7 @@ func (c *Client) ListGuildBans(ctx context.Context, guildID Snowflake) ([]GuildB
 	return out, err
 }
 
-var opListGuildChannels = Operation{ID: "list_guild_channels", Method: "GET", Route: "/guilds/{guild_id}/channels"}
+var opListGuildChannels = Operation{ID: "list_guild_channels", Method: "GET", Route: "/guilds/{guild_id}/channels", Major: "guild_id"}
 
 // ListGuildChannels: GET /guilds/{guild_id}/channels · Auth: Bot, User
 func (c *Client) ListGuildChannels(ctx context.Context, guildID Snowflake) ([]ChannelResponse, error) {
@@ -3441,7 +5037,7 @@ func (c *Client) ListGuildChannels(ctx context.Context, guildID Snowflake) ([]Ch
 	return out, err
 }
 
-var opListGuildEmojis = Operation{ID: "list_guild_emojis", Method: "GET", Route: "/guilds/{guild_id}/emojis"}
+var opListGuildEmojis = Operation{ID: "list_guild_emojis", Method: "GET", Route: "/guilds/{guild_id}/emojis", Major: "guild_id"}
 
 // ListGuildEmojis: GET /guilds/{guild_id}/emojis · Auth: Bot, User
 func (c *Client) ListGuildEmojis(ctx context.Context, guildID Snowflake) ([]GuildEmojiWithUserResponse, error) {
@@ -3454,7 +5050,7 @@ func (c *Client) ListGuildEmojis(ctx context.Context, guildID Snowflake) ([]Guil
 	return out, err
 }
 
-var opListGuildInvites = Operation{ID: "list_guild_invites", Method: "GET", Route: "/guilds/{guild_id}/invites"}
+var opListGuildInvites = Operation{ID: "list_guild_invites", Method: "GET", Route: "/guilds/{guild_id}/invites", Major: "guild_id"}
 
 // ListGuildInvites: GET /guilds/{guild_id}/invites · Auth: Bot, User
 func (c *Client) ListGuildInvites(ctx context.Context, guildID Snowflake) ([]InviteMetadataResponse, error) {
@@ -3467,7 +5063,7 @@ func (c *Client) ListGuildInvites(ctx context.Context, guildID Snowflake) ([]Inv
 	return out, err
 }
 
-var opListGuildMembers = Operation{ID: "list_guild_members", Method: "GET", Route: "/guilds/{guild_id}/members"}
+var opListGuildMembers = Operation{ID: "list_guild_members", Method: "GET", Route: "/guilds/{guild_id}/members", Major: "guild_id"}
 
 // ListGuildMembers: GET /guilds/{guild_id}/members · Auth: Bot, User
 func (c *Client) ListGuildMembers(ctx context.Context, guildID Snowflake, params *ListGuildMembersParams) ([]GuildMemberResponse, error) {
@@ -3484,7 +5080,7 @@ func (c *Client) ListGuildMembers(ctx context.Context, guildID Snowflake, params
 	return out, err
 }
 
-var opListGuildRoles = Operation{ID: "list_guild_roles", Method: "GET", Route: "/guilds/{guild_id}/roles"}
+var opListGuildRoles = Operation{ID: "list_guild_roles", Method: "GET", Route: "/guilds/{guild_id}/roles", Major: "guild_id"}
 
 // ListGuildRoles: GET /guilds/{guild_id}/roles · Auth: Bot, User, OAuth2
 func (c *Client) ListGuildRoles(ctx context.Context, guildID Snowflake) ([]GuildRoleResponse, error) {
@@ -3497,7 +5093,22 @@ func (c *Client) ListGuildRoles(ctx context.Context, guildID Snowflake) ([]Guild
 	return out, err
 }
 
-var opListGuildStickers = Operation{ID: "list_guild_stickers", Method: "GET", Route: "/guilds/{guild_id}/stickers"}
+var opListGuildSoundboardSounds = Operation{ID: "list_guild_soundboard_sounds", Method: "GET", Route: "/guilds/{guild_id}/soundboard-sounds", Major: "guild_id"}
+
+// ListGuildSoundboardSounds: GET /guilds/{guild_id}/soundboard-sounds · Auth: Bot, User
+func (c *Client) ListGuildSoundboardSounds(ctx context.Context, guildID Snowflake) (*GuildSoundboardSoundListResponse, error) {
+	var p Path
+	p.Lit("/guilds/")
+	p.Arg(string(guildID))
+	p.Lit("/soundboard-sounds")
+	var out GuildSoundboardSoundListResponse
+	if err := c.Do(ctx, &Request{Op: &opListGuildSoundboardSounds, Path: p.String(), Major: string(guildID), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opListGuildStickers = Operation{ID: "list_guild_stickers", Method: "GET", Route: "/guilds/{guild_id}/stickers", Major: "guild_id"}
 
 // ListGuildStickers: GET /guilds/{guild_id}/stickers · Auth: Bot, User
 func (c *Client) ListGuildStickers(ctx context.Context, guildID Snowflake) ([]GuildStickerWithUserResponse, error) {
@@ -3510,7 +5121,7 @@ func (c *Client) ListGuildStickers(ctx context.Context, guildID Snowflake) ([]Gu
 	return out, err
 }
 
-var opListGuildWebhooks = Operation{ID: "list_guild_webhooks", Method: "GET", Route: "/guilds/{guild_id}/webhooks"}
+var opListGuildWebhooks = Operation{ID: "list_guild_webhooks", Method: "GET", Route: "/guilds/{guild_id}/webhooks", Major: "guild_id"}
 
 // ListGuildWebhooks: GET /guilds/{guild_id}/webhooks · Auth: Bot, User
 func (c *Client) ListGuildWebhooks(ctx context.Context, guildID Snowflake) ([]WebhookResponse, error) {
@@ -3559,7 +5170,7 @@ func (c *Client) ListInstanceBadges(ctx context.Context, params *ListInstanceBad
 	return &out, nil
 }
 
-var opListJoinedPrivateArchivedThreads = Operation{ID: "list_joined_private_archived_threads", Method: "GET", Route: "/channels/{channel_id}/users/@me/threads/archived/private"}
+var opListJoinedPrivateArchivedThreads = Operation{ID: "list_joined_private_archived_threads", Method: "GET", Route: "/channels/{channel_id}/users/@me/threads/archived/private", Major: "channel_id"}
 
 // ListJoinedPrivateArchivedThreads: GET /channels/{channel_id}/users/@me/threads/archived/private · Auth: Bot, User
 func (c *Client) ListJoinedPrivateArchivedThreads(ctx context.Context, channelID Snowflake, params *ListJoinedPrivateArchivedThreadsParams) (*ArchivedThreadsResponse, error) {
@@ -3576,6 +5187,17 @@ func (c *Client) ListJoinedPrivateArchivedThreads(ctx context.Context, channelID
 		return nil, err
 	}
 	return &out, nil
+}
+
+var opListLegacySounds = Operation{ID: "list_legacy_sounds", Method: "GET", Route: "/users/@me/legacy-sounds"}
+
+// ListLegacySounds: GET /users/@me/legacy-sounds · Auth: User
+func (c *Client) ListLegacySounds(ctx context.Context) ([]SoundboardSoundResponse, error) {
+	var p Path
+	p.Lit("/users/@me/legacy-sounds")
+	var out []SoundboardSoundResponse
+	err := c.Do(ctx, &Request{Op: &opListLegacySounds, Path: p.String(), Out: &out})
+	return out, err
 }
 
 var opListMentionsForCurrentUser = Operation{ID: "list_mentions_for_current_user", Method: "GET", Route: "/users/@me/mentions"}
@@ -3598,7 +5220,7 @@ func (c *Client) ListMentionsForCurrentUser(ctx context.Context, params *ListMen
 	return out, err
 }
 
-var opListMessages = Operation{ID: "list_messages", Method: "GET", Route: "/channels/{channel_id}/messages"}
+var opListMessages = Operation{ID: "list_messages", Method: "GET", Route: "/channels/{channel_id}/messages", Major: "channel_id"}
 
 // ListMessages: GET /channels/{channel_id}/messages · Auth: Bot, User
 func (c *Client) ListMessages(ctx context.Context, channelID Snowflake, params *ListMessagesParams) ([]MessageResponse, error) {
@@ -3669,7 +5291,7 @@ func (c *Client) ListOperatorPasses(ctx context.Context) (*OperatorPassPassesRes
 	return &out, nil
 }
 
-var opListPinnedMessages = Operation{ID: "list_pinned_messages", Method: "GET", Route: "/channels/{channel_id}/messages/pins"}
+var opListPinnedMessages = Operation{ID: "list_pinned_messages", Method: "GET", Route: "/channels/{channel_id}/messages/pins", Major: "channel_id"}
 
 // ListPinnedMessages: GET /channels/{channel_id}/messages/pins · Auth: Bot, User
 func (c *Client) ListPinnedMessages(ctx context.Context, channelID Snowflake, params *ListPinnedMessagesParams) (*ChannelPinsResponse, error) {
@@ -3700,7 +5322,7 @@ func (c *Client) ListPlutoniumWithdrawals(ctx context.Context) ([]PlutoniumWithd
 	return out, err
 }
 
-var opListPollAnswerVoters = Operation{ID: "list_poll_answer_voters", Method: "GET", Route: "/channels/{channel_id}/polls/{message_id}/answers/{answer_id}"}
+var opListPollAnswerVoters = Operation{ID: "list_poll_answer_voters", Method: "GET", Route: "/channels/{channel_id}/polls/{message_id}/answers/{answer_id}", Major: "channel_id"}
 
 // ListPollAnswerVoters: GET /channels/{channel_id}/polls/{message_id}/answers/{answer_id} · Auth: Bot, User
 func (c *Client) ListPollAnswerVoters(ctx context.Context, channelID Snowflake, messageID Snowflake, answerID int, params *ListPollAnswerVotersParams) (*PollAnswerVotersResponse, error) {
@@ -3722,7 +5344,7 @@ func (c *Client) ListPollAnswerVoters(ctx context.Context, channelID Snowflake, 
 	return &out, nil
 }
 
-var opListPrivateArchivedThreads = Operation{ID: "list_private_archived_threads", Method: "GET", Route: "/channels/{channel_id}/threads/archived/private"}
+var opListPrivateArchivedThreads = Operation{ID: "list_private_archived_threads", Method: "GET", Route: "/channels/{channel_id}/threads/archived/private", Major: "channel_id"}
 
 // ListPrivateArchivedThreads: GET /channels/{channel_id}/threads/archived/private · Auth: Bot, User
 func (c *Client) ListPrivateArchivedThreads(ctx context.Context, channelID Snowflake, params *ListPrivateArchivedThreadsParams) (*ArchivedThreadsResponse, error) {
@@ -3752,7 +5374,7 @@ func (c *Client) ListPrivateChannels(ctx context.Context) ([]ChannelResponse, er
 	return out, err
 }
 
-var opListPublicArchivedThreads = Operation{ID: "list_public_archived_threads", Method: "GET", Route: "/channels/{channel_id}/threads/archived/public"}
+var opListPublicArchivedThreads = Operation{ID: "list_public_archived_threads", Method: "GET", Route: "/channels/{channel_id}/threads/archived/public", Major: "channel_id"}
 
 // ListPublicArchivedThreads: GET /channels/{channel_id}/threads/archived/public · Auth: Bot, User
 func (c *Client) ListPublicArchivedThreads(ctx context.Context, channelID Snowflake, params *ListPublicArchivedThreadsParams) (*ArchivedThreadsResponse, error) {
@@ -3784,7 +5406,7 @@ func (c *Client) ListPushSubscriptions(ctx context.Context) (*PushSubscriptionsL
 	return &out, nil
 }
 
-var opListReactionUsers = Operation{ID: "list_reaction_users", Method: "GET", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}"}
+var opListReactionUsers = Operation{ID: "list_reaction_users", Method: "GET", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}", Major: "channel_id"}
 
 // ListReactionUsers: GET /channels/{channel_id}/messages/{message_id}/reactions/{emoji} · Auth: Bot, User
 func (c *Client) ListReactionUsers(ctx context.Context, channelID Snowflake, messageID Snowflake, emoji string, params *ListReactionUsersParams) ([]UserPartialResponse, error) {
@@ -3804,7 +5426,7 @@ func (c *Client) ListReactionUsers(ctx context.Context, channelID Snowflake, mes
 	return out, err
 }
 
-var opListReactionUsersV2 = Operation{ID: "list_reaction_users_v2", Method: "GET", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/users"}
+var opListReactionUsersV2 = Operation{ID: "list_reaction_users_v2", Method: "GET", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/users", Major: "channel_id"}
 
 // ListReactionUsersV2: GET /channels/{channel_id}/messages/{message_id}/reactions/{emoji}/users · Auth: Bot, User
 func (c *Client) ListReactionUsersV2(ctx context.Context, channelID Snowflake, messageID Snowflake, emoji string, params *ListReactionUsersV2Params) (*ReactionUsersPageResponse, error) {
@@ -3827,7 +5449,7 @@ func (c *Client) ListReactionUsersV2(ctx context.Context, channelID Snowflake, m
 	return &out, nil
 }
 
-var opListRTCRegions = Operation{ID: "list_rtc_regions", Method: "GET", Route: "/channels/{channel_id}/rtc-regions"}
+var opListRTCRegions = Operation{ID: "list_rtc_regions", Method: "GET", Route: "/channels/{channel_id}/rtc-regions", Major: "channel_id"}
 
 // ListRTCRegions: GET /channels/{channel_id}/rtc-regions · Auth: User
 func (c *Client) ListRTCRegions(ctx context.Context, channelID Snowflake) ([]RtcRegionResponse, error) {
@@ -3879,7 +5501,7 @@ func (c *Client) ListSudoMFAMethods(ctx context.Context) (*SudoMfaMethodsRespons
 	return &out, nil
 }
 
-var opListThreadMembers = Operation{ID: "list_thread_members", Method: "GET", Route: "/channels/{channel_id}/thread-members"}
+var opListThreadMembers = Operation{ID: "list_thread_members", Method: "GET", Route: "/channels/{channel_id}/thread-members", Major: "channel_id"}
 
 // ListThreadMembers: GET /channels/{channel_id}/thread-members · Auth: Bot
 func (c *Client) ListThreadMembers(ctx context.Context, channelID Snowflake, params *ListThreadMembersParams) ([]ThreadMemberResponse, error) {
@@ -4030,7 +5652,22 @@ func (c *Client) MarkMentionsRead(ctx context.Context, body *MarkMentionsReadReq
 	return c.Do(ctx, &Request{Op: &opMarkMentionsRead, Path: p.String(), Body: body})
 }
 
-var opPinDirectMessageChannel = Operation{ID: "pin_direct_message_channel", Method: "PUT", Route: "/users/@me/channels/{channel_id}/pin"}
+var opMatchVoicePublicKey = Operation{ID: "match_voice_public_key", Method: "POST", Route: "/voice/{user_id}/match-public-key"}
+
+// MatchVoicePublicKey: POST /voice/{user_id}/match-public-key · Auth: User
+func (c *Client) MatchVoicePublicKey(ctx context.Context, userID Snowflake, body *VoiceDavePublicKeyMatchRequest) (*VoiceDavePublicKeyMatchResponse, error) {
+	var p Path
+	p.Lit("/voice/")
+	p.Arg(string(userID))
+	p.Lit("/match-public-key")
+	var out VoiceDavePublicKeyMatchResponse
+	if err := c.Do(ctx, &Request{Op: &opMatchVoicePublicKey, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opPinDirectMessageChannel = Operation{ID: "pin_direct_message_channel", Method: "PUT", Route: "/users/@me/channels/{channel_id}/pin", Major: "channel_id"}
 
 // PinDirectMessageChannel: PUT /users/@me/channels/{channel_id}/pin · Auth: Bot, User
 func (c *Client) PinDirectMessageChannel(ctx context.Context, channelID Snowflake) error {
@@ -4041,7 +5678,7 @@ func (c *Client) PinDirectMessageChannel(ctx context.Context, channelID Snowflak
 	return c.Do(ctx, &Request{Op: &opPinDirectMessageChannel, Path: p.String(), Major: string(channelID)})
 }
 
-var opPinMessage = Operation{ID: "pin_message", Method: "PUT", Route: "/channels/{channel_id}/pins/{message_id}"}
+var opPinMessage = Operation{ID: "pin_message", Method: "PUT", Route: "/channels/{channel_id}/pins/{message_id}", Major: "channel_id"}
 
 // PinMessage: PUT /channels/{channel_id}/pins/{message_id} · Auth: Bot, User
 func (c *Client) PinMessage(ctx context.Context, channelID Snowflake, messageID Snowflake) error {
@@ -4053,7 +5690,7 @@ func (c *Client) PinMessage(ctx context.Context, channelID Snowflake, messageID 
 	return c.Do(ctx, &Request{Op: &opPinMessage, Path: p.String(), Major: string(channelID)})
 }
 
-var opPlayEntranceSound = Operation{ID: "play_entrance_sound", Method: "POST", Route: "/voice/channels/{channel_id}/entrance-sound"}
+var opPlayEntranceSound = Operation{ID: "play_entrance_sound", Method: "POST", Route: "/voice/channels/{channel_id}/entrance-sound", Major: "channel_id"}
 
 // PlayEntranceSound: POST /voice/channels/{channel_id}/entrance-sound · Auth: User
 func (c *Client) PlayEntranceSound(ctx context.Context, channelID Snowflake, body *EntranceSoundPlayRequest) error {
@@ -4141,7 +5778,16 @@ func (c *Client) ProvideOauth2Consent(ctx context.Context, body *AuthorizeConsen
 	return &out, nil
 }
 
-var opPurgePersonalNotesMessages = Operation{ID: "purge_personal_notes_messages", Method: "POST", Route: "/channels/{channel_id}/messages/purge"}
+var opPublishVoicePublicKey = Operation{ID: "publish_voice_public_key", Method: "PUT", Route: "/voice/public-keys"}
+
+// PublishVoicePublicKey: PUT /voice/public-keys · Auth: User
+func (c *Client) PublishVoicePublicKey(ctx context.Context, body *VoiceDavePublicKeyUploadRequest) error {
+	var p Path
+	p.Lit("/voice/public-keys")
+	return c.Do(ctx, &Request{Op: &opPublishVoicePublicKey, Path: p.String(), Body: body})
+}
+
+var opPurgePersonalNotesMessages = Operation{ID: "purge_personal_notes_messages", Method: "POST", Route: "/channels/{channel_id}/messages/purge", Major: "channel_id"}
 
 // PurgePersonalNotesMessages: POST /channels/{channel_id}/messages/purge · Auth: Bot, User
 func (c *Client) PurgePersonalNotesMessages(ctx context.Context, channelID Snowflake) (*MessagePurgeResponse, error) {
@@ -4399,7 +6045,7 @@ func (c *Client) RemoveAgeRange(ctx context.Context) (*UserPrivateResponse, erro
 	return &out, nil
 }
 
-var opRemoveAllReactions = Operation{ID: "remove_all_reactions", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/reactions"}
+var opRemoveAllReactions = Operation{ID: "remove_all_reactions", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/reactions", Major: "channel_id"}
 
 // RemoveAllReactions: DELETE /channels/{channel_id}/messages/{message_id}/reactions · Auth: Bot, User
 func (c *Client) RemoveAllReactions(ctx context.Context, channelID Snowflake, messageID Snowflake) error {
@@ -4412,7 +6058,7 @@ func (c *Client) RemoveAllReactions(ctx context.Context, channelID Snowflake, me
 	return c.Do(ctx, &Request{Op: &opRemoveAllReactions, Path: p.String(), Major: string(channelID)})
 }
 
-var opRemoveAllReactionsForEmoji = Operation{ID: "remove_all_reactions_for_emoji", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}"}
+var opRemoveAllReactionsForEmoji = Operation{ID: "remove_all_reactions_for_emoji", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}", Major: "channel_id"}
 
 // RemoveAllReactionsForEmoji: DELETE /channels/{channel_id}/messages/{message_id}/reactions/{emoji} · Auth: Bot, User
 func (c *Client) RemoveAllReactionsForEmoji(ctx context.Context, channelID Snowflake, messageID Snowflake, emoji string) error {
@@ -4426,7 +6072,7 @@ func (c *Client) RemoveAllReactionsForEmoji(ctx context.Context, channelID Snowf
 	return c.Do(ctx, &Request{Op: &opRemoveAllReactionsForEmoji, Path: p.String(), Major: string(channelID)})
 }
 
-var opRemoveCurrentGuildMemberRole = Operation{ID: "remove_current_guild_member_role", Method: "DELETE", Route: "/guilds/{guild_id}/members/@me/roles/{role_id}"}
+var opRemoveCurrentGuildMemberRole = Operation{ID: "remove_current_guild_member_role", Method: "DELETE", Route: "/guilds/{guild_id}/members/@me/roles/{role_id}", Major: "guild_id"}
 
 // RemoveCurrentGuildMemberRole: DELETE /guilds/{guild_id}/members/@me/roles/{role_id} · Auth: Bot, User
 func (c *Client) RemoveCurrentGuildMemberRole(ctx context.Context, guildID Snowflake, roleID Snowflake) error {
@@ -4438,7 +6084,7 @@ func (c *Client) RemoveCurrentGuildMemberRole(ctx context.Context, guildID Snowf
 	return c.Do(ctx, &Request{Op: &opRemoveCurrentGuildMemberRole, Path: p.String(), Major: string(guildID)})
 }
 
-var opRemoveGroupDMRecipient = Operation{ID: "remove_group_dm_recipient", Method: "DELETE", Route: "/channels/{channel_id}/recipients/{user_id}"}
+var opRemoveGroupDMRecipient = Operation{ID: "remove_group_dm_recipient", Method: "DELETE", Route: "/channels/{channel_id}/recipients/{user_id}", Major: "channel_id"}
 
 // RemoveGroupDMRecipient: DELETE /channels/{channel_id}/recipients/{user_id} · Auth: Bot, User
 func (c *Client) RemoveGroupDMRecipient(ctx context.Context, channelID Snowflake, userID Snowflake, body *SudoVerification, params *RemoveGroupDMRecipientParams) error {
@@ -4454,7 +6100,7 @@ func (c *Client) RemoveGroupDMRecipient(ctx context.Context, channelID Snowflake
 	return c.Do(ctx, &Request{Op: &opRemoveGroupDMRecipient, Path: p.String(), Major: string(channelID), Body: body})
 }
 
-var opRemoveGuildMember = Operation{ID: "remove_guild_member", Method: "DELETE", Route: "/guilds/{guild_id}/members/{user_id}"}
+var opRemoveGuildMember = Operation{ID: "remove_guild_member", Method: "DELETE", Route: "/guilds/{guild_id}/members/{user_id}", Major: "guild_id"}
 
 // RemoveGuildMember: DELETE /guilds/{guild_id}/members/{user_id} · Auth: Bot, User
 func (c *Client) RemoveGuildMember(ctx context.Context, guildID Snowflake, userID Snowflake) error {
@@ -4466,7 +6112,7 @@ func (c *Client) RemoveGuildMember(ctx context.Context, guildID Snowflake, userI
 	return c.Do(ctx, &Request{Op: &opRemoveGuildMember, Path: p.String(), Major: string(guildID)})
 }
 
-var opRemoveGuildMemberRole = Operation{ID: "remove_guild_member_role", Method: "DELETE", Route: "/guilds/{guild_id}/members/{user_id}/roles/{role_id}"}
+var opRemoveGuildMemberRole = Operation{ID: "remove_guild_member_role", Method: "DELETE", Route: "/guilds/{guild_id}/members/{user_id}/roles/{role_id}", Major: "guild_id"}
 
 // RemoveGuildMemberRole: DELETE /guilds/{guild_id}/members/{user_id}/roles/{role_id} · Auth: Bot, User
 func (c *Client) RemoveGuildMemberRole(ctx context.Context, guildID Snowflake, userID Snowflake, roleID Snowflake) error {
@@ -4480,7 +6126,7 @@ func (c *Client) RemoveGuildMemberRole(ctx context.Context, guildID Snowflake, u
 	return c.Do(ctx, &Request{Op: &opRemoveGuildMemberRole, Path: p.String(), Major: string(guildID)})
 }
 
-var opRemoveOwnReaction = Operation{ID: "remove_own_reaction", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/@me"}
+var opRemoveOwnReaction = Operation{ID: "remove_own_reaction", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/@me", Major: "channel_id"}
 
 // RemoveOwnReaction: DELETE /channels/{channel_id}/messages/{message_id}/reactions/{emoji}/@me · Auth: Bot, User
 func (c *Client) RemoveOwnReaction(ctx context.Context, channelID Snowflake, messageID Snowflake, emoji string, params *RemoveOwnReactionParams) error {
@@ -4498,7 +6144,7 @@ func (c *Client) RemoveOwnReaction(ctx context.Context, channelID Snowflake, mes
 	return c.Do(ctx, &Request{Op: &opRemoveOwnReaction, Path: p.String(), Major: string(channelID)})
 }
 
-var opRemoveReaction = Operation{ID: "remove_reaction", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/{target_id}"}
+var opRemoveReaction = Operation{ID: "remove_reaction", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/{target_id}", Major: "channel_id"}
 
 // RemoveReaction: DELETE /channels/{channel_id}/messages/{message_id}/reactions/{emoji}/{target_id} · Auth: Bot, User
 func (c *Client) RemoveReaction(ctx context.Context, channelID Snowflake, messageID Snowflake, emoji string, targetID Snowflake, params *RemoveReactionParams) error {
@@ -4527,7 +6173,7 @@ func (c *Client) RemoveRelationship(ctx context.Context, userID Snowflake) error
 	return c.Do(ctx, &Request{Op: &opRemoveRelationship, Path: p.String()})
 }
 
-var opRemoveThreadMember = Operation{ID: "remove_thread_member", Method: "DELETE", Route: "/channels/{channel_id}/thread-members/{user_id}"}
+var opRemoveThreadMember = Operation{ID: "remove_thread_member", Method: "DELETE", Route: "/channels/{channel_id}/thread-members/{user_id}", Major: "channel_id"}
 
 // RemoveThreadMember: DELETE /channels/{channel_id}/thread-members/{user_id} · Auth: Bot, User
 func (c *Client) RemoveThreadMember(ctx context.Context, channelID Snowflake, userID Snowflake) error {
@@ -4632,7 +6278,7 @@ func (c *Client) RequestNewEmailAddress(ctx context.Context, body *EmailChangeRe
 	return &out, nil
 }
 
-var opRequestPresignedMessageAttachmentUploads = Operation{ID: "request_presigned_message_attachment_uploads", Method: "POST", Route: "/channels/{channel_id}/attachments"}
+var opRequestPresignedMessageAttachmentUploads = Operation{ID: "request_presigned_message_attachment_uploads", Method: "POST", Route: "/channels/{channel_id}/attachments", Major: "channel_id"}
 
 // RequestPresignedMessageAttachmentUploads: POST /channels/{channel_id}/attachments · Auth: Bot, User
 func (c *Client) RequestPresignedMessageAttachmentUploads(ctx context.Context, channelID Snowflake, body *PresignedAttachmentUploadRequest) (*PresignedAttachmentUploadResponse, error) {
@@ -4777,7 +6423,7 @@ func (c *Client) ResetPassword(ctx context.Context, body *ResetPasswordRequest) 
 	return &out, nil
 }
 
-var opResetRoleHoistPositions = Operation{ID: "reset_role_hoist_positions", Method: "DELETE", Route: "/guilds/{guild_id}/roles/hoist-positions"}
+var opResetRoleHoistPositions = Operation{ID: "reset_role_hoist_positions", Method: "DELETE", Route: "/guilds/{guild_id}/roles/hoist-positions", Major: "guild_id"}
 
 // ResetRoleHoistPositions: DELETE /guilds/{guild_id}/roles/hoist-positions · Auth: Bot, User
 func (c *Client) ResetRoleHoistPositions(ctx context.Context, guildID Snowflake) error {
@@ -4847,7 +6493,7 @@ func (c *Client) RevokeOauth2Token(ctx context.Context, body *RevokeRequestForm)
 	return c.Do(ctx, &Request{Op: &opRevokeOauth2Token, Path: p.String(), Body: body, Form: true})
 }
 
-var opRingCallRecipients = Operation{ID: "ring_call_recipients", Method: "POST", Route: "/channels/{channel_id}/call/ring"}
+var opRingCallRecipients = Operation{ID: "ring_call_recipients", Method: "POST", Route: "/channels/{channel_id}/call/ring", Major: "channel_id"}
 
 // RingCallRecipients: POST /channels/{channel_id}/call/ring · Auth: User
 func (c *Client) RingCallRecipients(ctx context.Context, channelID Snowflake, body *CallRingBody) error {
@@ -4940,7 +6586,7 @@ func (c *Client) SearchGIFs(ctx context.Context, params *SearchGIFsParams) ([]Gi
 	return out, err
 }
 
-var opSearchGuildMembers = Operation{ID: "search_guild_members", Method: "POST", Route: "/guilds/{guild_id}/members-search"}
+var opSearchGuildMembers = Operation{ID: "search_guild_members", Method: "POST", Route: "/guilds/{guild_id}/members-search", Major: "guild_id"}
 
 // SearchGuildMembers: POST /guilds/{guild_id}/members-search · Auth: Bot, User
 func (c *Client) SearchGuildMembers(ctx context.Context, guildID Snowflake, body *GuildMemberSearchRequest) (*GuildMemberSearchResponse, error) {
@@ -5001,7 +6647,7 @@ func (c *Client) SearchTenor(ctx context.Context, params *SearchTenorParams) ([]
 	return out, err
 }
 
-var opSearchThreads = Operation{ID: "search_threads", Method: "GET", Route: "/channels/{channel_id}/threads/search"}
+var opSearchThreads = Operation{ID: "search_threads", Method: "GET", Route: "/channels/{channel_id}/threads/search", Major: "channel_id"}
 
 // SearchThreads: GET /channels/{channel_id}/threads/search · Auth: Bot, User
 func (c *Client) SearchThreads(ctx context.Context, channelID Snowflake, params *SearchThreadsParams) (*ThreadSearchResult, error) {
@@ -5043,6 +6689,17 @@ func (c *Client) SelfServeRefundLatestPurchase(ctx context.Context) (*SelfServeR
 		return nil, err
 	}
 	return &out, nil
+}
+
+var opSendCustomCallSound = Operation{ID: "send_custom_call_sound", Method: "POST", Route: "/channels/{channel_id}/custom-call-sounds", Major: "channel_id"}
+
+// SendCustomCallSound: POST /channels/{channel_id}/custom-call-sounds · Auth: Bot, User
+func (c *Client) SendCustomCallSound(ctx context.Context, channelID Snowflake, body *CustomCallSoundRequest) error {
+	var p Path
+	p.Lit("/channels/")
+	p.Arg(string(channelID))
+	p.Lit("/custom-call-sounds")
+	return c.Do(ctx, &Request{Op: &opSendCustomCallSound, Path: p.String(), Major: string(channelID), Body: body})
 }
 
 var opSendDSAReportEmail = Operation{ID: "send_dsa_report_email", Method: "POST", Route: "/reports/dsa/email/send"}
@@ -5111,7 +6768,7 @@ func (c *Client) SendFriendRequestByTag(ctx context.Context, body *FriendRequest
 	return &out, nil
 }
 
-var opSendMessage = Operation{ID: "send_message", Method: "POST", Route: "/channels/{channel_id}/messages"}
+var opSendMessage = Operation{ID: "send_message", Method: "POST", Route: "/channels/{channel_id}/messages", Major: "channel_id"}
 
 // SendMessage: POST /channels/{channel_id}/messages · Auth: Bot, User
 func (c *Client) SendMessage(ctx context.Context, channelID Snowflake, body *MessageRequest, files ...File) (*MessageResponse, error) {
@@ -5124,6 +6781,17 @@ func (c *Client) SendMessage(ctx context.Context, channelID Snowflake, body *Mes
 		return nil, err
 	}
 	return &out, nil
+}
+
+var opSendSoundboardSound = Operation{ID: "send_soundboard_sound", Method: "POST", Route: "/channels/{channel_id}/send-soundboard-sound", Major: "channel_id"}
+
+// SendSoundboardSound: POST /channels/{channel_id}/send-soundboard-sound · Auth: Bot, User
+func (c *Client) SendSoundboardSound(ctx context.Context, channelID Snowflake, body *SoundboardSoundSendRequest) error {
+	var p Path
+	p.Lit("/channels/")
+	p.Arg(string(channelID))
+	p.Lit("/send-soundboard-sound")
+	return c.Do(ctx, &Request{Op: &opSendSoundboardSound, Path: p.String(), Major: string(channelID), Body: body})
 }
 
 var opSendSudoEmailCode = Operation{ID: "send_sudo_email_code", Method: "POST", Route: "/users/@me/sudo/email-code"}
@@ -5139,7 +6807,7 @@ func (c *Client) SendSudoEmailCode(ctx context.Context) (*SudoEmailCodeResponse,
 	return &out, nil
 }
 
-var opSetChannelPermissionOverwrite = Operation{ID: "set_channel_permission_overwrite", Method: "PUT", Route: "/channels/{channel_id}/permissions/{overwrite_id}"}
+var opSetChannelPermissionOverwrite = Operation{ID: "set_channel_permission_overwrite", Method: "PUT", Route: "/channels/{channel_id}/permissions/{overwrite_id}", Major: "channel_id"}
 
 // SetChannelPermissionOverwrite: PUT /channels/{channel_id}/permissions/{overwrite_id} · Auth: Bot, User
 func (c *Client) SetChannelPermissionOverwrite(ctx context.Context, channelID Snowflake, overwriteID Snowflake, body *PermissionOverwriteCreateRequest) error {
@@ -5183,7 +6851,7 @@ func (c *Client) SetNoteOnUser(ctx context.Context, targetID Snowflake, body *Us
 	return c.Do(ctx, &Request{Op: &opSetNoteOnUser, Path: p.String(), Body: body})
 }
 
-var opSetPollVotes = Operation{ID: "set_poll_votes", Method: "PUT", Route: "/channels/{channel_id}/polls/{message_id}/answers/@me"}
+var opSetPollVotes = Operation{ID: "set_poll_votes", Method: "PUT", Route: "/channels/{channel_id}/polls/{message_id}/answers/@me", Major: "channel_id"}
 
 // SetPollVotes: PUT /channels/{channel_id}/polls/{message_id}/answers/@me · Auth: User
 func (c *Client) SetPollVotes(ctx context.Context, channelID Snowflake, messageID Snowflake, body *PollVoteRequest, params *SetPollVotesParams) error {
@@ -5342,7 +7010,7 @@ func (c *Client) StartSSOLink(ctx context.Context, body *SudoVerification) (*Sso
 	return &out, nil
 }
 
-var opStartThread = Operation{ID: "start_thread", Method: "POST", Route: "/channels/{channel_id}/threads"}
+var opStartThread = Operation{ID: "start_thread", Method: "POST", Route: "/channels/{channel_id}/threads", Major: "channel_id"}
 
 // StartThread: POST /channels/{channel_id}/threads · Auth: Bot, User
 func (c *Client) StartThread(ctx context.Context, channelID Snowflake, body *StartThreadRequestBody, files ...File) (*StartForumThreadResponse, error) {
@@ -5357,7 +7025,7 @@ func (c *Client) StartThread(ctx context.Context, channelID Snowflake, body *Sta
 	return &out, nil
 }
 
-var opStartThreadFromMessage = Operation{ID: "start_thread_from_message", Method: "POST", Route: "/channels/{channel_id}/messages/{message_id}/threads"}
+var opStartThreadFromMessage = Operation{ID: "start_thread_from_message", Method: "POST", Route: "/channels/{channel_id}/messages/{message_id}/threads", Major: "channel_id"}
 
 // StartThreadFromMessage: POST /channels/{channel_id}/messages/{message_id}/threads · Auth: Bot, User
 func (c *Client) StartThreadFromMessage(ctx context.Context, channelID Snowflake, messageID Snowflake, body *StartThreadFromMessageRequest) (*ThreadChannelResponse, error) {
@@ -5374,7 +7042,7 @@ func (c *Client) StartThreadFromMessage(ctx context.Context, channelID Snowflake
 	return &out, nil
 }
 
-var opStopRingingCallRecipients = Operation{ID: "stop_ringing_call_recipients", Method: "POST", Route: "/channels/{channel_id}/call/stop-ringing"}
+var opStopRingingCallRecipients = Operation{ID: "stop_ringing_call_recipients", Method: "POST", Route: "/channels/{channel_id}/call/stop-ringing", Major: "channel_id"}
 
 // StopRingingCallRecipients: POST /channels/{channel_id}/call/stop-ringing · Auth: User
 func (c *Client) StopRingingCallRecipients(ctx context.Context, channelID Snowflake, body *CallRingBody) error {
@@ -5476,7 +7144,7 @@ func (c *Client) SwitchSubscriptionToListPrice(ctx context.Context) (*SwitchToLi
 	return &out, nil
 }
 
-var opTransferGuildOwnership = Operation{ID: "transfer_guild_ownership", Method: "POST", Route: "/guilds/{guild_id}/transfer-ownership"}
+var opTransferGuildOwnership = Operation{ID: "transfer_guild_ownership", Method: "POST", Route: "/guilds/{guild_id}/transfer-ownership", Major: "guild_id"}
 
 // TransferGuildOwnership: POST /guilds/{guild_id}/transfer-ownership · Auth: Bot, User
 func (c *Client) TransferGuildOwnership(ctx context.Context, guildID Snowflake, body *GuildTransferOwnershipWithVerificationRequest) (*GuildResponse, error) {
@@ -5504,7 +7172,7 @@ func (c *Client) TurnOnOperatorPassVisionary(ctx context.Context, body *Operator
 	return &out, nil
 }
 
-var opUnbanGuildMember = Operation{ID: "unban_guild_member", Method: "DELETE", Route: "/guilds/{guild_id}/bans/{user_id}"}
+var opUnbanGuildMember = Operation{ID: "unban_guild_member", Method: "DELETE", Route: "/guilds/{guild_id}/bans/{user_id}", Major: "guild_id"}
 
 // UnbanGuildMember: DELETE /guilds/{guild_id}/bans/{user_id} · Auth: Bot, User
 func (c *Client) UnbanGuildMember(ctx context.Context, guildID Snowflake, userID Snowflake) error {
@@ -5535,7 +7203,7 @@ func (c *Client) UnlinkSSO(ctx context.Context, body *SudoVerification) error {
 	return c.Do(ctx, &Request{Op: &opUnlinkSSO, Path: p.String(), Body: body})
 }
 
-var opUnpinDirectMessageChannel = Operation{ID: "unpin_direct_message_channel", Method: "DELETE", Route: "/users/@me/channels/{channel_id}/pin"}
+var opUnpinDirectMessageChannel = Operation{ID: "unpin_direct_message_channel", Method: "DELETE", Route: "/users/@me/channels/{channel_id}/pin", Major: "channel_id"}
 
 // UnpinDirectMessageChannel: DELETE /users/@me/channels/{channel_id}/pin · Auth: Bot, User
 func (c *Client) UnpinDirectMessageChannel(ctx context.Context, channelID Snowflake) error {
@@ -5546,7 +7214,7 @@ func (c *Client) UnpinDirectMessageChannel(ctx context.Context, channelID Snowfl
 	return c.Do(ctx, &Request{Op: &opUnpinDirectMessageChannel, Path: p.String(), Major: string(channelID)})
 }
 
-var opUnpinMessage = Operation{ID: "unpin_message", Method: "DELETE", Route: "/channels/{channel_id}/pins/{message_id}"}
+var opUnpinMessage = Operation{ID: "unpin_message", Method: "DELETE", Route: "/channels/{channel_id}/pins/{message_id}", Major: "channel_id"}
 
 // UnpinMessage: DELETE /channels/{channel_id}/pins/{message_id} · Auth: Bot, User
 func (c *Client) UnpinMessage(ctx context.Context, channelID Snowflake, messageID Snowflake) error {
@@ -5610,7 +7278,7 @@ func (c *Client) UpdateBotProfile(ctx context.Context, id Snowflake, body *BotPr
 	return &out, nil
 }
 
-var opUpdateCallRegion = Operation{ID: "update_call_region", Method: "PATCH", Route: "/channels/{channel_id}/call"}
+var opUpdateCallRegion = Operation{ID: "update_call_region", Method: "PATCH", Route: "/channels/{channel_id}/call", Major: "channel_id"}
 
 // UpdateCallRegion: PATCH /channels/{channel_id}/call · Auth: User
 func (c *Client) UpdateCallRegion(ctx context.Context, channelID Snowflake, body *CallUpdateBody) error {
@@ -5621,7 +7289,7 @@ func (c *Client) UpdateCallRegion(ctx context.Context, channelID Snowflake, body
 	return c.Do(ctx, &Request{Op: &opUpdateCallRegion, Path: p.String(), Major: string(channelID), Body: body})
 }
 
-var opUpdateChannel = Operation{ID: "update_channel", Method: "PATCH", Route: "/channels/{channel_id}"}
+var opUpdateChannel = Operation{ID: "update_channel", Method: "PATCH", Route: "/channels/{channel_id}", Major: "channel_id"}
 
 // UpdateChannel: PATCH /channels/{channel_id} · Auth: Bot, User
 func (c *Client) UpdateChannel(ctx context.Context, channelID Snowflake, body *ChannelUpdateRequestBody) (*ChannelResponse, error) {
@@ -5647,7 +7315,7 @@ func (c *Client) UpdateConnection(ctx context.Context, kind ConnectionType, conn
 	return c.Do(ctx, &Request{Op: &opUpdateConnection, Path: p.String(), Body: body})
 }
 
-var opUpdateCurrentGuildMember = Operation{ID: "update_current_guild_member", Method: "PATCH", Route: "/guilds/{guild_id}/members/@me"}
+var opUpdateCurrentGuildMember = Operation{ID: "update_current_guild_member", Method: "PATCH", Route: "/guilds/{guild_id}/members/@me", Major: "guild_id"}
 
 // UpdateCurrentGuildMember: PATCH /guilds/{guild_id}/members/@me · Auth: Bot, User
 func (c *Client) UpdateCurrentGuildMember(ctx context.Context, guildID Snowflake, body *MyGuildMemberUpdateRequest) (*GuildMemberResponse, error) {
@@ -5701,7 +7369,7 @@ func (c *Client) UpdateCurrentUserSettings(ctx context.Context, body *UserSettin
 	return &out, nil
 }
 
-var opUpdateCurrentUserVoiceState = Operation{ID: "update_current_user_voice_state", Method: "PATCH", Route: "/guilds/{guild_id}/voice-states/@me"}
+var opUpdateCurrentUserVoiceState = Operation{ID: "update_current_user_voice_state", Method: "PATCH", Route: "/guilds/{guild_id}/voice-states/@me", Major: "guild_id"}
 
 // UpdateCurrentUserVoiceState: PATCH /guilds/{guild_id}/voice-states/@me · Auth: Bot, User
 func (c *Client) UpdateCurrentUserVoiceState(ctx context.Context, guildID Snowflake, body *VoiceStateUpdateSelfRequest) error {
@@ -5753,7 +7421,7 @@ func (c *Client) UpdateFavoriteMeme(ctx context.Context, memeID Snowflake, body 
 	return &out, nil
 }
 
-var opUpdateForumTag = Operation{ID: "update_forum_tag", Method: "PUT", Route: "/channels/{channel_id}/tags/{tag_id}"}
+var opUpdateForumTag = Operation{ID: "update_forum_tag", Method: "PUT", Route: "/channels/{channel_id}/tags/{tag_id}", Major: "channel_id"}
 
 // UpdateForumTag: PUT /channels/{channel_id}/tags/{tag_id} · Auth: Bot, User
 func (c *Client) UpdateForumTag(ctx context.Context, channelID Snowflake, tagID Snowflake, body *ForumTagRequest) (*ChannelResponse, error) {
@@ -5769,7 +7437,7 @@ func (c *Client) UpdateForumTag(ctx context.Context, channelID Snowflake, tagID 
 	return &out, nil
 }
 
-var opUpdateGuild = Operation{ID: "update_guild", Method: "PATCH", Route: "/guilds/{guild_id}"}
+var opUpdateGuild = Operation{ID: "update_guild", Method: "PATCH", Route: "/guilds/{guild_id}", Major: "guild_id"}
 
 // UpdateGuild: PATCH /guilds/{guild_id} · Auth: Bot, User
 func (c *Client) UpdateGuild(ctx context.Context, guildID Snowflake, body *GuildUpdateRequest) (*GuildResponse, error) {
@@ -5783,7 +7451,7 @@ func (c *Client) UpdateGuild(ctx context.Context, guildID Snowflake, body *Guild
 	return &out, nil
 }
 
-var opUpdateGuildChannelPositions = Operation{ID: "update_guild_channel_positions", Method: "PATCH", Route: "/guilds/{guild_id}/channels"}
+var opUpdateGuildChannelPositions = Operation{ID: "update_guild_channel_positions", Method: "PATCH", Route: "/guilds/{guild_id}/channels", Major: "guild_id"}
 
 // UpdateGuildChannelPositions: PATCH /guilds/{guild_id}/channels · Auth: Bot, User
 func (c *Client) UpdateGuildChannelPositions(ctx context.Context, guildID Snowflake, body []ChannelPositionUpdateRequestItem) error {
@@ -5794,7 +7462,7 @@ func (c *Client) UpdateGuildChannelPositions(ctx context.Context, guildID Snowfl
 	return c.Do(ctx, &Request{Op: &opUpdateGuildChannelPositions, Path: p.String(), Major: string(guildID), Body: body})
 }
 
-var opUpdateGuildEmoji = Operation{ID: "update_guild_emoji", Method: "PATCH", Route: "/guilds/{guild_id}/emojis/{emoji_id}"}
+var opUpdateGuildEmoji = Operation{ID: "update_guild_emoji", Method: "PATCH", Route: "/guilds/{guild_id}/emojis/{emoji_id}", Major: "guild_id"}
 
 // UpdateGuildEmoji: PATCH /guilds/{guild_id}/emojis/{emoji_id} · Auth: Bot, User
 func (c *Client) UpdateGuildEmoji(ctx context.Context, guildID Snowflake, emojiID Snowflake, body *GuildEmojiUpdateRequest) (*GuildEmojiResponse, error) {
@@ -5810,7 +7478,7 @@ func (c *Client) UpdateGuildEmoji(ctx context.Context, guildID Snowflake, emojiI
 	return &out, nil
 }
 
-var opUpdateGuildMember = Operation{ID: "update_guild_member", Method: "PATCH", Route: "/guilds/{guild_id}/members/{user_id}"}
+var opUpdateGuildMember = Operation{ID: "update_guild_member", Method: "PATCH", Route: "/guilds/{guild_id}/members/{user_id}", Major: "guild_id"}
 
 // UpdateGuildMember: PATCH /guilds/{guild_id}/members/{user_id} · Auth: Bot, User
 func (c *Client) UpdateGuildMember(ctx context.Context, guildID Snowflake, userID Snowflake, body *GuildMemberUpdateRequest) (*GuildMemberResponse, error) {
@@ -5826,7 +7494,7 @@ func (c *Client) UpdateGuildMember(ctx context.Context, guildID Snowflake, userI
 	return &out, nil
 }
 
-var opUpdateGuildRole = Operation{ID: "update_guild_role", Method: "PATCH", Route: "/guilds/{guild_id}/roles/{role_id}"}
+var opUpdateGuildRole = Operation{ID: "update_guild_role", Method: "PATCH", Route: "/guilds/{guild_id}/roles/{role_id}", Major: "guild_id"}
 
 // UpdateGuildRole: PATCH /guilds/{guild_id}/roles/{role_id} · Auth: Bot, User
 func (c *Client) UpdateGuildRole(ctx context.Context, guildID Snowflake, roleID Snowflake, body *GuildRoleUpdateRequest) (*GuildRoleResponse, error) {
@@ -5842,7 +7510,7 @@ func (c *Client) UpdateGuildRole(ctx context.Context, guildID Snowflake, roleID 
 	return &out, nil
 }
 
-var opUpdateGuildRolePositions = Operation{ID: "update_guild_role_positions", Method: "PATCH", Route: "/guilds/{guild_id}/roles"}
+var opUpdateGuildRolePositions = Operation{ID: "update_guild_role_positions", Method: "PATCH", Route: "/guilds/{guild_id}/roles", Major: "guild_id"}
 
 // UpdateGuildRolePositions: PATCH /guilds/{guild_id}/roles · Auth: Bot, User
 func (c *Client) UpdateGuildRolePositions(ctx context.Context, guildID Snowflake, body []GuildRolePositionsRequestItem) error {
@@ -5853,7 +7521,7 @@ func (c *Client) UpdateGuildRolePositions(ctx context.Context, guildID Snowflake
 	return c.Do(ctx, &Request{Op: &opUpdateGuildRolePositions, Path: p.String(), Major: string(guildID), Body: body})
 }
 
-var opUpdateGuildSelfAssignableRoles = Operation{ID: "update_guild_self_assignable_roles", Method: "PUT", Route: "/guilds/{guild_id}/self-assignable-roles"}
+var opUpdateGuildSelfAssignableRoles = Operation{ID: "update_guild_self_assignable_roles", Method: "PUT", Route: "/guilds/{guild_id}/self-assignable-roles", Major: "guild_id"}
 
 // UpdateGuildSelfAssignableRoles: PUT /guilds/{guild_id}/self-assignable-roles · Auth: Bot, User
 func (c *Client) UpdateGuildSelfAssignableRoles(ctx context.Context, guildID Snowflake, body *GuildSelfAssignableRoleSectionsUpdateRequest) ([]GuildSelfAssignableRoleSectionResponse, error) {
@@ -5866,7 +7534,7 @@ func (c *Client) UpdateGuildSelfAssignableRoles(ctx context.Context, guildID Sno
 	return out, err
 }
 
-var opUpdateGuildSettingsForUser = Operation{ID: "update_guild_settings_for_user", Method: "PATCH", Route: "/users/@me/guilds/{guild_id}/settings"}
+var opUpdateGuildSettingsForUser = Operation{ID: "update_guild_settings_for_user", Method: "PATCH", Route: "/users/@me/guilds/{guild_id}/settings", Major: "guild_id"}
 
 // UpdateGuildSettingsForUser: PATCH /users/@me/guilds/{guild_id}/settings · Auth: User
 func (c *Client) UpdateGuildSettingsForUser(ctx context.Context, guildID Snowflake, body *UserGuildSettingsUpdateRequest) (*UserGuildSettingsResponse, error) {
@@ -5881,7 +7549,23 @@ func (c *Client) UpdateGuildSettingsForUser(ctx context.Context, guildID Snowfla
 	return &out, nil
 }
 
-var opUpdateGuildSticker = Operation{ID: "update_guild_sticker", Method: "PATCH", Route: "/guilds/{guild_id}/stickers/{sticker_id}"}
+var opUpdateGuildSoundboardSound = Operation{ID: "update_guild_soundboard_sound", Method: "PATCH", Route: "/guilds/{guild_id}/soundboard-sounds/{sound_id}", Major: "guild_id"}
+
+// UpdateGuildSoundboardSound: PATCH /guilds/{guild_id}/soundboard-sounds/{sound_id} · Auth: Bot, User
+func (c *Client) UpdateGuildSoundboardSound(ctx context.Context, guildID Snowflake, soundID Snowflake, body *GuildSoundboardSoundUpdateRequest) (*SoundboardSoundResponse, error) {
+	var p Path
+	p.Lit("/guilds/")
+	p.Arg(string(guildID))
+	p.Lit("/soundboard-sounds/")
+	p.Arg(string(soundID))
+	var out SoundboardSoundResponse
+	if err := c.Do(ctx, &Request{Op: &opUpdateGuildSoundboardSound, Path: p.String(), Major: string(guildID), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opUpdateGuildSticker = Operation{ID: "update_guild_sticker", Method: "PATCH", Route: "/guilds/{guild_id}/stickers/{sticker_id}", Major: "guild_id"}
 
 // UpdateGuildSticker: PATCH /guilds/{guild_id}/stickers/{sticker_id} · Auth: Bot, User
 func (c *Client) UpdateGuildSticker(ctx context.Context, guildID Snowflake, stickerID Snowflake, body *GuildStickerUpdateRequest) (*GuildStickerResponse, error) {
@@ -5897,7 +7581,7 @@ func (c *Client) UpdateGuildSticker(ctx context.Context, guildID Snowflake, stic
 	return &out, nil
 }
 
-var opUpdateGuildVanityURL = Operation{ID: "update_guild_vanity_url", Method: "PATCH", Route: "/guilds/{guild_id}/vanity-url"}
+var opUpdateGuildVanityURL = Operation{ID: "update_guild_vanity_url", Method: "PATCH", Route: "/guilds/{guild_id}/vanity-url", Major: "guild_id"}
 
 // UpdateGuildVanityURL: PATCH /guilds/{guild_id}/vanity-url · Auth: Bot, User
 func (c *Client) UpdateGuildVanityURL(ctx context.Context, guildID Snowflake, body *GuildVanityURLUpdateRequest) (*GuildVanityURLUpdateResponse, error) {
@@ -5979,7 +7663,7 @@ func (c *Client) UpdateRelationshipNickname(ctx context.Context, userID Snowflak
 	return &out, nil
 }
 
-var opUpdateRoleHoistPositions = Operation{ID: "update_role_hoist_positions", Method: "PATCH", Route: "/guilds/{guild_id}/roles/hoist-positions"}
+var opUpdateRoleHoistPositions = Operation{ID: "update_role_hoist_positions", Method: "PATCH", Route: "/guilds/{guild_id}/roles/hoist-positions", Major: "guild_id"}
 
 // UpdateRoleHoistPositions: PATCH /guilds/{guild_id}/roles/hoist-positions · Auth: Bot, User
 func (c *Client) UpdateRoleHoistPositions(ctx context.Context, guildID Snowflake, body []GuildRoleHoistPositionsRequestItem) error {
@@ -5990,7 +7674,7 @@ func (c *Client) UpdateRoleHoistPositions(ctx context.Context, guildID Snowflake
 	return c.Do(ctx, &Request{Op: &opUpdateRoleHoistPositions, Path: p.String(), Major: string(guildID), Body: body})
 }
 
-var opUpdateStageInstance = Operation{ID: "update_stage_instance", Method: "PATCH", Route: "/stage-instances/{channel_id}"}
+var opUpdateStageInstance = Operation{ID: "update_stage_instance", Method: "PATCH", Route: "/stage-instances/{channel_id}", Major: "channel_id"}
 
 // UpdateStageInstance: PATCH /stage-instances/{channel_id} · Auth: Bot, User
 func (c *Client) UpdateStageInstance(ctx context.Context, channelID Snowflake, body *StageInstanceUpdateRequest) (*StageInstanceResponse, error) {
@@ -6004,7 +7688,7 @@ func (c *Client) UpdateStageInstance(ctx context.Context, channelID Snowflake, b
 	return &out, nil
 }
 
-var opUpdateStreamRegion = Operation{ID: "update_stream_region", Method: "PATCH", Route: "/streams/{stream_key}/stream"}
+var opUpdateStreamRegion = Operation{ID: "update_stream_region", Method: "PATCH", Route: "/streams/{stream_key}/stream", Major: "stream_key"}
 
 // UpdateStreamRegion: PATCH /streams/{stream_key}/stream · Auth: User
 func (c *Client) UpdateStreamRegion(ctx context.Context, streamKey string, body *StreamUpdateBody) error {
@@ -6015,7 +7699,7 @@ func (c *Client) UpdateStreamRegion(ctx context.Context, streamKey string, body 
 	return c.Do(ctx, &Request{Op: &opUpdateStreamRegion, Path: p.String(), Major: streamKey, Body: body})
 }
 
-var opUpdateThreadMemberSettings = Operation{ID: "update_thread_member_settings", Method: "PATCH", Route: "/channels/{channel_id}/thread-members/@me/settings"}
+var opUpdateThreadMemberSettings = Operation{ID: "update_thread_member_settings", Method: "PATCH", Route: "/channels/{channel_id}/thread-members/@me/settings", Major: "channel_id"}
 
 // UpdateThreadMemberSettings: PATCH /channels/{channel_id}/thread-members/@me/settings · Auth: User
 func (c *Client) UpdateThreadMemberSettings(ctx context.Context, channelID Snowflake, body *ThreadMemberSettingsRequest) (*ThreadMemberResponse, error) {
@@ -6044,7 +7728,7 @@ func (c *Client) UpdateUserGiftClaimRules(ctx context.Context, code string, body
 	return &out, nil
 }
 
-var opUpdateUserVoiceState = Operation{ID: "update_user_voice_state", Method: "PATCH", Route: "/guilds/{guild_id}/voice-states/{user_id}"}
+var opUpdateUserVoiceState = Operation{ID: "update_user_voice_state", Method: "PATCH", Route: "/guilds/{guild_id}/voice-states/{user_id}", Major: "guild_id"}
 
 // UpdateUserVoiceState: PATCH /guilds/{guild_id}/voice-states/{user_id} · Auth: Bot, User
 func (c *Client) UpdateUserVoiceState(ctx context.Context, guildID Snowflake, userID Snowflake, body *VoiceStateUpdateUserRequest) error {
@@ -6092,7 +7776,7 @@ func (c *Client) UpdateWebAuthnCredential(ctx context.Context, credentialID stri
 	return c.Do(ctx, &Request{Op: &opUpdateWebAuthnCredential, Path: p.String(), Body: body})
 }
 
-var opUpdateWebhook = Operation{ID: "update_webhook", Method: "PATCH", Route: "/webhooks/{webhook_id}"}
+var opUpdateWebhook = Operation{ID: "update_webhook", Method: "PATCH", Route: "/webhooks/{webhook_id}", Major: "webhook_id"}
 
 // UpdateWebhook: PATCH /webhooks/{webhook_id} · Auth: Bot, User
 func (c *Client) UpdateWebhook(ctx context.Context, webhookID Snowflake, body *WebhookUpdateRequest) (*WebhookResponse, error) {
@@ -6106,7 +7790,7 @@ func (c *Client) UpdateWebhook(ctx context.Context, webhookID Snowflake, body *W
 	return &out, nil
 }
 
-var opUpdateWebhookWithToken = Operation{ID: "update_webhook_with_token", Method: "PATCH", Route: "/webhooks/{webhook_id}/{token}"}
+var opUpdateWebhookWithToken = Operation{ID: "update_webhook_with_token", Method: "PATCH", Route: "/webhooks/{webhook_id}/{token}", Major: "webhook_id"}
 
 // UpdateWebhookWithToken: PATCH /webhooks/{webhook_id}/{token}
 func (c *Client) UpdateWebhookWithToken(ctx context.Context, webhookID Snowflake, token string, body *WebhookTokenUpdateRequest) (*WebhookTokenResponse, error) {
@@ -6148,7 +7832,7 @@ func (c *Client) UploadFavoriteItem(ctx context.Context, file File) (*FavoriteIt
 	return &out, nil
 }
 
-var opUploadStreamPreview = Operation{ID: "upload_stream_preview", Method: "POST", Route: "/streams/{stream_key}/preview"}
+var opUploadStreamPreview = Operation{ID: "upload_stream_preview", Method: "POST", Route: "/streams/{stream_key}/preview", Major: "stream_key"}
 
 // UploadStreamPreview: POST /streams/{stream_key}/preview · Auth: User
 func (c *Client) UploadStreamPreview(ctx context.Context, streamKey string, body *StreamPreviewUploadBody) error {
@@ -6286,7 +7970,7 @@ func (c *Client) VerifyPasswordChangeCode(ctx context.Context, body *PasswordCha
 	return &out, nil
 }
 
-var opVisitDiscoveryGuild = Operation{ID: "visit_discovery_guild", Method: "POST", Route: "/discovery/guilds/{guild_id}/visit"}
+var opVisitDiscoveryGuild = Operation{ID: "visit_discovery_guild", Method: "POST", Route: "/discovery/guilds/{guild_id}/visit", Major: "guild_id"}
 
 // VisitDiscoveryGuild: POST /discovery/guilds/{guild_id}/visit · Auth: User
 func (c *Client) VisitDiscoveryGuild(ctx context.Context, guildID Snowflake) (*GuildVisitStartResponse, error) {
@@ -6301,7 +7985,7 @@ func (c *Client) VisitDiscoveryGuild(ctx context.Context, guildID Snowflake) (*G
 	return &out, nil
 }
 
-var opVisitInviteGuild = Operation{ID: "visit_invite_guild", Method: "POST", Route: "/invites/{invite_code}/visit"}
+var opVisitInviteGuild = Operation{ID: "visit_invite_guild", Method: "POST", Route: "/invites/{invite_code}/visit", Major: "invite_code"}
 
 // VisitInviteGuild: POST /invites/{invite_code}/visit · Auth: User
 func (c *Client) VisitInviteGuild(ctx context.Context, inviteCode string) (*GuildVisitStartResponse, error) {
@@ -6316,7 +8000,7 @@ func (c *Client) VisitInviteGuild(ctx context.Context, inviteCode string) (*Guil
 	return &out, nil
 }
 
-var opWithdrawDiscoveryApplication = Operation{ID: "withdraw_discovery_application", Method: "DELETE", Route: "/guilds/{guild_id}/discovery"}
+var opWithdrawDiscoveryApplication = Operation{ID: "withdraw_discovery_application", Method: "DELETE", Route: "/guilds/{guild_id}/discovery", Major: "guild_id"}
 
 // WithdrawDiscoveryApplication: DELETE /guilds/{guild_id}/discovery · Auth: Bot, User
 func (c *Client) WithdrawDiscoveryApplication(ctx context.Context, guildID Snowflake) error {

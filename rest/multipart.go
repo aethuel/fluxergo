@@ -60,7 +60,7 @@ func (b *body) multipart(req *http.Request) {
 	_ = w.Close()
 	flush()
 	req.Header.Set("Content-Type", w.FormDataContentType())
-	req.Body = io.NopCloser(io.MultiReader(parts...))
+	req.Body = b.stream(io.MultiReader(parts...))
 	req.ContentLength = size
 }
 
@@ -80,7 +80,7 @@ func remaining(r io.Reader) int64 {
 
 func (b *body) file(req *http.Request) {
 	f := b.files[0]
-	req.Body, req.ContentLength = io.NopCloser(f.Reader), remaining(f.Reader)
+	req.Body, req.ContentLength = b.stream(f.Reader), remaining(f.Reader)
 	if f.ContentType != "" {
 		req.Header.Set("Content-Type", f.ContentType)
 	}

@@ -60,3 +60,10 @@ func cleaned[T any](tagless bool, read func(*T) (discriminator *string, bot bool
 		return err
 	})
 }
+
+// Tagless reports whether the users of the instance have no numbers behind their names. Before the first request this is
+// not known, and then false.
+func (c *Client) Tagless() bool {
+	e := c.endpoints.Load()
+	return e != nil && e.tagless
+}

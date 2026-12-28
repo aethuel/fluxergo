@@ -1,0 +1,5 @@
+# The token of your bot. Never show it to anybody, and never commit this file.
+FLUXER_TOKEN=
+
+# Only for a self-hosted instance, for example https://chat.example.org
+FLUXER_INSTANCE=

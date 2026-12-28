@@ -43,7 +43,8 @@ func NewOggSource(r io.Reader) (Source, error) {
 func (s *oggSource) NextFrame() ([]byte, error) {
 	for {
 		p, err := s.next()
-		if err != nil || len(p) > 0 {
+		// Radio stations begin a new stream with every song.
+		if err != nil || len(p) > 0 && !bytes.HasPrefix(p, []byte("OpusHead")) && !bytes.HasPrefix(p, []byte("OpusTags")) {
 			return p, err
 		}
 	}
@@ -135,18 +136,36 @@ func (o *oggWriter) write(packet []byte, d time.Duration) error {
 }
 
 func (o *oggWriter) page(packet []byte, flags byte) error {
-	n := len(packet)/255 + 1
+	return o.pageOf(packet, flags, len(packet)/255+1, func(b []byte) []byte {
+		for range len(packet) / 255 {
+			b = append(b, 255)
+		}
+		return append(b, byte(len(packet)%255))
+	})
+}
+
+// silence writes n packets of silence, many of them in one page.
+func (o *oggWriter) silence(n int) error {
+	for ; n > 0; n -= 50 {
+		few := min(n, 50)
+		o.granule += uint64(few) * 960
+		err := o.pageOf(bytes.Repeat(SilenceFrame, few), 0, few, func(b []byte) []byte {
+			return append(b, bytes.Repeat([]byte{byte(len(SilenceFrame))}, few)...)
+		})
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (o *oggWriter) pageOf(data []byte, flags byte, segments int, table func([]byte) []byte) error {
 	b := append(o.buf[:0], "OggS\x00"...)
 	b = append(b, flags)
 	b = binary.LittleEndian.AppendUint64(b, o.granule)
 	b = binary.LittleEndian.AppendUint32(b, o.serial)
 	b = binary.LittleEndian.AppendUint32(b, o.seq)
-	b = append(b, 0, 0, 0, 0, byte(n))
-	for range n - 1 {
-		b = append(b, 255)
-	}
-	b = append(b, byte(len(packet)%255))
-	b = append(b, packet...)
+	b = append(table(append(b, 0, 0, 0, 0, byte(segments))), data...)
 	binary.LittleEndian.PutUint32(b[22:], oggCRC(b))
 	o.seq++
 	o.buf = b

@@ -56,9 +56,8 @@ func (v *vp9Sealed) Payload(mtu uint16, sealed []byte) (out [][]byte) {
 
 var _ rtp.Payloader = (*vp9Sealed)(nil)
 
-// LiveKit detects key frames by the first byte and stops forwarding if it makes no sense.
-// The random IV is therefore chosen so that this byte is the same in the clear and encrypted
-// (256 attempts on average). This only reveals what the packet header states openly anyway.
+// LiveKit detects key frames by the first byte, so the random IV is chosen until it is the same in the clear and encrypted (256
+// attempts on average). This only reveals what the packet header states openly anyway.
 func sealVP9(p []byte, kid uint8, block cipher.Block) ([]byte, error) {
 	gcm, err := cipher.NewGCM(block)
 	if err != nil {

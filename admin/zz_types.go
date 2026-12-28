@@ -201,6 +201,7 @@ const (
 	AdminAclTypeReportResolve                 AdminAclType = "report:resolve"
 	AdminAclTypeReportView                    AdminAclType = "report:view"
 	AdminAclTypeReportViewReporterPii         AdminAclType = "report:view:reporter_pii"
+	AdminAclTypeSupportResourcesSend          AdminAclType = "support_resources:send"
 	AdminAclTypeSystemDMSend                  AdminAclType = "system_dm:send"
 	AdminAclTypeUserCancelBulkMessageDeletion AdminAclType = "user:cancel:bulk_message_deletion"
 	AdminAclTypeUserCreatePasswordResetLink   AdminAclType = "user:create:password_reset_link"
@@ -221,6 +222,7 @@ const (
 	AdminAclTypeUserUpdateBotStatus           AdminAclType = "user:update:bot_status"
 	AdminAclTypeUserUpdateDob                 AdminAclType = "user:update:dob"
 	AdminAclTypeUserUpdateEmail               AdminAclType = "user:update:email"
+	AdminAclTypeUserUpdateEmailBounce         AdminAclType = "user:update:email_bounce"
 	AdminAclTypeUserUpdateFlags               AdminAclType = "user:update:flags"
 	AdminAclTypeUserUpdateMFA                 AdminAclType = "user:update:mfa"
 	AdminAclTypeUserUpdateProfile             AdminAclType = "user:update:profile"
@@ -229,6 +231,29 @@ const (
 	AdminAclTypeVoiceJoinTokenCreate          AdminAclType = "voice:join_token:create"
 	AdminAclTypeVoiceJoinTokenList            AdminAclType = "voice:join_token:list"
 	AdminAclTypeVoiceJoinTokenRevoke          AdminAclType = "voice:join_token:revoke"
+	AdminAclTypeVoiceOpsAutobalanceUpdate     AdminAclType = "voice:ops_autobalance:update"
+	AdminAclTypeVoiceOpsCanaryUpdate          AdminAclType = "voice:ops_canary:update"
+	AdminAclTypeVoiceOpsDrainRun              AdminAclType = "voice:ops_drain:run"
+	AdminAclTypeVoiceOpsJobControl            AdminAclType = "voice:ops_job:control"
+	AdminAclTypeVoiceOpsJobList               AdminAclType = "voice:ops_job:list"
+	AdminAclTypeVoiceOpsMoveRun               AdminAclType = "voice:ops_move:run"
+	AdminAclTypeVoiceOpsNodeList              AdminAclType = "voice:ops_node:list"
+	AdminAclTypeVoiceOpsNodeUpdate            AdminAclType = "voice:ops_node:update"
+	AdminAclTypeVoiceOpsPinList               AdminAclType = "voice:ops_pin:list"
+	AdminAclTypeVoiceOpsPinUpdate             AdminAclType = "voice:ops_pin:update"
+	AdminAclTypeVoiceQosCommunityBypass       AdminAclType = "voice:qos_community:bypass"
+	AdminAclTypeVoiceQosDMList                AdminAclType = "voice:qos_dm:list"
+	AdminAclTypeVoiceQosLiveAct               AdminAclType = "voice:qos_live:act"
+	AdminAclTypeVoiceQosLiveList              AdminAclType = "voice:qos_live:list"
+	AdminAclTypeVoiceQosNodeList              AdminAclType = "voice:qos_node:list"
+	AdminAclTypeVoiceQosNodeUpdate            AdminAclType = "voice:qos_node:update"
+	AdminAclTypeVoiceQosPriorityGrant         AdminAclType = "voice:qos_priority:grant"
+	AdminAclTypeVoiceQosProfileList           AdminAclType = "voice:qos_profile:list"
+	AdminAclTypeVoiceQosProfileUpdate         AdminAclType = "voice:qos_profile:update"
+	AdminAclTypeVoiceQosRuleCreate            AdminAclType = "voice:qos_rule:create"
+	AdminAclTypeVoiceQosRuleDelete            AdminAclType = "voice:qos_rule:delete"
+	AdminAclTypeVoiceQosRuleList              AdminAclType = "voice:qos_rule:list"
+	AdminAclTypeVoiceQosRuleUpdate            AdminAclType = "voice:qos_rule:update"
 	AdminAclTypeVoiceRegionCreate             AdminAclType = "voice:region:create"
 	AdminAclTypeVoiceRegionDelete             AdminAclType = "voice:region:delete"
 	AdminAclTypeVoiceRegionList               AdminAclType = "voice:region:list"
@@ -998,6 +1023,717 @@ type AdminUsersMeResponse struct {
 	User                     UserAdminResponse `json:"user"`
 }
 
+type AdminVoiceOpsAutobalanceRequest struct {
+	Band      *VoiceOpsBand  `json:"band,omitzero"`
+	Enabled   bool           `json:"enabled"`
+	IntervalS int            `json:"interval_s"`
+	MaxMoves  *int           `json:"max_moves,omitzero"`
+	Scope     *VoiceOpsScope `json:"scope,omitzero"`
+}
+
+type AdminVoiceOpsAutobalanceResponse struct {
+	At          string                           `json:"at,omitzero"`
+	Autobalance *AdminVoiceOpsAutobalanceRequest `json:"autobalance,omitzero"`
+	By          string                           `json:"by,omitzero"`
+	LastJobID   rest.Snowflake                   `json:"last_job_id,omitzero"`
+	PaceLimits  AdminVoiceOpsPace                `json:"pace_limits"`
+	Version     int                              `json:"version"`
+}
+
+type AdminVoiceOpsCanaryRequest struct {
+	Build         string                          `json:"build"`
+	FillRooms     bool                            `json:"fill_rooms"`
+	Guard         AdminVoiceOpsCanaryRequestGuard `json:"guard"`
+	Nodes         []string                        `json:"nodes"`
+	WeightPercent int                             `json:"weight_percent"`
+}
+
+type AdminVoiceOpsCanaryRequestGuard struct {
+	FailurePermille  int `json:"failure_permille"`
+	FellBackPermille int `json:"fell_back_permille"`
+}
+
+type AdminVoiceOpsCanaryResponse struct {
+	At        string                            `json:"at,omitzero"`
+	By        string                            `json:"by,omitzero"`
+	Canary    *AdminVoiceOpsCanaryRequest       `json:"canary,omitzero"`
+	Cause     string                            `json:"cause,omitzero"`
+	FillJobID rest.Snowflake                    `json:"fill_job_id,omitzero"`
+	Nodes     []AdminVoiceOpsCanaryResponseNode `json:"nodes"`
+	State     AdminVoiceOpsCanaryResponseState  `json:"state"`
+	Version   int                               `json:"version"`
+}
+
+type AdminVoiceOpsCanaryResponseNode struct {
+	JobID    rest.Snowflake                         `json:"job_id,omitzero"`
+	Outcome  AdminVoiceOpsCanaryResponseNodeOutcome `json:"outcome"`
+	ServerID string                                 `json:"server_id"`
+}
+
+type AdminVoiceOpsCanaryResponseNodeOutcome string
+
+// Values of AdminVoiceOpsCanaryResponseNodeOutcome.
+const (
+	AdminVoiceOpsCanaryResponseNodeOutcomeEvacuating AdminVoiceOpsCanaryResponseNodeOutcome = "evacuating"
+	AdminVoiceOpsCanaryResponseNodeOutcomeCordoned   AdminVoiceOpsCanaryResponseNodeOutcome = "cordoned"
+	AdminVoiceOpsCanaryResponseNodeOutcomeUnchanged  AdminVoiceOpsCanaryResponseNodeOutcome = "unchanged"
+	AdminVoiceOpsCanaryResponseNodeOutcomeFailed     AdminVoiceOpsCanaryResponseNodeOutcome = "failed"
+)
+
+type AdminVoiceOpsCanaryResponseState string
+
+// Values of AdminVoiceOpsCanaryResponseState.
+const (
+	AdminVoiceOpsCanaryResponseStateNone     AdminVoiceOpsCanaryResponseState = "none"
+	AdminVoiceOpsCanaryResponseStateRunning  AdminVoiceOpsCanaryResponseState = "running"
+	AdminVoiceOpsCanaryResponseStatePromoted AdminVoiceOpsCanaryResponseState = "promoted"
+	AdminVoiceOpsCanaryResponseStateAborted  AdminVoiceOpsCanaryResponseState = "aborted"
+)
+
+type AdminVoiceOpsCancelRequest struct {
+	FinishInFlight *bool `json:"finish_in_flight,omitzero"`
+}
+
+type AdminVoiceOpsCounters struct {
+	FellBack          int `json:"fell_back"`
+	FreshGroups       int `json:"fresh_groups"`
+	LegacyMoved       int `json:"legacy_moved"`
+	ParticipantsMoved int `json:"participants_moved"`
+	RoomsDone         int `json:"rooms_done"`
+	RoomsFailed       int `json:"rooms_failed"`
+	RoomsSkipped      int `json:"rooms_skipped"`
+	RoomsTotal        int `json:"rooms_total"`
+}
+
+type AdminVoiceOpsDrainRequest struct {
+	ActionID   *string                         `json:"action_id,omitzero"`
+	DeadlineS  *int                            `json:"deadline_s,omitzero"`
+	DryRun     *bool                           `json:"dry_run,omitzero"`
+	Mode       AdminVoiceOpsJobDrainMode       `json:"mode"`
+	OnDeadline *VoiceOpsOnDeadline             `json:"on_deadline,omitzero"`
+	Pace       *AdminVoiceOpsPaceLimitsRequest `json:"pace,omitzero"`
+	Target     *VoiceOpsTarget                 `json:"target,omitzero"`
+}
+
+type AdminVoiceOpsDrainResponse struct {
+	DryRun   bool               `json:"dry_run"`
+	Existing bool               `json:"existing"`
+	Job      *AdminVoiceOpsJob  `json:"job,omitzero"`
+	Node     *AdminVoiceOpsNode `json:"node,omitzero"`
+	Plan     *AdminVoiceOpsPlan `json:"plan,omitzero"`
+}
+
+type AdminVoiceOpsEvacuateResponse struct {
+	Outcome  AdminVoiceOpsEvacuateResponseOutcome `json:"outcome"`
+	ServerID string                               `json:"server_id"`
+}
+
+type AdminVoiceOpsEvacuateResponseOutcome string
+
+// Values of AdminVoiceOpsEvacuateResponseOutcome.
+const (
+	AdminVoiceOpsEvacuateResponseOutcomeEvacuating  AdminVoiceOpsEvacuateResponseOutcome = "evacuating"
+	AdminVoiceOpsEvacuateResponseOutcomeUnsupported AdminVoiceOpsEvacuateResponseOutcome = "unsupported"
+	AdminVoiceOpsEvacuateResponseOutcomeUnreachable AdminVoiceOpsEvacuateResponseOutcome = "unreachable"
+)
+
+type AdminVoiceOpsExplainNode struct {
+	Eligible            bool                 `json:"eligible"`
+	Failed              []string             `json:"failed"`
+	RegionID            string               `json:"region_id"`
+	Score               int                  `json:"score"`
+	ServerID            string               `json:"server_id"`
+	Terms               AdminVoiceOpsWeights `json:"terms"`
+	UtilisationPermille *int                 `json:"utilisation_permille,omitzero"`
+}
+
+type AdminVoiceOpsExplainResponse struct {
+	Nodes   []AdminVoiceOpsExplainNode          `json:"nodes"`
+	Purpose AdminVoiceOpsExplainResponsePurpose `json:"purpose"`
+	Room    string                              `json:"room,omitzero"`
+	Weights AdminVoiceOpsWeights                `json:"weights"`
+}
+
+type AdminVoiceOpsExplainResponsePurpose string
+
+// Values of AdminVoiceOpsExplainResponsePurpose.
+const (
+	AdminVoiceOpsExplainResponsePurposeNewRoom AdminVoiceOpsExplainResponsePurpose = "new_room"
+	AdminVoiceOpsExplainResponsePurposeMove    AdminVoiceOpsExplainResponsePurpose = "move"
+)
+
+type AdminVoiceOpsJob struct {
+	ActionID       string                      `json:"action_id,omitzero"`
+	ActorCause     string                      `json:"actor_cause,omitzero"`
+	ActorID        rest.Snowflake              `json:"actor_id,omitzero"`
+	Band           *VoiceOpsBand               `json:"band,omitzero"`
+	Breaker        *AdminVoiceOpsJobBreaker    `json:"breaker,omitzero"`
+	Canary         bool                        `json:"canary"`
+	Counters       AdminVoiceOpsCounters       `json:"counters"`
+	CreatedAt      string                      `json:"created_at"`
+	DeadlineAt     string                      `json:"deadline_at,omitzero"`
+	DeadlineS      *int                        `json:"deadline_s,omitzero"`
+	Drain          *AdminVoiceOpsJobDrain      `json:"drain,omitzero"`
+	FinishedAt     string                      `json:"finished_at,omitzero"`
+	Follow         bool                        `json:"follow"`
+	Granularity    AdminVoiceOpsJobGranularity `json:"granularity"`
+	JobID          rest.Snowflake              `json:"job_id"`
+	Kind           AdminVoiceOpsJobKind        `json:"kind"`
+	Legacy         AdminVoiceOpsJobLegacy      `json:"legacy"`
+	MaxMoves       *int                        `json:"max_moves,omitzero"`
+	OnDeadline     AdminVoiceOpsJobOnDeadline  `json:"on_deadline"`
+	Origin         AdminVoiceOpsJobOrigin      `json:"origin"`
+	Pace           AdminVoiceOpsPace           `json:"pace"`
+	Reason         string                      `json:"reason"`
+	RevertOf       rest.Snowflake              `json:"revert_of,omitzero"`
+	Scope          *VoiceOpsScope              `json:"scope,omitzero"`
+	SelectorFields map[string]int              `json:"selector_fields"`
+	State          AdminVoiceOpsJobState       `json:"state"`
+	Target         *VoiceOpsTarget             `json:"target,omitzero"`
+	UpdatedAt      string                      `json:"updated_at"`
+	Version        int                         `json:"version"`
+}
+
+type AdminVoiceOpsJobBreaker struct {
+	At      string                        `json:"at"`
+	Percent float64                       `json:"percent"`
+	Reason  AdminVoiceOpsJobBreakerReason `json:"reason"`
+	Target  string                        `json:"target,omitzero"`
+}
+
+type AdminVoiceOpsJobBreakerReason string
+
+// Values of AdminVoiceOpsJobBreakerReason.
+const (
+	AdminVoiceOpsJobBreakerReasonFellBack       AdminVoiceOpsJobBreakerReason = "fell_back"
+	AdminVoiceOpsJobBreakerReasonFreshGroup     AdminVoiceOpsJobBreakerReason = "fresh_group"
+	AdminVoiceOpsJobBreakerReasonTargetFailures AdminVoiceOpsJobBreakerReason = "target_failures"
+	AdminVoiceOpsJobBreakerReasonNoCapacity     AdminVoiceOpsJobBreakerReason = "no_capacity"
+)
+
+type AdminVoiceOpsJobCreateRequest struct {
+	Band        *VoiceOpsBand                     `json:"band,omitzero"`
+	Granularity *VoiceOpsGranularity              `json:"granularity,omitzero"`
+	Kind        AdminVoiceOpsJobCreateRequestKind `json:"kind"`
+	MaxMoves    *int                              `json:"max_moves,omitzero"`
+	Options     *VoiceOpsOptions                  `json:"options,omitzero"`
+	Scope       *VoiceOpsScope                    `json:"scope,omitzero"`
+	Selector    VoiceOpsSelector                  `json:"selector"`
+	Target      *VoiceOpsTarget                   `json:"target,omitzero"`
+}
+
+type AdminVoiceOpsJobCreateRequestKind string
+
+// Values of AdminVoiceOpsJobCreateRequestKind.
+const (
+	AdminVoiceOpsJobCreateRequestKindMove      AdminVoiceOpsJobCreateRequestKind = "move"
+	AdminVoiceOpsJobCreateRequestKindRebalance AdminVoiceOpsJobCreateRequestKind = "rebalance"
+	AdminVoiceOpsJobCreateRequestKindCollapse  AdminVoiceOpsJobCreateRequestKind = "collapse"
+)
+
+type AdminVoiceOpsJobDrain struct {
+	Mode     AdminVoiceOpsJobDrainMode `json:"mode"`
+	RegionID string                    `json:"region_id"`
+	ServerID string                    `json:"server_id"`
+}
+
+type AdminVoiceOpsJobDrainMode string
+
+// Values of AdminVoiceOpsJobDrainMode.
+const (
+	AdminVoiceOpsJobDrainModeWait AdminVoiceOpsJobDrainMode = "wait"
+	AdminVoiceOpsJobDrainModeMove AdminVoiceOpsJobDrainMode = "move"
+)
+
+type AdminVoiceOpsJobGranularity string
+
+// Values of AdminVoiceOpsJobGranularity.
+const (
+	AdminVoiceOpsJobGranularityRoom         AdminVoiceOpsJobGranularity = "room"
+	AdminVoiceOpsJobGranularityParticipants AdminVoiceOpsJobGranularity = "participants"
+)
+
+type AdminVoiceOpsJobKind string
+
+// Values of AdminVoiceOpsJobKind.
+const (
+	AdminVoiceOpsJobKindDrain     AdminVoiceOpsJobKind = "drain"
+	AdminVoiceOpsJobKindMove      AdminVoiceOpsJobKind = "move"
+	AdminVoiceOpsJobKindRebalance AdminVoiceOpsJobKind = "rebalance"
+	AdminVoiceOpsJobKindCollapse  AdminVoiceOpsJobKind = "collapse"
+)
+
+type AdminVoiceOpsJobLegacy string
+
+// Values of AdminVoiceOpsJobLegacy.
+const (
+	AdminVoiceOpsJobLegacyRejoin   AdminVoiceOpsJobLegacy = "rejoin"
+	AdminVoiceOpsJobLegacyWait     AdminVoiceOpsJobLegacy = "wait"
+	AdminVoiceOpsJobLegacySkipRoom AdminVoiceOpsJobLegacy = "skip_room"
+)
+
+type AdminVoiceOpsJobOnDeadline string
+
+// Values of AdminVoiceOpsJobOnDeadline.
+const (
+	AdminVoiceOpsJobOnDeadlineRejoin AdminVoiceOpsJobOnDeadline = "rejoin"
+	AdminVoiceOpsJobOnDeadlineLeave  AdminVoiceOpsJobOnDeadline = "leave"
+)
+
+type AdminVoiceOpsJobOrigin string
+
+// Values of AdminVoiceOpsJobOrigin.
+const (
+	AdminVoiceOpsJobOriginOperator     AdminVoiceOpsJobOrigin = "operator"
+	AdminVoiceOpsJobOriginNodeSignal   AdminVoiceOpsJobOrigin = "node_signal"
+	AdminVoiceOpsJobOriginRegionChange AdminVoiceOpsJobOrigin = "region_change"
+	AdminVoiceOpsJobOriginHealthRescue AdminVoiceOpsJobOrigin = "health_rescue"
+	AdminVoiceOpsJobOriginAutobalance  AdminVoiceOpsJobOrigin = "autobalance"
+	AdminVoiceOpsJobOriginRevert       AdminVoiceOpsJobOrigin = "revert"
+	AdminVoiceOpsJobOriginSpanExpiry   AdminVoiceOpsJobOrigin = "span_expiry"
+	AdminVoiceOpsJobOriginOverflow     AdminVoiceOpsJobOrigin = "overflow"
+)
+
+type AdminVoiceOpsJobResponse struct {
+	Job AdminVoiceOpsJob `json:"job"`
+}
+
+type AdminVoiceOpsJobResult struct {
+	DryRun   bool               `json:"dry_run"`
+	Existing bool               `json:"existing"`
+	Job      *AdminVoiceOpsJob  `json:"job,omitzero"`
+	Plan     *AdminVoiceOpsPlan `json:"plan,omitzero"`
+}
+
+type AdminVoiceOpsJobRoom struct {
+	AbortReason  string                       `json:"abort_reason,omitzero"`
+	Attempts     int                          `json:"attempts"`
+	ChannelID    rest.Snowflake               `json:"channel_id,omitzero"`
+	DM           bool                         `json:"dm"`
+	FellBack     int                          `json:"fell_back"`
+	FreshGroup   bool                         `json:"fresh_group"`
+	GuildID      rest.Snowflake               `json:"guild_id,omitzero"`
+	LockedBy     string                       `json:"locked_by,omitzero"`
+	Moved        int                          `json:"moved"`
+	Outcome      AdminVoiceOpsJobRoomOutcome  `json:"outcome,omitzero"`
+	Participants *int                         `json:"participants,omitzero"`
+	Room         string                       `json:"room"`
+	Seamless     int                          `json:"seamless"`
+	Source       string                       `json:"source"`
+	SourceRegion string                       `json:"source_region"`
+	Step         AdminVoiceOpsJobRoomStep     `json:"step"`
+	StepAt       string                       `json:"step_at"`
+	Target       string                       `json:"target,omitzero"`
+	TargetRegion string                       `json:"target_region,omitzero"`
+	Targets      []AdminVoiceOpsPlannedTarget `json:"targets"`
+}
+
+type AdminVoiceOpsJobRoomOutcome string
+
+// Values of AdminVoiceOpsJobRoomOutcome.
+const (
+	AdminVoiceOpsJobRoomOutcomeMoved   AdminVoiceOpsJobRoomOutcome = "moved"
+	AdminVoiceOpsJobRoomOutcomeSpanned AdminVoiceOpsJobRoomOutcome = "spanned"
+	AdminVoiceOpsJobRoomOutcomeSkipped AdminVoiceOpsJobRoomOutcome = "skipped"
+	AdminVoiceOpsJobRoomOutcomeLocked  AdminVoiceOpsJobRoomOutcome = "locked"
+	AdminVoiceOpsJobRoomOutcomeGone    AdminVoiceOpsJobRoomOutcome = "gone"
+	AdminVoiceOpsJobRoomOutcomeFailed  AdminVoiceOpsJobRoomOutcome = "failed"
+	AdminVoiceOpsJobRoomOutcomeAborted AdminVoiceOpsJobRoomOutcome = "aborted"
+)
+
+type AdminVoiceOpsJobRoomStep string
+
+// Values of AdminVoiceOpsJobRoomStep.
+const (
+	AdminVoiceOpsJobRoomStepPlanned     AdminVoiceOpsJobRoomStep = "planned"
+	AdminVoiceOpsJobRoomStepReserving   AdminVoiceOpsJobRoomStep = "reserving"
+	AdminVoiceOpsJobRoomStepLinking     AdminVoiceOpsJobRoomStep = "linking"
+	AdminVoiceOpsJobRoomStepHandingHome AdminVoiceOpsJobRoomStep = "handing_home"
+	AdminVoiceOpsJobRoomStepMoving      AdminVoiceOpsJobRoomStep = "moving"
+	AdminVoiceOpsJobRoomStepLegacy      AdminVoiceOpsJobRoomStep = "legacy"
+	AdminVoiceOpsJobRoomStepReleasing   AdminVoiceOpsJobRoomStep = "releasing"
+	AdminVoiceOpsJobRoomStepUnlinking   AdminVoiceOpsJobRoomStep = "unlinking"
+	AdminVoiceOpsJobRoomStepDone        AdminVoiceOpsJobRoomStep = "done"
+	AdminVoiceOpsJobRoomStepAborting    AdminVoiceOpsJobRoomStep = "aborting"
+	AdminVoiceOpsJobRoomStepAborted     AdminVoiceOpsJobRoomStep = "aborted"
+	AdminVoiceOpsJobRoomStepFailed      AdminVoiceOpsJobRoomStep = "failed"
+)
+
+type AdminVoiceOpsJobRoomsResponse struct {
+	HiddenDMRooms int                    `json:"hidden_dm_rooms"`
+	JobID         rest.Snowflake         `json:"job_id"`
+	Rooms         []AdminVoiceOpsJobRoom `json:"rooms"`
+	Selector      *VoiceOpsSelector      `json:"selector,omitzero"`
+}
+
+type AdminVoiceOpsJobState string
+
+// Values of AdminVoiceOpsJobState.
+const (
+	AdminVoiceOpsJobStatePlanned    AdminVoiceOpsJobState = "planned"
+	AdminVoiceOpsJobStateRunning    AdminVoiceOpsJobState = "running"
+	AdminVoiceOpsJobStatePaused     AdminVoiceOpsJobState = "paused"
+	AdminVoiceOpsJobStateCancelling AdminVoiceOpsJobState = "cancelling"
+	AdminVoiceOpsJobStateDone       AdminVoiceOpsJobState = "done"
+	AdminVoiceOpsJobStateCancelled  AdminVoiceOpsJobState = "cancelled"
+	AdminVoiceOpsJobStateFailed     AdminVoiceOpsJobState = "failed"
+)
+
+type AdminVoiceOpsListJobsResponse struct {
+	Jobs       []AdminVoiceOpsJob `json:"jobs"`
+	NextCursor rest.Snowflake     `json:"next_cursor,omitzero"`
+}
+
+type AdminVoiceOpsListNodesResponse struct {
+	APIReady       bool                `json:"api_ready"`
+	LaggingAPIPods []string            `json:"lagging_api_pods"`
+	MovesEnabled   bool                `json:"moves_enabled"`
+	Nodes          []AdminVoiceOpsNode `json:"nodes"`
+}
+
+type AdminVoiceOpsListPinsResponse struct {
+	HiddenDMPins int                  `json:"hidden_dm_pins"`
+	Pins         []AdminVoiceOpsPin   `json:"pins"`
+	Weights      AdminVoiceOpsWeights `json:"weights"`
+}
+
+type AdminVoiceOpsMovesRequest struct {
+	Enabled bool `json:"enabled"`
+}
+
+type AdminVoiceOpsMovesResponse struct {
+	MovesEnabled bool `json:"moves_enabled"`
+}
+
+type AdminVoiceOpsNode struct {
+	AdminState          AdminVoiceOpsNodeAdminState      `json:"admin_state"`
+	AdminStateAt        string                           `json:"admin_state_at,omitzero"`
+	AdminStateBy        string                           `json:"admin_state_by,omitzero"`
+	AdminStateReason    string                           `json:"admin_state_reason,omitzero"`
+	Build               string                           `json:"build,omitzero"`
+	Canary              bool                             `json:"canary"`
+	Capabilities        []string                         `json:"capabilities"`
+	EgressBps           *int                             `json:"egress_bps,omitzero"`
+	EgressBudgetBps     *int                             `json:"egress_budget_bps,omitzero"`
+	Labels              []string                         `json:"labels"`
+	Links               *int                             `json:"links,omitzero"`
+	MigrateCapable      bool                             `json:"migrate_capable"`
+	MigrateMode         AdminVoiceOpsNodeMigrateMode     `json:"migrate_mode"`
+	RegionID            string                           `json:"region_id"`
+	ReportedState       AdminVoiceOpsNodeAdminState      `json:"reported_state,omitzero"`
+	Reservations        *int                             `json:"reservations,omitzero"`
+	Rooms               *int                             `json:"rooms,omitzero"`
+	RunningJobs         []rest.Snowflake                 `json:"running_jobs"`
+	SelfDraining        bool                             `json:"self_draining"`
+	ServerID            string                           `json:"server_id"`
+	Sessions            *int                             `json:"sessions,omitzero"`
+	SessionsMax         *int                             `json:"sessions_max,omitzero"`
+	SpannedRooms        *int                             `json:"spanned_rooms,omitzero"`
+	Status              VoiceQosNodeStatusResponseStatus `json:"status"`
+	Up                  bool                             `json:"up"`
+	UtilisationPermille *int                             `json:"utilisation_permille,omitzero"`
+}
+
+type AdminVoiceOpsNodeAdminState string
+
+// Values of AdminVoiceOpsNodeAdminState.
+const (
+	AdminVoiceOpsNodeAdminStateActive      AdminVoiceOpsNodeAdminState = "active"
+	AdminVoiceOpsNodeAdminStateCordoned    AdminVoiceOpsNodeAdminState = "cordoned"
+	AdminVoiceOpsNodeAdminStateDraining    AdminVoiceOpsNodeAdminState = "draining"
+	AdminVoiceOpsNodeAdminStateDrained     AdminVoiceOpsNodeAdminState = "drained"
+	AdminVoiceOpsNodeAdminStateMaintenance AdminVoiceOpsNodeAdminState = "maintenance"
+)
+
+type AdminVoiceOpsNodeMigrateMode string
+
+// Values of AdminVoiceOpsNodeMigrateMode.
+const (
+	AdminVoiceOpsNodeMigrateModeOff    AdminVoiceOpsNodeMigrateMode = "off"
+	AdminVoiceOpsNodeMigrateModeManual AdminVoiceOpsNodeMigrateMode = "manual"
+	AdminVoiceOpsNodeMigrateModeAuto   AdminVoiceOpsNodeMigrateMode = "auto"
+)
+
+type AdminVoiceOpsNodePatchRequest struct {
+	Labels      []string               `json:"labels,omitzero"`
+	MigrateMode *VoiceOpsMigrateMode   `json:"migrate_mode,omitzero"`
+	State       *VoiceOpsOperatorState `json:"state,omitzero"`
+}
+
+type AdminVoiceOpsNodeResponse struct {
+	Node AdminVoiceOpsNode `json:"node"`
+}
+
+type AdminVoiceOpsPace struct {
+	FleetRoomMoves          int `json:"fleet_room_moves"`
+	GuildRooms              int `json:"guild_rooms"`
+	KeyframesPerSecond      int `json:"keyframes_per_second"`
+	LegacyClosesPerSecond   int `json:"legacy_closes_per_second"`
+	RoomParticipantMoves    int `json:"room_participant_moves"`
+	SourceRoomMoves         int `json:"source_room_moves"`
+	TargetArrivalsPerSecond int `json:"target_arrivals_per_second"`
+	TargetRoomMoves         int `json:"target_room_moves"`
+}
+
+type AdminVoiceOpsPaceLimitsRequest struct {
+	FleetRoomMoves          *int `json:"fleet_room_moves,omitzero"`
+	GuildRooms              *int `json:"guild_rooms,omitzero"`
+	KeyframesPerSecond      *int `json:"keyframes_per_second,omitzero"`
+	LegacyClosesPerSecond   *int `json:"legacy_closes_per_second,omitzero"`
+	RoomParticipantMoves    *int `json:"room_participant_moves,omitzero"`
+	SourceRoomMoves         *int `json:"source_room_moves,omitzero"`
+	TargetArrivalsPerSecond *int `json:"target_arrivals_per_second,omitzero"`
+	TargetRoomMoves         *int `json:"target_room_moves,omitzero"`
+}
+
+type AdminVoiceOpsPaceLimitsResponse struct {
+	PaceLimits AdminVoiceOpsPace `json:"pace_limits"`
+}
+
+type AdminVoiceOpsPin struct {
+	Active    bool                              `json:"active"`
+	CreatedAt string                            `json:"created_at"`
+	CreatedBy rest.Snowflake                    `json:"created_by,omitzero"`
+	ExpiresAt string                            `json:"expires_at,omitzero"`
+	Mode      AdminVoiceOpsPinCreateRequestMode `json:"mode"`
+	Note      string                            `json:"note,omitzero"`
+	RuleID    rest.Snowflake                    `json:"rule_id"`
+	Subject   AdminVoiceOpsPinSubject           `json:"subject"`
+	Target    VoiceOpsTarget                    `json:"target"`
+	UpdatedAt string                            `json:"updated_at"`
+	UpdatedBy rest.Snowflake                    `json:"updated_by,omitzero"`
+	Version   int                               `json:"version"`
+}
+
+type AdminVoiceOpsPinCreateRequest struct {
+	EnforceNow *bool                             `json:"enforce_now,omitzero"`
+	ExpiresAt  *time.Time                        `json:"expires_at,omitzero"`
+	Mode       AdminVoiceOpsPinCreateRequestMode `json:"mode"`
+	Note       *string                           `json:"note,omitzero"`
+	Subject    VoiceOpsPinSubject                `json:"subject"`
+	Target     VoiceOpsTarget                    `json:"target"`
+}
+
+type AdminVoiceOpsPinCreateRequestMode string
+
+// Values of AdminVoiceOpsPinCreateRequestMode.
+const (
+	AdminVoiceOpsPinCreateRequestModePrefer  AdminVoiceOpsPinCreateRequestMode = "prefer"
+	AdminVoiceOpsPinCreateRequestModeRequire AdminVoiceOpsPinCreateRequestMode = "require"
+)
+
+type AdminVoiceOpsPinResponse struct {
+	Job      *AdminVoiceOpsJob `json:"job,omitzero"`
+	JobError string            `json:"job_error,omitzero"`
+	Pin      AdminVoiceOpsPin  `json:"pin"`
+}
+
+type AdminVoiceOpsPinSubject struct {
+	ID   rest.Snowflake         `json:"id"`
+	Kind VoiceOpsPinSubjectKind `json:"kind"`
+}
+
+type AdminVoiceOpsPinUpdateRequest struct {
+	ExpiresAt rest.Nullable[time.Time]           `json:"expires_at,omitzero"`
+	Mode      *AdminVoiceOpsPinCreateRequestMode `json:"mode,omitzero"`
+	Note      rest.Nullable[string]              `json:"note,omitzero"`
+	Target    *VoiceOpsTarget                    `json:"target,omitzero"`
+	Version   int                                `json:"version"`
+}
+
+type AdminVoiceOpsPlan struct {
+	ClassMix        map[string]int                            `json:"class_mix"`
+	Clients         AdminVoiceOpsPlanClients                  `json:"clients"`
+	ExpectedSeconds int                                       `json:"expected_seconds"`
+	HiddenDMRooms   int                                       `json:"hidden_dm_rooms"`
+	LinkBps         int                                       `json:"link_bps"`
+	Pace            AdminVoiceOpsPace                         `json:"pace"`
+	PerTarget       map[string]AdminVoiceOpsPlanPerTargetItem `json:"per_target"`
+	Rooms           []AdminVoiceOpsPlannedRoom                `json:"rooms"`
+	Skipped         []AdminVoiceOpsPlanSkippedItem            `json:"skipped"`
+	Warnings        []AdminVoiceOpsPlanWarning                `json:"warnings"`
+}
+
+type AdminVoiceOpsPlanClients struct {
+	Legacy   int `json:"legacy"`
+	Seamless int `json:"seamless"`
+}
+
+type AdminVoiceOpsPlanPerTargetItem struct {
+	Rooms    int `json:"rooms"`
+	Sessions int `json:"sessions"`
+}
+
+type AdminVoiceOpsPlanSkippedItem struct {
+	Reason string `json:"reason"`
+	Room   string `json:"room"`
+}
+
+type AdminVoiceOpsPlanWarning struct {
+	AddedMs    *int64                       `json:"added_ms,omitzero"`
+	Code       AdminVoiceOpsPlanWarningCode `json:"code"`
+	Count      *int                         `json:"count,omitzero"`
+	DeadlineS  *int                         `json:"deadline_s,omitzero"`
+	ExpectedS  *int                         `json:"expected_s,omitzero"`
+	From       string                       `json:"from,omitzero"`
+	Hidden     *int                         `json:"hidden,omitzero"`
+	IngressBps *int                         `json:"ingress_bps,omitzero"`
+	MediaStops *bool                        `json:"media_stops,omitzero"`
+	Message    string                       `json:"message"`
+	Room       string                       `json:"room,omitzero"`
+	Target     string                       `json:"target,omitzero"`
+	To         string                       `json:"to,omitzero"`
+}
+
+type AdminVoiceOpsPlanWarningCode string
+
+// Values of AdminVoiceOpsPlanWarningCode.
+const (
+	AdminVoiceOpsPlanWarningCodeLegacyParticipants AdminVoiceOpsPlanWarningCode = "legacy_participants"
+	AdminVoiceOpsPlanWarningCodeObserveTarget      AdminVoiceOpsPlanWarningCode = "observe_target"
+	AdminVoiceOpsPlanWarningCodePersistentSpan     AdminVoiceOpsPlanWarningCode = "persistent_span"
+	AdminVoiceOpsPlanWarningCodeDMCalls            AdminVoiceOpsPlanWarningCode = "dm_calls"
+	AdminVoiceOpsPlanWarningCodeDMCallsLeftOut     AdminVoiceOpsPlanWarningCode = "dm_calls_left_out"
+	AdminVoiceOpsPlanWarningCodeCrossRegion        AdminVoiceOpsPlanWarningCode = "cross_region"
+	AdminVoiceOpsPlanWarningCodeLinkCapacity       AdminVoiceOpsPlanWarningCode = "link_capacity"
+	AdminVoiceOpsPlanWarningCodeDeadlineRisk       AdminVoiceOpsPlanWarningCode = "deadline_risk"
+)
+
+type AdminVoiceOpsPlannedRoom struct {
+	AddedDelayMs int64                        `json:"added_delay_ms"`
+	CrossRegion  bool                         `json:"cross_region"`
+	DM           bool                         `json:"dm"`
+	EgressBps    int                          `json:"egress_bps"`
+	GuildID      rest.Snowflake               `json:"guild_id,omitzero"`
+	HandHome     bool                         `json:"hand_home"`
+	IngressBps   int                          `json:"ingress_bps"`
+	Kind         AdminVoiceOpsPlannedRoomKind `json:"kind"`
+	Legacy       int                          `json:"legacy"`
+	Participants *int                         `json:"participants,omitzero"`
+	Room         string                       `json:"room"`
+	Seamless     int                          `json:"seamless"`
+	Source       string                       `json:"source"`
+	SourceRegion string                       `json:"source_region"`
+	Targets      []AdminVoiceOpsPlannedTarget `json:"targets"`
+}
+
+type AdminVoiceOpsPlannedRoomKind string
+
+// Values of AdminVoiceOpsPlannedRoomKind.
+const (
+	AdminVoiceOpsPlannedRoomKindMove     AdminVoiceOpsPlannedRoomKind = "move"
+	AdminVoiceOpsPlannedRoomKindSpan     AdminVoiceOpsPlannedRoomKind = "span"
+	AdminVoiceOpsPlannedRoomKindCollapse AdminVoiceOpsPlannedRoomKind = "collapse"
+)
+
+type AdminVoiceOpsPlannedTarget struct {
+	RegionID string `json:"region_id"`
+	Score    int    `json:"score"`
+	ServerID string `json:"server_id"`
+}
+
+type AdminVoiceOpsRevertRequest struct {
+	ActionID *string `json:"action_id,omitzero"`
+	DryRun   *bool   `json:"dry_run,omitzero"`
+}
+
+type AdminVoiceOpsTopologyNode struct {
+	Error         string                           `json:"error,omitzero"`
+	Held          *bool                            `json:"held,omitzero"`
+	HomeEpoch     *int                             `json:"home_epoch,omitzero"`
+	Lagging       []string                         `json:"lagging"`
+	Links         []MigLinkHealth                  `json:"links"`
+	Owners        []AdminVoiceOpsTopologyNodeOwner `json:"owners"`
+	Role          AdminVoiceOpsTopologyNodeRole    `json:"role,omitzero"`
+	ServerID      string                           `json:"server_id"`
+	Status        VoiceQosNodeStatusResponseStatus `json:"status"`
+	TopologyEpoch *int                             `json:"topology_epoch,omitzero"`
+}
+
+type AdminVoiceOpsTopologyNodeOwner struct {
+	Conn       string         `json:"conn"`
+	Owner      string         `json:"owner"`
+	OwnerEpoch int            `json:"owner_epoch"`
+	Phase      string         `json:"phase,omitzero"`
+	UserID     rest.Snowflake `json:"user_id"`
+}
+
+type AdminVoiceOpsTopologyNodeRole string
+
+// Values of AdminVoiceOpsTopologyNodeRole.
+const (
+	AdminVoiceOpsTopologyNodeRoleHome      AdminVoiceOpsTopologyNodeRole = "home"
+	AdminVoiceOpsTopologyNodeRoleSatellite AdminVoiceOpsTopologyNodeRole = "satellite"
+	AdminVoiceOpsTopologyNodeRolePreparing AdminVoiceOpsTopologyNodeRole = "preparing"
+)
+
+type AdminVoiceOpsTopologyResponse struct {
+	Home          string                                   `json:"home,omitzero"`
+	HomeEpoch     *int                                     `json:"home_epoch,omitzero"`
+	HomeRegion    string                                   `json:"home_region,omitzero"`
+	JobID         rest.Snowflake                           `json:"job_id,omitzero"`
+	MoveLock      *AdminVoiceOpsTopologyResponseMoveLock   `json:"move_lock,omitzero"`
+	Nodes         []AdminVoiceOpsTopologyNode              `json:"nodes"`
+	Room          string                                   `json:"room"`
+	Satellites    []AdminVoiceOpsTopologyResponseSatellite `json:"satellites"`
+	SpanUntil     string                                   `json:"span_until,omitzero"`
+	TopologyEpoch *int                                     `json:"topology_epoch,omitzero"`
+}
+
+type AdminVoiceOpsTopologyResponseMoveLock struct {
+	Drain  bool   `json:"drain"`
+	JobID  string `json:"job_id"`
+	Origin string `json:"origin"`
+}
+
+type AdminVoiceOpsTopologyResponseSatellite struct {
+	Purpose  string `json:"purpose"`
+	RegionID string `json:"region_id"`
+	ServerID string `json:"server_id"`
+	Since    string `json:"since"`
+}
+
+type AdminVoiceOpsUndrainRequest struct {
+	ActionID  *string                               `json:"action_id,omitzero"`
+	DryRun    *bool                                 `json:"dry_run,omitzero"`
+	Rebalance *AdminVoiceOpsUndrainRequestRebalance `json:"rebalance,omitzero"`
+}
+
+type AdminVoiceOpsUndrainRequestRebalance string
+
+// Values of AdminVoiceOpsUndrainRequestRebalance.
+const (
+	AdminVoiceOpsUndrainRequestRebalanceNone  AdminVoiceOpsUndrainRequestRebalance = "none"
+	AdminVoiceOpsUndrainRequestRebalanceBack  AdminVoiceOpsUndrainRequestRebalance = "back"
+	AdminVoiceOpsUndrainRequestRebalanceFleet AdminVoiceOpsUndrainRequestRebalance = "fleet"
+)
+
+type AdminVoiceOpsWeights struct {
+	BuildMismatch int `json:"build_mismatch"`
+	ClassHeadroom int `json:"class_headroom"`
+	GuildSpread   int `json:"guild_spread"`
+	PinPrefer     int `json:"pin_prefer"`
+	RecentMoves   int `json:"recent_moves"`
+	Region        int `json:"region"`
+	Rtt           int `json:"rtt"`
+	Utilisation   int `json:"utilisation"`
+}
+
+type AdminVoiceOpsWeightsRequest struct {
+	BuildMismatch *int `json:"build_mismatch,omitzero"`
+	ClassHeadroom *int `json:"class_headroom,omitzero"`
+	GuildSpread   *int `json:"guild_spread,omitzero"`
+	PinPrefer     *int `json:"pin_prefer,omitzero"`
+	RecentMoves   *int `json:"recent_moves,omitzero"`
+	Region        *int `json:"region,omitzero"`
+	Rtt           *int `json:"rtt,omitzero"`
+	Utilisation   *int `json:"utilisation,omitzero"`
+}
+
+type AdminVoiceOpsWeightsResponse struct {
+	Weights AdminVoiceOpsWeights `json:"weights"`
+}
+
 type ApplicationAdminResponse struct {
 	ID                    rest.Snowflake `json:"id"`
 	BotDiscriminator      string         `json:"bot_discriminator,omitzero"`
@@ -1326,28 +2062,51 @@ type CreateRegistrationUrlResponse struct {
 }
 
 type CreateVoiceJoinTokenRequest struct {
-	AllowedGuildIDs       []rest.Snowflake       `json:"allowed_guild_ids,omitzero"`
-	AllowedUserIDs        []rest.Snowflake       `json:"allowed_user_ids,omitzero"`
-	ExpiresInSeconds      *int                   `json:"expires_in_seconds,omitzero"`
-	Hostname              rest.Nullable[string]  `json:"hostname,omitzero"`
-	InternalEndpoint      rest.Nullable[string]  `json:"internal_endpoint,omitzero"`
-	Notes                 rest.Nullable[string]  `json:"notes,omitzero"`
-	RegionEmoji           rest.Nullable[string]  `json:"region_emoji,omitzero"`
-	RegionID              rest.Nullable[string]  `json:"region_id,omitzero"`
-	RegionLatitude        rest.Nullable[float64] `json:"region_latitude,omitzero"`
-	RegionLongitude       rest.Nullable[float64] `json:"region_longitude,omitzero"`
-	RegionName            rest.Nullable[string]  `json:"region_name,omitzero"`
-	RequiredGuildFeatures []string               `json:"required_guild_features,omitzero"`
-	ServerID              rest.Nullable[string]  `json:"server_id,omitzero"`
-	SoftConnectionLimit   rest.Nullable[int]     `json:"soft_connection_limit,omitzero"`
-	VipOnly               *bool                  `json:"vip_only,omitzero"`
+	AllowedGuildIDs       []rest.Snowflake                                  `json:"allowed_guild_ids,omitzero"`
+	AllowedUserIDs        []rest.Snowflake                                  `json:"allowed_user_ids,omitzero"`
+	Backend               rest.Nullable[CreateVoiceJoinTokenRequestBackend] `json:"backend,omitzero"`
+	ExpiresInSeconds      *int                                              `json:"expires_in_seconds,omitzero"`
+	Hostname              rest.Nullable[string]                             `json:"hostname,omitzero"`
+	InternalEndpoint      rest.Nullable[string]                             `json:"internal_endpoint,omitzero"`
+	Notes                 rest.Nullable[string]                             `json:"notes,omitzero"`
+	RegionEmoji           rest.Nullable[string]                             `json:"region_emoji,omitzero"`
+	RegionID              rest.Nullable[string]                             `json:"region_id,omitzero"`
+	RegionLatitude        rest.Nullable[float64]                            `json:"region_latitude,omitzero"`
+	RegionLongitude       rest.Nullable[float64]                            `json:"region_longitude,omitzero"`
+	RegionName            rest.Nullable[string]                             `json:"region_name,omitzero"`
+	RequiredGuildFeatures []string                                          `json:"required_guild_features,omitzero"`
+	ServerID              rest.Nullable[string]                             `json:"server_id,omitzero"`
+	SoftConnectionLimit   rest.Nullable[int]                                `json:"soft_connection_limit,omitzero"`
+	VipOnly               *bool                                             `json:"vip_only,omitzero"`
 }
+
+type CreateVoiceJoinTokenRequestBackend string
+
+// Values of CreateVoiceJoinTokenRequestBackend.
+const (
+	CreateVoiceJoinTokenRequestBackendLivekit     CreateVoiceJoinTokenRequestBackend = "livekit"
+	CreateVoiceJoinTokenRequestBackendFluxerVoice CreateVoiceJoinTokenRequestBackend = "fluxer_voice"
+)
 
 type CreateVoiceJoinTokenResponse struct {
 	Command   string         `json:"command"`
 	ExpiresAt string         `json:"expires_at"`
 	Token     string         `json:"token"`
 	TokenID   rest.Snowflake `json:"token_id"`
+}
+
+type CreateVoiceQosRuleRequest struct {
+	BypassCommunity []VoiceQosAudioField            `json:"bypass_community,omitzero"`
+	CapClass        rest.Nullable[VoiceQosCapClass] `json:"cap_class,omitzero"`
+	Effect          VoiceQosRuleEffect              `json:"effect"`
+	ExemptCaps      []VoiceQosExemptableCapClass    `json:"exempt_caps,omitzero"`
+	ExpiresAt       rest.Nullable[time.Time]        `json:"expires_at,omitzero"`
+	Fields          VoiceQosRuleFields              `json:"fields"`
+	Mode            *VoiceQosRuleMode               `json:"mode,omitzero"`
+	Note            rest.Nullable[string]           `json:"note,omitzero"`
+	PublicReason    *VoiceQosPublicReason           `json:"public_reason,omitzero"`
+	Scope           VoiceQosRuleScope               `json:"scope"`
+	Subject         VoiceQosRuleSubject             `json:"subject"`
 }
 
 type CreateVoiceRegionRequest struct {
@@ -1369,24 +2128,26 @@ type CreateVoiceRegionResponse struct {
 }
 
 type CreateVoiceServerRequest struct {
-	AllowedGuildIDs       []rest.Snowflake       `json:"allowed_guild_ids,omitzero"`
-	AllowedUserIDs        []rest.Snowflake       `json:"allowed_user_ids,omitzero"`
-	APIKey                string                 `json:"api_key"`
-	APISecret             string                 `json:"api_secret"`
-	Draining              *bool                  `json:"draining,omitzero"`
-	Endpoint              string                 `json:"endpoint"`
-	InternalEndpoint      rest.Nullable[string]  `json:"internal_endpoint,omitzero"`
-	IsActive              *bool                  `json:"is_active,omitzero"`
-	Latitude              rest.Nullable[float64] `json:"latitude,omitzero"`
-	Longitude             rest.Nullable[float64] `json:"longitude,omitzero"`
-	Notes                 rest.Nullable[string]  `json:"notes,omitzero"`
-	PublicIpv4            rest.Nullable[string]  `json:"public_ipv4,omitzero"`
-	PublicIpv6            rest.Nullable[string]  `json:"public_ipv6,omitzero"`
-	RegionID              string                 `json:"region_id"`
-	RequiredGuildFeatures []string               `json:"required_guild_features,omitzero"`
-	ServerID              string                 `json:"server_id"`
-	SoftConnectionLimit   rest.Nullable[int]     `json:"soft_connection_limit,omitzero"`
-	VipOnly               *bool                  `json:"vip_only,omitzero"`
+	AllowedGuildIDs       []rest.Snowflake                    `json:"allowed_guild_ids,omitzero"`
+	AllowedUserIDs        []rest.Snowflake                    `json:"allowed_user_ids,omitzero"`
+	APIKey                string                              `json:"api_key"`
+	APISecret             string                              `json:"api_secret"`
+	Backend               *CreateVoiceJoinTokenRequestBackend `json:"backend,omitzero"`
+	Draining              *bool                               `json:"draining,omitzero"`
+	Endpoint              string                              `json:"endpoint"`
+	InternalEndpoint      rest.Nullable[string]               `json:"internal_endpoint,omitzero"`
+	IsActive              *bool                               `json:"is_active,omitzero"`
+	Latitude              rest.Nullable[float64]              `json:"latitude,omitzero"`
+	Longitude             rest.Nullable[float64]              `json:"longitude,omitzero"`
+	MediaOrigin           rest.Nullable[string]               `json:"media_origin,omitzero"`
+	Notes                 rest.Nullable[string]               `json:"notes,omitzero"`
+	PublicIpv4            rest.Nullable[string]               `json:"public_ipv4,omitzero"`
+	PublicIpv6            rest.Nullable[string]               `json:"public_ipv6,omitzero"`
+	RegionID              string                              `json:"region_id"`
+	RequiredGuildFeatures []string                            `json:"required_guild_features,omitzero"`
+	ServerID              string                              `json:"server_id"`
+	SoftConnectionLimit   rest.Nullable[int]                  `json:"soft_connection_limit,omitzero"`
+	VipOnly               *bool                               `json:"vip_only,omitzero"`
 }
 
 type CreateVoiceServerResponse struct {
@@ -1450,6 +2211,16 @@ type DeleteAdminUserMessagesParams struct {
 	DryRun string
 }
 
+// DeleteAdminVoiceOpsPinParams are the filters of [Client.DeleteAdminVoiceOpsPin]. Nil omits all of them.
+type DeleteAdminVoiceOpsPinParams struct {
+	Version string
+}
+
+// DeleteAdminVoiceQosRuleParams are the filters of [Client.DeleteAdminVoiceQosRule]. Nil omits all of them.
+type DeleteAdminVoiceQosRuleParams struct {
+	Version string
+}
+
 type DeleteAllUserMessagesResponse struct {
 	ChannelCount int            `json:"channel_count"`
 	DecisionID   rest.Snowflake `json:"decision_id,omitzero"`
@@ -1465,6 +2236,11 @@ type DeleteApiKeyResponse struct {
 
 type DeleteMessageResponse struct {
 	Success bool `json:"success"`
+}
+
+type DeleteVoiceQosRuleResponse struct {
+	Deleted bool                      `json:"deleted"`
+	Rule    VoiceQosAdminRuleResponse `json:"rule"`
 }
 
 type DeleteVoiceResponse struct {
@@ -1960,6 +2736,78 @@ type ExperimentDeliveryConfigUpdateRequest struct {
 	PollJitterPercent   *int `json:"poll_jitter_percent,omitzero"`
 }
 
+// ExplainAdminVoiceOpsPlacementParams are the filters of [Client.ExplainAdminVoiceOpsPlacement]. Nil omits all of them.
+type ExplainAdminVoiceOpsPlacementParams struct {
+	Room      string
+	GuildID   rest.Snowflake
+	ChannelID rest.Snowflake
+	RegionID  string
+}
+
+type FluxerVoiceConfigResponse struct {
+	ConfigVersion         int                                    `json:"config_version"`
+	DesktopNative         FluxerVoiceConfigResponseDesktopNative `json:"desktop_native"`
+	Enabled               bool                                   `json:"enabled"`
+	ExcludedGuildIDs      []string                               `json:"excluded_guild_ids"`
+	ExcludedUserIDs       []string                               `json:"excluded_user_ids"`
+	ForcedGuildIDs        []string                               `json:"forced_guild_ids"`
+	ForcedUserBasisPoints int                                    `json:"forced_user_basis_points"`
+	ForcedUserIDs         []string                               `json:"forced_user_ids"`
+	RoomConnectionsMax    *int                                   `json:"room_connections_max,omitzero"`
+	RoomUsersMax          *int                                   `json:"room_users_max,omitzero"`
+	ScopeDM               bool                                   `json:"scope_dm"`
+	ScopeGroupDM          bool                                   `json:"scope_group_dm"`
+	ScopeGuildVoice       bool                                   `json:"scope_guild_voice"`
+	ScopeGuildVoiceByUser bool                                   `json:"scope_guild_voice_by_user"`
+	SoundboardEnabled     bool                                   `json:"soundboard_enabled"`
+	StageLinkShare        float64                                `json:"stage_link_share"`
+	UserSalt              string                                 `json:"user_salt"`
+}
+
+type FluxerVoiceConfigResponseDesktopNative struct {
+	Enabled         bool                        `json:"enabled"`
+	ForcedUserIDs   []string                    `json:"forced_user_ids"`
+	Platforms       []FluxerVoiceNativePlatform `json:"platforms"`
+	UserBasisPoints int                         `json:"user_basis_points"`
+	UserSalt        string                      `json:"user_salt"`
+}
+
+type FluxerVoiceConfigUpdateRequest struct {
+	DesktopNative         *FluxerVoiceConfigUpdateRequestDesktopNative `json:"desktop_native,omitzero"`
+	Enabled               *bool                                        `json:"enabled,omitzero"`
+	ExcludedGuildIDs      []string                                     `json:"excluded_guild_ids,omitzero"`
+	ExcludedUserIDs       []string                                     `json:"excluded_user_ids,omitzero"`
+	ForcedGuildIDs        []string                                     `json:"forced_guild_ids,omitzero"`
+	ForcedUserBasisPoints *int                                         `json:"forced_user_basis_points,omitzero"`
+	ForcedUserIDs         []string                                     `json:"forced_user_ids,omitzero"`
+	RoomConnectionsMax    rest.Nullable[int]                           `json:"room_connections_max,omitzero"`
+	RoomUsersMax          rest.Nullable[int]                           `json:"room_users_max,omitzero"`
+	ScopeDM               *bool                                        `json:"scope_dm,omitzero"`
+	ScopeGroupDM          *bool                                        `json:"scope_group_dm,omitzero"`
+	ScopeGuildVoice       *bool                                        `json:"scope_guild_voice,omitzero"`
+	ScopeGuildVoiceByUser *bool                                        `json:"scope_guild_voice_by_user,omitzero"`
+	SoundboardEnabled     *bool                                        `json:"soundboard_enabled,omitzero"`
+	StageLinkShare        *float64                                     `json:"stage_link_share,omitzero"`
+	UserSalt              *string                                      `json:"user_salt,omitzero"`
+}
+
+type FluxerVoiceConfigUpdateRequestDesktopNative struct {
+	Enabled         *bool                       `json:"enabled,omitzero"`
+	ForcedUserIDs   []string                    `json:"forced_user_ids,omitzero"`
+	Platforms       []FluxerVoiceNativePlatform `json:"platforms,omitzero"`
+	UserBasisPoints *int                        `json:"user_basis_points,omitzero"`
+	UserSalt        *string                     `json:"user_salt,omitzero"`
+}
+
+type FluxerVoiceNativePlatform string
+
+// Values of FluxerVoiceNativePlatform.
+const (
+	FluxerVoiceNativePlatformWindows FluxerVoiceNativePlatform = "windows"
+	FluxerVoiceNativePlatformMacos   FluxerVoiceNativePlatform = "macos"
+	FluxerVoiceNativePlatformLinux   FluxerVoiceNativePlatform = "linux"
+)
+
 type ForumTagResponse struct {
 	ID        rest.Snowflake `json:"id"`
 	EmojiID   rest.Snowflake `json:"emoji_id,omitzero"`
@@ -2056,6 +2904,15 @@ type GetAdminMessageParams struct {
 	ContextLimit string
 }
 
+// GetAdminUserSupportResourcesParams are the filters of [Client.GetAdminUserSupportResources]. Nil omits all of them.
+type GetAdminUserSupportResourcesParams struct {
+	Topic       SupportTopic
+	Reason      SupportResourcesReason
+	Country     string
+	Language    Locale
+	HelplineIDs string
+}
+
 // GetAdminVoiceRegionParams are the filters of [Client.GetAdminVoiceRegion]. Nil omits all of them.
 type GetAdminVoiceRegionParams struct {
 	IncludeServers string
@@ -2067,6 +2924,10 @@ type GetArchiveResponse struct {
 
 type GetJobResponse struct {
 	Job JobLedgerEntry `json:"job"`
+}
+
+type GetVoiceQosRuleResponse struct {
+	Rule VoiceQosAdminRuleResponse `json:"rule"`
 }
 
 type GetVoiceRegionResponse struct {
@@ -2160,6 +3021,12 @@ type GuildAuditLogEntryResponseOptions struct {
 	Temporary            bool     `json:"temporary,omitzero"`
 	Type                 *float64 `json:"type,omitzero"`
 	Uses                 *float64 `json:"uses,omitzero"`
+}
+
+type GuildFluxerVoiceReadinessResponse struct {
+	BotCountComplete bool `json:"bot_count_complete"`
+	BotMemberCount   int  `json:"bot_member_count"`
+	MemberCount      int  `json:"member_count"`
 }
 
 type GuildJoinGate string
@@ -2360,12 +3227,14 @@ type InstanceConfigResponse struct {
 	DistributionPricing DistributionPricingConfigResponse     `json:"distribution_pricing"`
 	DomainMigration     DomainMigrationConfigResponse         `json:"domain_migration"`
 	ExperimentDelivery  ExperimentDeliveryConfigResponse      `json:"experiment_delivery"`
+	FluxerVoice         FluxerVoiceConfigResponse             `json:"fluxer_voice"`
 	GatewayRollout      GatewayRolloutConfigResponse          `json:"gateway_rollout"`
 	GuildVisits         GuildVisitsConfigResponse             `json:"guild_visits"`
 	Integrations        InstanceConfigResponseIntegrations    `json:"integrations"`
 	Media               InstanceConfigResponseMedia           `json:"media"`
 	Notice              *InstanceNotice                       `json:"notice,omitzero"`
 	Policy              InstanceConfigResponsePolicy          `json:"policy"`
+	PublicStats         PublicStatsConfigResponse             `json:"public_stats"`
 	PushRelay           PushRelayConfigResponse               `json:"push_relay"`
 	Registration        InstanceConfigResponseRegistration    `json:"registration"`
 	SelfAssignableRoles SelfAssignableRolesConfigResponse     `json:"self_assignable_roles"`
@@ -2377,10 +3246,17 @@ type InstanceConfigResponse struct {
 }
 
 type InstanceConfigResponseAccountIdentity struct {
-	LockReason AccountIdentityLockReason `json:"lock_reason,omitzero"`
-	Locked     bool                      `json:"locked"`
-	Mode       AccountIdentityMode       `json:"mode"`
-	TagStyle   TagStyle                  `json:"tag_style"`
+	LockReason        AccountIdentityLockReason                               `json:"lock_reason,omitzero"`
+	Locked            bool                                                    `json:"locked"`
+	Mode              AccountIdentityMode                                     `json:"mode"`
+	TagStyle          TagStyle                                                `json:"tag_style"`
+	TagStyleMigration *InstanceConfigResponseAccountIdentityTagStyleMigration `json:"tag_style_migration,omitzero"`
+}
+
+type InstanceConfigResponseAccountIdentityTagStyleMigration struct {
+	JobID     rest.Snowflake `json:"job_id,omitzero"`
+	StartedAt string         `json:"started_at"`
+	To        TagStyle       `json:"to"`
 }
 
 type InstanceConfigResponseAppPublic struct {
@@ -2584,6 +3460,7 @@ type InstanceConfigResponseRegistration struct {
 	AdminRegistrationURLsEnabled bool                                    `json:"admin_registration_urls_enabled"`
 	AllowedEmailDomains          []string                                `json:"allowed_email_domains"`
 	Mode                         InstanceRegistrationMode                `json:"mode"`
+	PendingApprovalMessage       string                                  `json:"pending_approval_message,omitzero"`
 	URLs                         []InstanceConfigResponseRegistrationURL `json:"urls"`
 }
 
@@ -2603,30 +3480,41 @@ type InstanceConfigResponseRegistrationURL struct {
 }
 
 type InstanceConfigResponseSSO struct {
-	AllowedDomains       []string                                    `json:"allowed_domains"`
-	AuthorizationURL     string                                      `json:"authorization_url,omitzero"`
-	AutoProvision        bool                                        `json:"auto_provision"`
-	ButtonLabel          string                                      `json:"button_label,omitzero"`
-	ClientID             string                                      `json:"client_id,omitzero"`
-	ClientSecretSet      bool                                        `json:"client_secret_set"`
-	DisplayName          string                                      `json:"display_name,omitzero"`
-	Enabled              bool                                        `json:"enabled"`
-	Enforced             bool                                        `json:"enforced"`
-	GroupRoleMappings    []InstanceConfigResponseSSOGroupRoleMapping `json:"group_role_mappings"`
-	GroupsClaim          string                                      `json:"groups_claim,omitzero"`
-	Issuer               string                                      `json:"issuer,omitzero"`
-	JwksURL              string                                      `json:"jwks_url,omitzero"`
-	RedirectURI          string                                      `json:"redirect_uri,omitzero"`
-	Scope                string                                      `json:"scope,omitzero"`
-	TokenURL             string                                      `json:"token_url,omitzero"`
-	UserinfoURL          string                                      `json:"userinfo_url,omitzero"`
-	UsernameFromProvider bool                                        `json:"username_from_provider"`
+	AllowedDomains       []string                                     `json:"allowed_domains"`
+	AuthorizationURL     string                                       `json:"authorization_url,omitzero"`
+	AutoProvision        bool                                         `json:"auto_provision"`
+	ButtonLabel          string                                       `json:"button_label,omitzero"`
+	ClientID             string                                       `json:"client_id,omitzero"`
+	ClientSecretSet      bool                                         `json:"client_secret_set"`
+	DisplayName          string                                       `json:"display_name,omitzero"`
+	Enabled              bool                                         `json:"enabled"`
+	Enforced             bool                                         `json:"enforced"`
+	GroupRoleMappings    []InstanceConfigResponseSSOGroupRoleMapping  `json:"group_role_mappings"`
+	GroupsClaim          string                                       `json:"groups_claim,omitzero"`
+	Issuer               string                                       `json:"issuer,omitzero"`
+	JwksURL              string                                       `json:"jwks_url,omitzero"`
+	RedirectURI          string                                       `json:"redirect_uri,omitzero"`
+	Scope                string                                       `json:"scope,omitzero"`
+	SessionLifetimeDays  int                                          `json:"session_lifetime_days"`
+	SessionLifetimeMode  InstanceConfigResponseSSOSessionLifetimeMode `json:"session_lifetime_mode"`
+	TokenURL             string                                       `json:"token_url,omitzero"`
+	UserinfoURL          string                                       `json:"userinfo_url,omitzero"`
+	UsernameFromProvider bool                                         `json:"username_from_provider"`
 }
 
 type InstanceConfigResponseSSOGroupRoleMapping struct {
 	Group  string         `json:"group"`
 	RoleID rest.Snowflake `json:"role_id"`
 }
+
+type InstanceConfigResponseSSOSessionLifetimeMode string
+
+// Values of InstanceConfigResponseSSOSessionLifetimeMode.
+const (
+	InstanceConfigResponseSSOSessionLifetimeModeInactivity InstanceConfigResponseSSOSessionLifetimeMode = "inactivity"
+	InstanceConfigResponseSSOSessionLifetimeModeFixed      InstanceConfigResponseSSOSessionLifetimeMode = "fixed"
+	InstanceConfigResponseSSOSessionLifetimeModeNever      InstanceConfigResponseSSOSessionLifetimeMode = "never"
+)
 
 type InstanceConfigUpdateRequest struct {
 	Accounts            rest.Nullable[AccountsConfigUpdateRequest]             `json:"accounts,omitzero"`
@@ -2637,12 +3525,14 @@ type InstanceConfigUpdateRequest struct {
 	DistributionPricing rest.Nullable[DistributionPricingUpdateRequest]        `json:"distribution_pricing,omitzero"`
 	DomainMigration     rest.Nullable[DomainMigrationConfigUpdateRequest]      `json:"domain_migration,omitzero"`
 	ExperimentDelivery  rest.Nullable[ExperimentDeliveryConfigUpdateRequest]   `json:"experiment_delivery,omitzero"`
+	FluxerVoice         rest.Nullable[FluxerVoiceConfigUpdateRequest]          `json:"fluxer_voice,omitzero"`
 	GatewayRollout      rest.Nullable[GatewayRolloutConfigUpdateRequest]       `json:"gateway_rollout,omitzero"`
 	GuildVisits         rest.Nullable[GuildVisitsConfigUpdateRequest]          `json:"guild_visits,omitzero"`
 	Integrations        rest.Nullable[InstanceConfigUpdateRequestIntegrations] `json:"integrations,omitzero"`
 	Media               rest.Nullable[InstanceConfigUpdateRequestMedia]        `json:"media,omitzero"`
 	Notice              rest.Nullable[InstanceConfigUpdateRequestNotice]       `json:"notice,omitzero"`
 	Policy              rest.Nullable[InstanceConfigUpdateRequestPolicy]       `json:"policy,omitzero"`
+	PublicStats         rest.Nullable[PublicStatsConfigUpdateRequest]          `json:"public_stats,omitzero"`
 	PushRelay           rest.Nullable[PushRelayConfigUpdateRequest]            `json:"push_relay,omitzero"`
 	Registration        rest.Nullable[InstanceConfigUpdateRequestRegistration] `json:"registration,omitzero"`
 	SelfAssignableRoles rest.Nullable[SelfAssignableRolesConfigUpdateRequest]  `json:"self_assignable_roles,omitzero"`
@@ -2790,6 +3680,7 @@ type InstanceConfigUpdateRequestRegistration struct {
 	AdminRegistrationURLsEnabled *bool                     `json:"admin_registration_urls_enabled,omitzero"`
 	AllowedEmailDomains          []string                  `json:"allowed_email_domains,omitzero"`
 	Mode                         *InstanceRegistrationMode `json:"mode,omitzero"`
+	PendingApprovalMessage       rest.Nullable[string]     `json:"pending_approval_message,omitzero"`
 }
 
 type InstanceConfigUpdateRequestSSO struct {
@@ -2808,6 +3699,8 @@ type InstanceConfigUpdateRequestSSO struct {
 	JwksURL              rest.Nullable[string]                            `json:"jwks_url,omitzero"`
 	MigrateIdentities    *bool                                            `json:"migrate_identities,omitzero"`
 	Scope                rest.Nullable[string]                            `json:"scope,omitzero"`
+	SessionLifetimeDays  *int                                             `json:"session_lifetime_days,omitzero"`
+	SessionLifetimeMode  *InstanceConfigResponseSSOSessionLifetimeMode    `json:"session_lifetime_mode,omitzero"`
 	TokenURL             rest.Nullable[string]                            `json:"token_url,omitzero"`
 	UserinfoURL          rest.Nullable[string]                            `json:"userinfo_url,omitzero"`
 	UsernameFromProvider *bool                                            `json:"username_from_provider,omitzero"`
@@ -3252,6 +4145,55 @@ type ListAdminUsersParams struct {
 	Offset       string
 }
 
+type ListAdminVoiceOpsJobsActive string
+
+// Values of ListAdminVoiceOpsJobsActive.
+const (
+	ListAdminVoiceOpsJobsActiveTrue  ListAdminVoiceOpsJobsActive = "true"
+	ListAdminVoiceOpsJobsActiveFalse ListAdminVoiceOpsJobsActive = "false"
+)
+
+// ListAdminVoiceOpsJobsParams are the filters of [Client.ListAdminVoiceOpsJobs]. Nil omits all of them.
+type ListAdminVoiceOpsJobsParams struct {
+	State  AdminVoiceOpsJobState
+	Kind   AdminVoiceOpsJobKind
+	Node   string
+	Active ListAdminVoiceOpsJobsActive
+	Cursor rest.Snowflake
+	Limit  string
+}
+
+// ListAdminVoiceQosEventsParams are the filters of [Client.ListAdminVoiceQosEvents]. Nil omits all of them.
+type ListAdminVoiceQosEventsParams struct {
+	UserID    rest.Snowflake
+	GuildID   rest.Snowflake
+	ChannelID rest.Snowflake
+	Since     time.Time
+	Limit     string
+}
+
+// ListAdminVoiceQosLiveRoomsParams are the filters of [Client.ListAdminVoiceQosLiveRooms]. Nil omits all of them.
+type ListAdminVoiceQosLiveRoomsParams struct {
+	GuildID   rest.Snowflake
+	ChannelID rest.Snowflake
+	ServerID  string
+	Tier      VoiceQosTier
+	MinClass  string
+	IncludeDM ListAdminVoiceOpsJobsActive
+	Cursor    string
+	Limit     string
+}
+
+// ListAdminVoiceQosRulesParams are the filters of [Client.ListAdminVoiceQosRules]. Nil omits all of them.
+type ListAdminVoiceQosRulesParams struct {
+	Subject string
+	Scope   string
+	Effect  VoiceQosRuleEffect
+	Active  ListAdminVoiceOpsJobsActive
+	Cursor  rest.Snowflake
+	Limit   string
+}
+
 // ListAdminVoiceRegionsParams are the filters of [Client.ListAdminVoiceRegions]. Nil omits all of them.
 type ListAdminVoiceRegionsParams struct {
 	IncludeServers string
@@ -3378,6 +4320,31 @@ type ListVoiceJoinTokensResponse struct {
 	Tokens []VoiceJoinTokenAdminResponse `json:"tokens"`
 }
 
+type ListVoiceQosEventsResponse struct {
+	Events []VoiceQosStoredEvent `json:"events"`
+}
+
+type ListVoiceQosLiveRoomsResponse struct {
+	NextCursor string                       `json:"next_cursor,omitzero"`
+	Nodes      []VoiceQosNodeStatusResponse `json:"nodes"`
+	Rooms      []VoiceQosLiveRoom           `json:"rooms"`
+}
+
+type ListVoiceQosNodesResponse struct {
+	Nodes []VoiceQosNodeResponse `json:"nodes"`
+}
+
+type ListVoiceQosPremiumStreamsResponse struct {
+	Nodes   []VoiceQosNodeStatusResponse `json:"nodes"`
+	Streams []VoiceQosPremiumStream      `json:"streams"`
+}
+
+type ListVoiceQosRulesResponse struct {
+	HiddenDMRules int                         `json:"hidden_dm_rules"`
+	NextCursor    string                      `json:"next_cursor,omitzero"`
+	Rules         []VoiceQosAdminRuleResponse `json:"rules"`
+}
+
 type ListVoiceRegionsResponse struct {
 	Regions []GetVoiceRegionResponseRegion `json:"regions"`
 }
@@ -3385,6 +4352,56 @@ type ListVoiceRegionsResponse struct {
 type ListVoiceServersResponse struct {
 	Servers []VoiceServerAdminResponse `json:"servers"`
 }
+
+type Locale string
+
+// Values of Locale.
+const (
+	LocaleAr    Locale = "ar"
+	LocaleBe    Locale = "be"
+	LocaleBg    Locale = "bg"
+	LocaleBn    Locale = "bn"
+	LocaleCa    Locale = "ca"
+	LocaleCs    Locale = "cs"
+	LocaleDa    Locale = "da"
+	LocaleDe    Locale = "de"
+	LocaleEl    Locale = "el"
+	LocaleEnGb  Locale = "en-GB"
+	LocaleEnUs  Locale = "en-US"
+	LocaleEsEs  Locale = "es-ES"
+	LocaleEs419 Locale = "es-419"
+	LocaleFi    Locale = "fi"
+	LocaleFil   Locale = "fil"
+	LocaleFr    Locale = "fr"
+	LocaleHe    Locale = "he"
+	LocaleHi    Locale = "hi"
+	LocaleHr    Locale = "hr"
+	LocaleHu    Locale = "hu"
+	LocaleID    Locale = "id"
+	LocaleIt    Locale = "it"
+	LocaleJa    Locale = "ja"
+	LocaleKo    Locale = "ko"
+	LocaleLt    Locale = "lt"
+	LocaleLv    Locale = "lv"
+	LocaleNl    Locale = "nl"
+	LocaleNo    Locale = "no"
+	LocalePl    Locale = "pl"
+	LocalePtBr  Locale = "pt-BR"
+	LocalePtPt  Locale = "pt-PT"
+	LocaleRo    Locale = "ro"
+	LocaleRu    Locale = "ru"
+	LocaleSk    Locale = "sk"
+	LocaleSl    Locale = "sl"
+	LocaleSq    Locale = "sq"
+	LocaleSvSe  Locale = "sv-SE"
+	LocaleTh    Locale = "th"
+	LocaleTok   Locale = "tok"
+	LocaleTr    Locale = "tr"
+	LocaleUk    Locale = "uk"
+	LocaleVi    Locale = "vi"
+	LocaleZhCn  Locale = "zh-CN"
+	LocaleZhTw  Locale = "zh-TW"
+)
 
 // LookupAdminSSOIdentityParams are the filters of [Client.LookupAdminSSOIdentity]. Nil omits all of them.
 type LookupAdminSSOIdentityParams struct {
@@ -3454,6 +4471,7 @@ type LookupGuildResponseGuildRole struct {
 	Color        int            `json:"color"`
 	Hoist        bool           `json:"hoist"`
 	Icon         string         `json:"icon,omitzero"`
+	Managed      bool           `json:"managed"`
 	Mentionable  bool           `json:"mentionable"`
 	Name         string         `json:"name"`
 	Permissions  string         `json:"permissions"`
@@ -3769,6 +4787,30 @@ type MessageStickerResponse struct {
 	Name     string         `json:"name"`
 }
 
+type MigLinkHealth struct {
+	CertificateHashes []string           `json:"certificate_hashes"`
+	LapsedForMs       *int64             `json:"lapsed_for_ms,omitzero"`
+	LossPermille      int                `json:"loss_permille"`
+	Peer              string             `json:"peer"`
+	ReceiveBps        int                `json:"receive_bps"`
+	RttMs             int64              `json:"rtt_ms"`
+	SendBps           int                `json:"send_bps"`
+	SilentForMs       *int64             `json:"silent_for_ms,omitzero"`
+	State             MigLinkHealthState `json:"state"`
+	VouchAckAgeMs     *int64             `json:"vouch_ack_age_ms,omitzero"`
+}
+
+type MigLinkHealthState string
+
+// Values of MigLinkHealthState.
+const (
+	MigLinkHealthStateConnecting MigLinkHealthState = "connecting"
+	MigLinkHealthStateUp         MigLinkHealthState = "up"
+	MigLinkHealthStateRelinking  MigLinkHealthState = "relinking"
+	MigLinkHealthStateLapsed     MigLinkHealthState = "lapsed"
+	MigLinkHealthStateClosed     MigLinkHealthState = "closed"
+)
+
 type ModerationBasis struct {
 	Decision *EnforcementDecisionInput `json:"decision,omitzero"`
 	Type     ModerationBasisType       `json:"type"`
@@ -3898,6 +4940,52 @@ type PendingRegistrationResponse struct {
 	Username          string         `json:"username"`
 }
 
+type PreviewVoiceQosRuleRequest struct {
+	ReplacesRuleID *rest.Snowflake            `json:"replaces_rule_id,omitzero"`
+	Rule           *CreateVoiceQosRuleRequest `json:"rule,omitzero"`
+}
+
+type PreviewVoiceQosRuleResponse struct {
+	AffectedSessions int                               `json:"affected_sessions"`
+	AffectedUsers    int                               `json:"affected_users"`
+	Diffs            []PreviewVoiceQosRuleResponseDiff `json:"diffs"`
+	ModeReport       VoiceQosModeReport                `json:"mode_report"`
+	Nodes            []VoiceQosNodeStatusResponse      `json:"nodes"`
+	Truncated        bool                              `json:"truncated"`
+}
+
+type PreviewVoiceQosRuleResponseDiff struct {
+	Changes  []VoiceQosFieldDiff `json:"changes"`
+	Room     string              `json:"room"`
+	ServerID string              `json:"server_id"`
+	UserID   rest.Snowflake      `json:"user_id"`
+}
+
+type PublicStatsConfigResponse struct {
+	Available     bool                     `json:"available"`
+	Enabled       bool                     `json:"enabled"`
+	Granularities []PublicStatsGranularity `json:"granularities"`
+	Signups       bool                     `json:"signups"`
+	UserHistory   bool                     `json:"user_history"`
+}
+
+type PublicStatsConfigUpdateRequest struct {
+	Enabled       *bool                    `json:"enabled,omitzero"`
+	Granularities []PublicStatsGranularity `json:"granularities,omitzero"`
+	Signups       *bool                    `json:"signups,omitzero"`
+	UserHistory   *bool                    `json:"user_history,omitzero"`
+}
+
+type PublicStatsGranularity string
+
+// Values of PublicStatsGranularity.
+const (
+	PublicStatsGranularityMinute PublicStatsGranularity = "minute"
+	PublicStatsGranularityHour   PublicStatsGranularity = "hour"
+	PublicStatsGranularityDay    PublicStatsGranularity = "day"
+	PublicStatsGranularityMonth  PublicStatsGranularity = "month"
+)
+
 type PurgeGuildAssetError struct {
 	ID    rest.Snowflake `json:"id"`
 	Error string         `json:"error"`
@@ -3937,6 +5025,26 @@ type PushRelayConfigResponse struct {
 
 type PushRelayConfigUpdateRequest struct {
 	RelayConsentAccepted *bool `json:"relay_consent_accepted,omitzero"`
+}
+
+type PutVoiceQosProfileRequest struct {
+	Classes           []VoiceQosClassSettings `json:"classes"`
+	Defaults          VoiceQosProfileDefaults `json:"defaults"`
+	Ladder            VoiceQosLadder          `json:"ladder"`
+	Mode              VoiceQosMode            `json:"mode"`
+	ProtectedShareMax int                     `json:"protected_share_max"`
+	Reserves          VoiceQosReserves        `json:"reserves"`
+	StreamAttestation VoiceQosAttestation     `json:"stream_attestation"`
+	TraitClasses      map[string]int          `json:"trait_classes"`
+}
+
+type ReconcileVoiceQosRequest struct {
+	Scope string `json:"scope"`
+}
+
+type ReconcileVoiceQosResponse struct {
+	Queued bool   `json:"queued"`
+	Scope  string `json:"scope"`
 }
 
 type RefreshSearchIndexRequest struct {
@@ -4049,6 +5157,7 @@ type ReportAdminResponse struct {
 	ReporterGlobalName                          string                                      `json:"reporter_global_name,omitzero"`
 	ReporterGoodFaithConfirmed                  *bool                                       `json:"reporter_good_faith_confirmed,omitzero"`
 	ReporterID                                  rest.Snowflake                              `json:"reporter_id,omitzero"`
+	ReporterOutcome                             ReportAdminResponseReporterOutcome          `json:"reporter_outcome,omitzero"`
 	ReporterTag                                 string                                      `json:"reporter_tag,omitzero"`
 	ReporterUsername                            string                                      `json:"reporter_username,omitzero"`
 	ResolvedAt                                  string                                      `json:"resolved_at,omitzero"`
@@ -4183,6 +5292,18 @@ type ReportAdminResponseReportedProfileSnapshotUser struct {
 	Username      string                                                 `json:"username,omitzero"`
 }
 
+type ReportAdminResponseReporterOutcome string
+
+// Values of ReportAdminResponseReporterOutcome.
+const (
+	ReportAdminResponseReporterOutcomeRemoved        ReportAdminResponseReporterOutcome = "removed"
+	ReportAdminResponseReporterOutcomeWarned         ReportAdminResponseReporterOutcome = "warned"
+	ReportAdminResponseReporterOutcomeRestricted     ReportAdminResponseReporterOutcome = "restricted"
+	ReportAdminResponseReporterOutcomeActionTaken    ReportAdminResponseReporterOutcome = "action_taken"
+	ReportAdminResponseReporterOutcomeNoViolation    ReportAdminResponseReporterOutcome = "no_violation"
+	ReportAdminResponseReporterOutcomeSupportOffered ReportAdminResponseReporterOutcome = "support_offered"
+)
+
 type ReportLegalHoldRequest struct {
 	LegalHoldReason rest.Nullable[string] `json:"legal_hold_reason,omitzero"`
 	LegalHoldUntil  rest.Nullable[string] `json:"legal_hold_until"`
@@ -4216,6 +5337,13 @@ type ReportReviewClaimResponse struct {
 	ExpiresAt   string         `json:"expires_at"`
 }
 
+// ResolveAdminVoiceQosParams are the filters of [Client.ResolveAdminVoiceQos]. Nil omits all of them.
+type ResolveAdminVoiceQosParams struct {
+	UserID    rest.Snowflake
+	GuildID   rest.Snowflake
+	ChannelID rest.Snowflake
+}
+
 type ResolveReportResponse struct {
 	PublicComment string         `json:"public_comment,omitzero"`
 	ReportID      rest.Snowflake `json:"report_id"`
@@ -4224,24 +5352,13 @@ type ResolveReportResponse struct {
 }
 
 type ResolveReportsRequest struct {
-	DuplicateOf    *rest.Snowflake                 `json:"duplicate_of,omitzero"`
-	NotifyReporter *bool                           `json:"notify_reporter,omitzero"`
-	Outcome        *ResolveReportsRequestOutcome   `json:"outcome,omitzero"`
-	PublicComment  *string                         `json:"public_comment,omitzero"`
-	ReportIDs      []rest.Snowflake                `json:"report_ids"`
-	Resolution     ResolveReportsRequestResolution `json:"resolution"`
+	DuplicateOf    *rest.Snowflake                     `json:"duplicate_of,omitzero"`
+	NotifyReporter *bool                               `json:"notify_reporter,omitzero"`
+	Outcome        *ReportAdminResponseReporterOutcome `json:"outcome,omitzero"`
+	PublicComment  *string                             `json:"public_comment,omitzero"`
+	ReportIDs      []rest.Snowflake                    `json:"report_ids"`
+	Resolution     ResolveReportsRequestResolution     `json:"resolution"`
 }
-
-type ResolveReportsRequestOutcome string
-
-// Values of ResolveReportsRequestOutcome.
-const (
-	ResolveReportsRequestOutcomeRemoved     ResolveReportsRequestOutcome = "removed"
-	ResolveReportsRequestOutcomeWarned      ResolveReportsRequestOutcome = "warned"
-	ResolveReportsRequestOutcomeRestricted  ResolveReportsRequestOutcome = "restricted"
-	ResolveReportsRequestOutcomeActionTaken ResolveReportsRequestOutcome = "action_taken"
-	ResolveReportsRequestOutcomeNoViolation ResolveReportsRequestOutcome = "no_violation"
-)
 
 type ResolveReportsRequestResolution string
 
@@ -4270,6 +5387,21 @@ const (
 	ResolveReportsResponseResultResultNotFound        ResolveReportsResponseResultResult = "not_found"
 	ResolveReportsResponseResultResultFailed          ResolveReportsResponseResultResult = "failed"
 )
+
+type ResolveVoiceQosResponse struct {
+	Effective      VoiceQosRuleFields   `json:"effective"`
+	Labels         []string             `json:"labels"`
+	MatchedRuleIDs []rest.Snowflake     `json:"matched_rule_ids"`
+	Mode           VoiceQosMode         `json:"mode"`
+	Tier           VoiceQosTier         `json:"tier"`
+	Trace          []VoiceQosTraceEntry `json:"trace"`
+	ValidUntil     string               `json:"valid_until,omitzero"`
+}
+
+type SaveVoiceQosRuleResponse struct {
+	ModeReport VoiceQosModeReport        `json:"mode_report"`
+	Rule       VoiceQosAdminRuleResponse `json:"rule"`
+}
 
 // SearchAdminMessagesParams are the filters of [Client.SearchAdminMessages]. Nil omits all of them.
 type SearchAdminMessagesParams struct {
@@ -4308,6 +5440,23 @@ type SelfAssignableRolesConfigUpdateRequest struct {
 	IncludedUserIDs  []string `json:"included_user_ids,omitzero"`
 	UserBasisPoints  *int     `json:"user_basis_points,omitzero"`
 	UserSalt         *string  `json:"user_salt,omitzero"`
+}
+
+type SendSupportResourcesRequest struct {
+	Content          string                 `json:"content"`
+	Country          rest.Nullable[string]  `json:"country"`
+	HelplineIDs      []string               `json:"helpline_ids"`
+	Language         Locale                 `json:"language"`
+	MessageID        *rest.Snowflake        `json:"message_id,omitzero"`
+	Reason           SupportResourcesReason `json:"reason"`
+	ResolveReportIDs []rest.Snowflake       `json:"resolve_report_ids,omitzero"`
+	Topic            SupportTopic           `json:"topic"`
+}
+
+type SendSupportResourcesResponse struct {
+	FailedReportIDs   []rest.Snowflake `json:"failed_report_ids"`
+	ResolvedReportIDs []rest.Snowflake `json:"resolved_report_ids"`
+	Sent              bool             `json:"sent"`
 }
 
 type SendSystemDmRequest struct {
@@ -4384,6 +5533,123 @@ type SuccessResponse struct {
 	Success bool `json:"success"`
 }
 
+type SupportCountrySource string
+
+// Values of SupportCountrySource.
+const (
+	SupportCountrySourceLastSignInIP SupportCountrySource = "last_sign_in_ip"
+	SupportCountrySourceSessionIP    SupportCountrySource = "session_ip"
+	SupportCountrySourceLanguage     SupportCountrySource = "language"
+	SupportCountrySourceUnknown      SupportCountrySource = "unknown"
+	SupportCountrySourceStaff        SupportCountrySource = "staff"
+)
+
+type SupportResourcesBlockedReason string
+
+// Values of SupportResourcesBlockedReason.
+const (
+	SupportResourcesBlockedReasonSystemDMsHidden SupportResourcesBlockedReason = "system_dms_hidden"
+	SupportResourcesBlockedReasonUserDeleted     SupportResourcesBlockedReason = "user_deleted"
+	SupportResourcesBlockedReasonBot             SupportResourcesBlockedReason = "bot"
+	SupportResourcesBlockedReasonSystemUser      SupportResourcesBlockedReason = "system_user"
+	SupportResourcesBlockedReasonNoHelplines     SupportResourcesBlockedReason = "no_helplines"
+)
+
+type SupportResourcesReason string
+
+// Values of SupportResourcesReason.
+const (
+	SupportResourcesReasonConcern SupportResourcesReason = "concern"
+	SupportResourcesReasonCheckIn SupportResourcesReason = "check_in"
+)
+
+type SupportResourcesResponse struct {
+	BlockedReason       SupportResourcesBlockedReason           `json:"blocked_reason,omitzero"`
+	CanSend             bool                                    `json:"can_send"`
+	Content             string                                  `json:"content"`
+	ContentEn           string                                  `json:"content_en,omitzero"`
+	Country             string                                  `json:"country,omitzero"`
+	DetectedCountry     SupportResourcesResponseDetectedCountry `json:"detected_country"`
+	EmergencyNumber     string                                  `json:"emergency_number,omitzero"`
+	Helplines           []SupportResourcesResponseHelpline      `json:"helplines"`
+	Language            Locale                                  `json:"language"`
+	LastSentAt          *time.Time                              `json:"last_sent_at,omitzero"`
+	ListedCountries     []string                                `json:"listed_countries"`
+	OpenReports         []SupportResourcesResponseOpenReport    `json:"open_reports,omitzero"`
+	Reason              SupportResourcesReason                  `json:"reason"`
+	SelectedHelplineIDs []string                                `json:"selected_helpline_ids"`
+	Topic               SupportTopic                            `json:"topic"`
+	User                SupportResourcesResponseUser            `json:"user"`
+}
+
+type SupportResourcesResponseDetectedCountry struct {
+	Country string               `json:"country,omitzero"`
+	Source  SupportCountrySource `json:"source"`
+}
+
+type SupportResourcesResponseHelpline struct {
+	ID        string                                   `json:"id"`
+	Audience  SupportResourcesResponseHelplineAudience `json:"audience"`
+	ChatURL   string                                   `json:"chat_url,omitzero"`
+	Fallback  bool                                     `json:"fallback"`
+	Hours     string                                   `json:"hours,omitzero"`
+	Languages []string                                 `json:"languages"`
+	Name      string                                   `json:"name"`
+	Open      SupportResourcesResponseHelplineOpen     `json:"open,omitzero"`
+	Phone     string                                   `json:"phone,omitzero"`
+	SMS       *SupportResourcesResponseHelplineSMS     `json:"sms,omitzero"`
+	WebURL    string                                   `json:"web_url"`
+}
+
+type SupportResourcesResponseHelplineAudience string
+
+// Values of SupportResourcesResponseHelplineAudience.
+const (
+	SupportResourcesResponseHelplineAudienceEveryone    SupportResourcesResponseHelplineAudience = "everyone"
+	SupportResourcesResponseHelplineAudienceYoungPeople SupportResourcesResponseHelplineAudience = "young_people"
+)
+
+type SupportResourcesResponseHelplineOpen string
+
+// Values of SupportResourcesResponseHelplineOpen.
+const (
+	SupportResourcesResponseHelplineOpenAlways    SupportResourcesResponseHelplineOpen = "always"
+	SupportResourcesResponseHelplineOpenScheduled SupportResourcesResponseHelplineOpen = "scheduled"
+)
+
+type SupportResourcesResponseHelplineSMS struct {
+	Keyword string `json:"keyword,omitzero"`
+	Number  string `json:"number"`
+}
+
+type SupportResourcesResponseOpenReport struct {
+	Reason      string         `json:"reason,omitzero"`
+	ReasonLabel string         `json:"reason_label,omitzero"`
+	ReportID    rest.Snowflake `json:"report_id"`
+	ReportedAt  time.Time      `json:"reported_at"`
+	Wellbeing   bool           `json:"wellbeing"`
+}
+
+type SupportResourcesResponseUser struct {
+	ID       rest.Snowflake `json:"id"`
+	Bot      bool           `json:"bot"`
+	Deleted  bool           `json:"deleted"`
+	Locale   string         `json:"locale,omitzero"`
+	Username string         `json:"username"`
+}
+
+type SupportTopic string
+
+// Values of SupportTopic.
+const (
+	SupportTopicSuicideSelfHarm   SupportTopic = "suicide_self_harm"
+	SupportTopicMentalHealth      SupportTopic = "mental_health"
+	SupportTopicEatingDisorders   SupportTopic = "eating_disorders"
+	SupportTopicAbuse             SupportTopic = "abuse"
+	SupportTopicChildExploitation SupportTopic = "child_exploitation"
+	SupportTopicSubstanceUse      SupportTopic = "substance_use"
+)
+
 type TagStyle string
 
 // Values of TagStyle.
@@ -4391,6 +5657,16 @@ const (
 	TagStyleNone   TagStyle = "none"
 	TagStyleRandom TagStyle = "random"
 )
+
+type TagStyleChangeRequest struct {
+	DryRun       bool            `json:"dry_run"`
+	PreviewJobID *rest.Snowflake `json:"preview_job_id,omitzero"`
+	TagStyle     TagStyle        `json:"tag_style"`
+}
+
+type TagStyleChangeResponse struct {
+	JobID rest.Snowflake `json:"job_id"`
+}
 
 type TerminateSessionsResponse struct {
 	TerminatedCount int `json:"terminated_count"`
@@ -4529,16 +5805,47 @@ type UpdateRegistrationUrlRequest struct {
 }
 
 type UpdateReportRequest struct {
-	DuplicateOf    *rest.Snowflake                 `json:"duplicate_of,omitzero"`
-	NotifyReporter *bool                           `json:"notify_reporter,omitzero"`
-	Outcome        *ResolveReportsRequestOutcome   `json:"outcome,omitzero"`
-	PublicComment  *string                         `json:"public_comment,omitzero"`
-	Resolution     ResolveReportsRequestResolution `json:"resolution"`
-	Status         string                          `json:"status"`
+	DuplicateOf    *rest.Snowflake                     `json:"duplicate_of,omitzero"`
+	NotifyReporter *bool                               `json:"notify_reporter,omitzero"`
+	Outcome        *ReportAdminResponseReporterOutcome `json:"outcome,omitzero"`
+	PublicComment  *string                             `json:"public_comment,omitzero"`
+	Resolution     ResolveReportsRequestResolution     `json:"resolution"`
+	Status         string                              `json:"status"`
 }
 
 type UpdateUserCustomBadgesRequest struct {
 	BadgeIDs []rest.Snowflake `json:"badge_ids"`
+}
+
+type UpdateVoiceQosNodeRequest struct {
+	AttestationStreamsMax rest.Nullable[int]                    `json:"attestation_streams_max,omitzero"`
+	EgressBudgetBps       rest.Nullable[int]                    `json:"egress_budget_bps,omitzero"`
+	Freeze                *bool                                 `json:"freeze,omitzero"`
+	Guard                 rest.Nullable[VoiceQosNodeGuard]      `json:"guard,omitzero"`
+	IngressBudgetBps      rest.Nullable[int]                    `json:"ingress_budget_bps,omitzero"`
+	Mode                  rest.Nullable[VoiceQosMode]           `json:"mode,omitzero"`
+	ProtectedShareMax     rest.Nullable[int]                    `json:"protected_share_max,omitzero"`
+	Reserves              rest.Nullable[VoiceQosNodeReserves]   `json:"reserves,omitzero"`
+	Thresholds            rest.Nullable[VoiceQosNodeThresholds] `json:"thresholds,omitzero"`
+}
+
+type UpdateVoiceQosNodeResponse struct {
+	Node VoiceQosNodeResponse `json:"node"`
+}
+
+type UpdateVoiceQosRuleRequest struct {
+	BypassCommunity []VoiceQosAudioField            `json:"bypass_community,omitzero"`
+	CapClass        rest.Nullable[VoiceQosCapClass] `json:"cap_class,omitzero"`
+	Effect          *VoiceQosRuleEffect             `json:"effect,omitzero"`
+	ExemptCaps      []VoiceQosExemptableCapClass    `json:"exempt_caps,omitzero"`
+	ExpiresAt       rest.Nullable[time.Time]        `json:"expires_at,omitzero"`
+	Fields          *VoiceQosRuleFields             `json:"fields,omitzero"`
+	Mode            *VoiceQosRuleMode               `json:"mode,omitzero"`
+	Note            rest.Nullable[string]           `json:"note,omitzero"`
+	PublicReason    *VoiceQosPublicReason           `json:"public_reason,omitzero"`
+	Scope           *VoiceQosRuleScope              `json:"scope,omitzero"`
+	Subject         *VoiceQosRuleSubject            `json:"subject,omitzero"`
+	Version         int                             `json:"version"`
 }
 
 type UpdateVoiceRegionRequest struct {
@@ -4560,24 +5867,26 @@ type UpdateVoiceRegionResponse struct {
 }
 
 type UpdateVoiceServerRequest struct {
-	AllowedGuildIDs       []rest.Snowflake       `json:"allowed_guild_ids,omitzero"`
-	AllowedUserIDs        []rest.Snowflake       `json:"allowed_user_ids,omitzero"`
-	APIKey                *string                `json:"api_key,omitzero"`
-	APISecret             *string                `json:"api_secret,omitzero"`
-	Draining              *bool                  `json:"draining,omitzero"`
-	Endpoint              *string                `json:"endpoint,omitzero"`
-	InternalEndpoint      rest.Nullable[string]  `json:"internal_endpoint,omitzero"`
-	IsActive              *bool                  `json:"is_active,omitzero"`
-	Latitude              rest.Nullable[float64] `json:"latitude,omitzero"`
-	Longitude             rest.Nullable[float64] `json:"longitude,omitzero"`
-	Notes                 rest.Nullable[string]  `json:"notes,omitzero"`
-	PublicIpv4            rest.Nullable[string]  `json:"public_ipv4,omitzero"`
-	PublicIpv6            rest.Nullable[string]  `json:"public_ipv6,omitzero"`
-	RegionID              string                 `json:"region_id"`
-	RequiredGuildFeatures []string               `json:"required_guild_features,omitzero"`
-	ServerID              string                 `json:"server_id"`
-	SoftConnectionLimit   rest.Nullable[int]     `json:"soft_connection_limit,omitzero"`
-	VipOnly               *bool                  `json:"vip_only,omitzero"`
+	AllowedGuildIDs       []rest.Snowflake                    `json:"allowed_guild_ids,omitzero"`
+	AllowedUserIDs        []rest.Snowflake                    `json:"allowed_user_ids,omitzero"`
+	APIKey                *string                             `json:"api_key,omitzero"`
+	APISecret             *string                             `json:"api_secret,omitzero"`
+	Backend               *CreateVoiceJoinTokenRequestBackend `json:"backend,omitzero"`
+	Draining              *bool                               `json:"draining,omitzero"`
+	Endpoint              *string                             `json:"endpoint,omitzero"`
+	InternalEndpoint      rest.Nullable[string]               `json:"internal_endpoint,omitzero"`
+	IsActive              *bool                               `json:"is_active,omitzero"`
+	Latitude              rest.Nullable[float64]              `json:"latitude,omitzero"`
+	Longitude             rest.Nullable[float64]              `json:"longitude,omitzero"`
+	MediaOrigin           rest.Nullable[string]               `json:"media_origin,omitzero"`
+	Notes                 rest.Nullable[string]               `json:"notes,omitzero"`
+	PublicIpv4            rest.Nullable[string]               `json:"public_ipv4,omitzero"`
+	PublicIpv6            rest.Nullable[string]               `json:"public_ipv6,omitzero"`
+	RegionID              string                              `json:"region_id"`
+	RequiredGuildFeatures []string                            `json:"required_guild_features,omitzero"`
+	ServerID              string                              `json:"server_id"`
+	SoftConnectionLimit   rest.Nullable[int]                  `json:"soft_connection_limit,omitzero"`
+	VipOnly               *bool                               `json:"vip_only,omitzero"`
 }
 
 type UpdateVoiceServerResponse struct {
@@ -4585,53 +5894,71 @@ type UpdateVoiceServerResponse struct {
 }
 
 type UserAdminResponse struct {
-	ID                           rest.Snowflake              `json:"id"`
-	AccentColor                  *int                        `json:"accent_color,omitzero"`
-	AccountTier                  AccountTier                 `json:"account_tier"`
-	ACLs                         []string                    `json:"acls"`
-	AuthenticatorTypes           []int                       `json:"authenticator_types"`
-	Avatar                       string                      `json:"avatar,omitzero"`
-	BadgeIDs                     []rest.Snowflake            `json:"badge_ids"`
-	Banner                       string                      `json:"banner,omitzero"`
-	Bio                          string                      `json:"bio,omitzero"`
-	Bot                          bool                        `json:"bot"`
-	Claimed                      bool                        `json:"claimed"`
-	DateOfBirth                  string                      `json:"date_of_birth,omitzero"`
-	DateOfBirthRequired          bool                        `json:"date_of_birth_required"`
-	DeletionAuditLogReason       string                      `json:"deletion_audit_log_reason,omitzero"`
-	DeletionPublicReason         string                      `json:"deletion_public_reason,omitzero"`
-	DeletionReasonCode           *int                        `json:"deletion_reason_code,omitzero"`
-	DeletionScheduledAt          string                      `json:"deletion_scheduled_at,omitzero"`
-	DeletionScheduledBy          rest.Snowflake              `json:"deletion_scheduled_by,omitzero"`
-	Discriminator                int                         `json:"discriminator"`
-	Email                        string                      `json:"email,omitzero"`
-	EmailBounced                 bool                        `json:"email_bounced"`
-	EmailVerified                bool                        `json:"email_verified"`
-	EnforcementDecisionID        rest.Snowflake              `json:"enforcement_decision_id,omitzero"`
-	Flags                        string                      `json:"flags"`
-	GlobalName                   string                      `json:"global_name,omitzero"`
-	HasPassword                  bool                        `json:"has_password"`
-	HasTOTP                      bool                        `json:"has_totp"`
-	LastActiveAt                 string                      `json:"last_active_at,omitzero"`
-	LastActiveIP                 string                      `json:"last_active_ip,omitzero"`
-	LastActiveIPReverse          string                      `json:"last_active_ip_reverse,omitzero"`
-	LastActiveLocation           string                      `json:"last_active_location,omitzero"`
-	Locale                       string                      `json:"locale,omitzero"`
-	PendingBulkMessageDeletionAt string                      `json:"pending_bulk_message_deletion_at,omitzero"`
-	PendingDeletionAt            string                      `json:"pending_deletion_at,omitzero"`
-	PremiumFlags                 int                         `json:"premium_flags"`
-	PremiumGraceEndsAt           string                      `json:"premium_grace_ends_at,omitzero"`
-	PremiumLifetimeSequence      *int                        `json:"premium_lifetime_sequence,omitzero"`
-	PremiumSince                 string                      `json:"premium_since,omitzero"`
-	PremiumType                  *int                        `json:"premium_type,omitzero"`
-	PremiumUntil                 string                      `json:"premium_until,omitzero"`
-	ProfileBadges                []AdminProfileBadgeResponse `json:"profile_badges"`
-	Pronouns                     string                      `json:"pronouns,omitzero"`
-	System                       bool                        `json:"system"`
-	TempBannedUntil              string                      `json:"temp_banned_until,omitzero"`
-	Traits                       []string                    `json:"traits"`
-	Username                     string                      `json:"username"`
+	ID                           rest.Snowflake                `json:"id"`
+	AccentColor                  *int                          `json:"accent_color,omitzero"`
+	AccountTier                  AccountTier                   `json:"account_tier"`
+	ACLs                         []string                      `json:"acls"`
+	AuthenticatorTypes           []int                         `json:"authenticator_types"`
+	Avatar                       string                        `json:"avatar,omitzero"`
+	BadgeIDs                     []rest.Snowflake              `json:"badge_ids"`
+	Banner                       string                        `json:"banner,omitzero"`
+	Bio                          string                        `json:"bio,omitzero"`
+	Bot                          bool                          `json:"bot"`
+	Claimed                      bool                          `json:"claimed"`
+	ContentHiddenSince           string                        `json:"content_hidden_since,omitzero"`
+	DateOfBirth                  string                        `json:"date_of_birth,omitzero"`
+	DateOfBirthRequired          bool                          `json:"date_of_birth_required"`
+	DeletionAuditLogReason       string                        `json:"deletion_audit_log_reason,omitzero"`
+	DeletionPublicReason         string                        `json:"deletion_public_reason,omitzero"`
+	DeletionReasonCode           *int                          `json:"deletion_reason_code,omitzero"`
+	DeletionScheduledAt          string                        `json:"deletion_scheduled_at,omitzero"`
+	DeletionScheduledBy          rest.Snowflake                `json:"deletion_scheduled_by,omitzero"`
+	Discriminator                int                           `json:"discriminator"`
+	Email                        string                        `json:"email,omitzero"`
+	EmailBounce                  *UserAdminResponseEmailBounce `json:"email_bounce,omitzero"`
+	EmailBounced                 bool                          `json:"email_bounced"`
+	EmailVerified                bool                          `json:"email_verified"`
+	EnforcementDecisionID        rest.Snowflake                `json:"enforcement_decision_id,omitzero"`
+	Flags                        string                        `json:"flags"`
+	GlobalName                   string                        `json:"global_name,omitzero"`
+	HasPassword                  bool                          `json:"has_password"`
+	HasTOTP                      bool                          `json:"has_totp"`
+	LastActiveAt                 string                        `json:"last_active_at,omitzero"`
+	LastActiveIP                 string                        `json:"last_active_ip,omitzero"`
+	LastActiveIPReverse          string                        `json:"last_active_ip_reverse,omitzero"`
+	LastActiveLocation           string                        `json:"last_active_location,omitzero"`
+	Locale                       string                        `json:"locale,omitzero"`
+	PendingBulkMessageDeletionAt string                        `json:"pending_bulk_message_deletion_at,omitzero"`
+	PendingDeletionAt            string                        `json:"pending_deletion_at,omitzero"`
+	PremiumFlags                 int                           `json:"premium_flags"`
+	PremiumGraceEndsAt           string                        `json:"premium_grace_ends_at,omitzero"`
+	PremiumLifetimeSequence      *int                          `json:"premium_lifetime_sequence,omitzero"`
+	PremiumSince                 string                        `json:"premium_since,omitzero"`
+	PremiumType                  *int                          `json:"premium_type,omitzero"`
+	PremiumUntil                 string                        `json:"premium_until,omitzero"`
+	ProfileBadges                []AdminProfileBadgeResponse   `json:"profile_badges"`
+	Pronouns                     string                        `json:"pronouns,omitzero"`
+	System                       bool                          `json:"system"`
+	TempBannedUntil              string                        `json:"temp_banned_until,omitzero"`
+	Traits                       []string                      `json:"traits"`
+	Username                     string                        `json:"username"`
 }
+
+type UserAdminResponseEmailBounce struct {
+	BouncedAt              string                               `json:"bounced_at,omitzero"`
+	DeliveredAfterBounceAt string                               `json:"delivered_after_bounce_at,omitzero"`
+	Details                string                               `json:"details,omitzero"`
+	Provider               UserAdminResponseEmailBounceProvider `json:"provider,omitzero"`
+	Reason                 string                               `json:"reason,omitzero"`
+}
+
+type UserAdminResponseEmailBounceProvider string
+
+// Values of UserAdminResponseEmailBounceProvider.
+const (
+	UserAdminResponseEmailBounceProviderSweego   UserAdminResponseEmailBounceProvider = "sweego"
+	UserAdminResponseEmailBounceProviderSendgrid UserAdminResponseEmailBounceProvider = "sendgrid"
+)
 
 type UserMutationResponse struct {
 	User UserAdminResponse `json:"user"`
@@ -4690,6 +6017,144 @@ const (
 	VoiceJoinTokenStatusRevoked VoiceJoinTokenStatus = "revoked"
 )
 
+type VoiceOpsBand struct {
+	High   *int `json:"high,omitzero"`
+	Low    *int `json:"low,omitzero"`
+	Spread *int `json:"spread,omitzero"`
+}
+
+type VoiceOpsGranularity string
+
+// Values of VoiceOpsGranularity.
+const (
+	VoiceOpsGranularityRoom         VoiceOpsGranularity = "room"
+	VoiceOpsGranularityParticipants VoiceOpsGranularity = "participants"
+)
+
+type VoiceOpsLegacyMode string
+
+// Values of VoiceOpsLegacyMode.
+const (
+	VoiceOpsLegacyModeRejoin   VoiceOpsLegacyMode = "rejoin"
+	VoiceOpsLegacyModeWait     VoiceOpsLegacyMode = "wait"
+	VoiceOpsLegacyModeSkipRoom VoiceOpsLegacyMode = "skip_room"
+)
+
+type VoiceOpsMigrateMode string
+
+// Values of VoiceOpsMigrateMode.
+const (
+	VoiceOpsMigrateModeOff    VoiceOpsMigrateMode = "off"
+	VoiceOpsMigrateModeManual VoiceOpsMigrateMode = "manual"
+	VoiceOpsMigrateModeAuto   VoiceOpsMigrateMode = "auto"
+)
+
+type VoiceOpsOnDeadline string
+
+// Values of VoiceOpsOnDeadline.
+const (
+	VoiceOpsOnDeadlineRejoin VoiceOpsOnDeadline = "rejoin"
+	VoiceOpsOnDeadlineLeave  VoiceOpsOnDeadline = "leave"
+)
+
+type VoiceOpsOperatorState string
+
+// Values of VoiceOpsOperatorState.
+const (
+	VoiceOpsOperatorStateActive      VoiceOpsOperatorState = "active"
+	VoiceOpsOperatorStateCordoned    VoiceOpsOperatorState = "cordoned"
+	VoiceOpsOperatorStateMaintenance VoiceOpsOperatorState = "maintenance"
+)
+
+type VoiceOpsOptions struct {
+	ActionID         *string                         `json:"action_id,omitzero"`
+	AllowLowerBounds *bool                           `json:"allow_lower_bounds,omitzero"`
+	AllowModeChange  *bool                           `json:"allow_mode_change,omitzero"`
+	DeadlineS        *int                            `json:"deadline_s,omitzero"`
+	DryRun           *bool                           `json:"dry_run,omitzero"`
+	Follow           *bool                           `json:"follow,omitzero"`
+	Legacy           *VoiceOpsLegacyMode             `json:"legacy,omitzero"`
+	OnDeadline       *VoiceOpsOnDeadline             `json:"on_deadline,omitzero"`
+	Pace             *AdminVoiceOpsPaceLimitsRequest `json:"pace,omitzero"`
+	SpanTtlS         *int                            `json:"span_ttl_s,omitzero"`
+}
+
+type VoiceOpsPinSubject struct {
+	ID   rest.Snowflake         `json:"id"`
+	Kind VoiceOpsPinSubjectKind `json:"kind"`
+}
+
+type VoiceOpsPinSubjectKind string
+
+// Values of VoiceOpsPinSubjectKind.
+const (
+	VoiceOpsPinSubjectKindGuild   VoiceOpsPinSubjectKind = "guild"
+	VoiceOpsPinSubjectKindChannel VoiceOpsPinSubjectKind = "channel"
+	VoiceOpsPinSubjectKindDMCall  VoiceOpsPinSubjectKind = "dm_call"
+)
+
+type VoiceOpsScope struct {
+	Pools   []string `json:"pools,omitzero"`
+	Regions []string `json:"regions,omitzero"`
+}
+
+type VoiceOpsSelector struct {
+	Channels        []rest.Snowflake           `json:"channels,omitzero"`
+	ClientMix       *VoiceOpsSelectorClientMix `json:"client_mix,omitzero"`
+	DMCalls         []rest.Snowflake           `json:"dm_calls,omitzero"`
+	Exclude         *VoiceOpsSelectorBase      `json:"exclude,omitzero"`
+	Fraction        *int                       `json:"fraction,omitzero"`
+	Guilds          []rest.Snowflake           `json:"guilds,omitzero"`
+	HasScreen       *bool                      `json:"has_screen,omitzero"`
+	HasVideo        *bool                      `json:"has_video,omitzero"`
+	MaxClass        *int                       `json:"max_class,omitzero"`
+	MaxParticipants *int                       `json:"max_participants,omitzero"`
+	MaxRooms        *int                       `json:"max_rooms,omitzero"`
+	MinClass        *int                       `json:"min_class,omitzero"`
+	Nodes           []string                   `json:"nodes,omitzero"`
+	Pools           []string                   `json:"pools,omitzero"`
+	Regions         []string                   `json:"regions,omitzero"`
+	Rooms           []string                   `json:"rooms,omitzero"`
+	SessionsMax     *int                       `json:"sessions_max,omitzero"`
+	Users           []rest.Snowflake           `json:"users,omitzero"`
+}
+
+type VoiceOpsSelectorBase struct {
+	Channels        []rest.Snowflake           `json:"channels,omitzero"`
+	ClientMix       *VoiceOpsSelectorClientMix `json:"client_mix,omitzero"`
+	DMCalls         []rest.Snowflake           `json:"dm_calls,omitzero"`
+	Fraction        *int                       `json:"fraction,omitzero"`
+	Guilds          []rest.Snowflake           `json:"guilds,omitzero"`
+	HasScreen       *bool                      `json:"has_screen,omitzero"`
+	HasVideo        *bool                      `json:"has_video,omitzero"`
+	MaxClass        *int                       `json:"max_class,omitzero"`
+	MaxParticipants *int                       `json:"max_participants,omitzero"`
+	MaxRooms        *int                       `json:"max_rooms,omitzero"`
+	MinClass        *int                       `json:"min_class,omitzero"`
+	Nodes           []string                   `json:"nodes,omitzero"`
+	Pools           []string                   `json:"pools,omitzero"`
+	Regions         []string                   `json:"regions,omitzero"`
+	Rooms           []string                   `json:"rooms,omitzero"`
+	SessionsMax     *int                       `json:"sessions_max,omitzero"`
+	Users           []rest.Snowflake           `json:"users,omitzero"`
+}
+
+type VoiceOpsSelectorClientMix string
+
+// Values of VoiceOpsSelectorClientMix.
+const (
+	VoiceOpsSelectorClientMixAny          VoiceOpsSelectorClientMix = "any"
+	VoiceOpsSelectorClientMixSeamlessOnly VoiceOpsSelectorClientMix = "seamless_only"
+)
+
+type VoiceOpsTarget struct {
+	AllowCrossRegion *bool    `json:"allow_cross_region,omitzero"`
+	Auto             *bool    `json:"auto,omitzero"`
+	Nodes            []string `json:"nodes,omitzero"`
+	Pool             *string  `json:"pool,omitzero"`
+	Region           *string  `json:"region,omitzero"`
+}
+
 type VoiceP2pConfigResponse struct {
 	ConfigVersion       int      `json:"config_version"`
 	Enabled             bool     `json:"enabled"`
@@ -4715,6 +6180,659 @@ type VoiceP2pConfigUpdateRequest struct {
 	RolloutSalt         *string  `json:"rollout_salt,omitzero"`
 }
 
+type VoiceQosAdminRuleResponse struct {
+	Active          bool                         `json:"active"`
+	BypassCommunity []VoiceQosAudioField         `json:"bypass_community"`
+	CapClass        VoiceQosCapClass             `json:"cap_class,omitzero"`
+	CreatedAt       string                       `json:"created_at"`
+	CreatedBy       rest.Snowflake               `json:"created_by,omitzero"`
+	Effect          VoiceQosRuleEffect           `json:"effect"`
+	ExemptCaps      []VoiceQosExemptableCapClass `json:"exempt_caps"`
+	ExpiresAt       string                       `json:"expires_at,omitzero"`
+	Fields          VoiceQosRuleFields           `json:"fields"`
+	Mode            VoiceQosRuleMode             `json:"mode"`
+	Note            string                       `json:"note,omitzero"`
+	PublicReason    VoiceQosPublicReason         `json:"public_reason"`
+	RuleID          rest.Snowflake               `json:"rule_id"`
+	Scope           VoiceQosRuleScope            `json:"scope"`
+	Subject         VoiceQosRuleSubject          `json:"subject"`
+	UpdatedAt       string                       `json:"updated_at"`
+	UpdatedBy       rest.Snowflake               `json:"updated_by,omitzero"`
+	Version         int                          `json:"version"`
+}
+
+type VoiceQosAppliedNodePolicy struct {
+	AttestationStreamsMax    *int                     `json:"attestation_streams_max,omitzero"`
+	EgressBudgetBps          *int                     `json:"egress_budget_bps,omitzero"`
+	Freeze                   bool                     `json:"freeze"`
+	Guard                    *VoiceQosNodeGuardSchema `json:"guard,omitzero"`
+	IngressBudgetBps         *int                     `json:"ingress_budget_bps,omitzero"`
+	IngressReservePercent    *int                     `json:"ingress_reserve_percent,omitzero"`
+	Ladder                   VoiceQosNodeLadder       `json:"ladder"`
+	Mode                     VoiceQosMode             `json:"mode,omitzero"`
+	ProtectedShareMaxPercent *int                     `json:"protected_share_max_percent,omitzero"`
+	SessionReservePercent    *int                     `json:"session_reserve_percent,omitzero"`
+	Version                  VoiceQosNodeVersion      `json:"version"`
+}
+
+type VoiceQosAttestation struct {
+	IntervalMs       int64 `json:"interval_ms"`
+	MinDistinctUsers int   `json:"min_distinct_users"`
+	Rounds           int   `json:"rounds"`
+	StreamsMax       int   `json:"streams_max"`
+	TolerancePercent int   `json:"tolerance_percent"`
+	ViewersPerRound  int   `json:"viewers_per_round"`
+}
+
+type VoiceQosAudioField string
+
+// Values of VoiceQosAudioField.
+const (
+	VoiceQosAudioFieldMicMaxBitrateBps         VoiceQosAudioField = "mic_max_bitrate_bps"
+	VoiceQosAudioFieldScreenAudioMaxBitrateBps VoiceQosAudioField = "screen_audio_max_bitrate_bps"
+)
+
+type VoiceQosCapClass string
+
+// Values of VoiceQosCapClass.
+const (
+	VoiceQosCapClassAbuse VoiceQosCapClass = "abuse"
+	VoiceQosCapClassStaff VoiceQosCapClass = "staff"
+	VoiceQosCapClassLoad  VoiceQosCapClass = "load"
+	VoiceQosCapClassRoom  VoiceQosCapClass = "room"
+)
+
+type VoiceQosClassSettings struct {
+	GraceMultiplier float64 `json:"grace_multiplier"`
+	Weight          int     `json:"weight"`
+}
+
+type VoiceQosEventKind string
+
+// Values of VoiceQosEventKind.
+const (
+	VoiceQosEventKindLadder      VoiceQosEventKind = "ladder"
+	VoiceQosEventKindStrike      VoiceQosEventKind = "strike"
+	VoiceQosEventKindAttestation VoiceQosEventKind = "attestation"
+	VoiceQosEventKindAction      VoiceQosEventKind = "action"
+)
+
+type VoiceQosEventLimits struct {
+	MaxBitrateBps int `json:"max_bitrate_bps"`
+	MaxFramerate  int `json:"max_framerate"`
+	MaxPixels     int `json:"max_pixels"`
+}
+
+type VoiceQosEventSource string
+
+// Values of VoiceQosEventSource.
+const (
+	VoiceQosEventSourceScreen      VoiceQosEventSource = "screen"
+	VoiceQosEventSourceCamera      VoiceQosEventSource = "camera"
+	VoiceQosEventSourceMic         VoiceQosEventSource = "mic"
+	VoiceQosEventSourceScreenAudio VoiceQosEventSource = "screen_audio"
+	VoiceQosEventSourceReport      VoiceQosEventSource = "report"
+)
+
+type VoiceQosExemptableCapClass string
+
+// Values of VoiceQosExemptableCapClass.
+const (
+	VoiceQosExemptableCapClassLoad VoiceQosExemptableCapClass = "load"
+	VoiceQosExemptableCapClassRoom VoiceQosExemptableCapClass = "room"
+)
+
+type VoiceQosFieldDiff struct {
+	After  rest.Raw `json:"after,omitzero"`
+	Before rest.Raw `json:"before,omitzero"`
+	Field  string   `json:"field"`
+}
+
+type VoiceQosFrozenBy string
+
+// Values of VoiceQosFrozenBy.
+const (
+	VoiceQosFrozenByLocal VoiceQosFrozenBy = "local"
+	VoiceQosFrozenByNode  VoiceQosFrozenBy = "node"
+)
+
+type VoiceQosLadder struct {
+	AckGraceMs                int64 `json:"ack_grace_ms"`
+	EntitlementDecreaseHoldMs int64 `json:"entitlement_decrease_hold_ms"`
+	GraceCameraMs             int64 `json:"grace_camera_ms"`
+	GraceNativeScreenMs       int64 `json:"grace_native_screen_ms"`
+	GraceWebScreenMs          int64 `json:"grace_web_screen_ms"`
+	GrossOverrunRatioPercent  int   `json:"gross_overrun_ratio_percent"`
+	PaceRatioPercent          int   `json:"pace_ratio_percent"`
+	PoliceRatioPercent        int   `json:"police_ratio_percent"`
+	PolicyDwellMs             int64 `json:"policy_dwell_ms"`
+	RevokeCooldownMaxMs       int64 `json:"revoke_cooldown_max_ms"`
+	RevokeCooldownMs          int64 `json:"revoke_cooldown_ms"`
+	StrikeTtlMs               int64 `json:"strike_ttl_ms"`
+	WindowMs                  int64 `json:"window_ms"`
+}
+
+type VoiceQosLadderLevel string
+
+// Values of VoiceQosLadderLevel.
+const (
+	VoiceQosLadderLevelInform     VoiceQosLadderLevel = "inform"
+	VoiceQosLadderLevelPace       VoiceQosLadderLevel = "pace"
+	VoiceQosLadderLevelShed       VoiceQosLadderLevel = "shed"
+	VoiceQosLadderLevelThin       VoiceQosLadderLevel = "thin"
+	VoiceQosLadderLevelPolice     VoiceQosLadderLevel = "police"
+	VoiceQosLadderLevelPause      VoiceQosLadderLevel = "pause"
+	VoiceQosLadderLevelRevoke     VoiceQosLadderLevel = "revoke"
+	VoiceQosLadderLevelDisconnect VoiceQosLadderLevel = "disconnect"
+)
+
+type VoiceQosLayerTelemetry struct {
+	GrantedBps       int    `json:"granted_bps"`
+	GrantedFramerate int    `json:"granted_framerate"`
+	GrantedPixels    int    `json:"granted_pixels"`
+	Rid              string `json:"rid"`
+	Ssrc             int    `json:"ssrc"`
+}
+
+type VoiceQosLiveActionRequest struct {
+	Action VoiceQosLiveActionRequestAction `json:"action"`
+	Room   *string                         `json:"room,omitzero"`
+}
+
+type VoiceQosLiveActionRequestAction string
+
+// Values of VoiceQosLiveActionRequestAction.
+const (
+	VoiceQosLiveActionRequestActionResetStrikes VoiceQosLiveActionRequestAction = "reset_strikes"
+	VoiceQosLiveActionRequestActionClearLadder  VoiceQosLiveActionRequestAction = "clear_ladder"
+)
+
+type VoiceQosLiveActionResponse struct {
+	HiddenDMRooms int                                `json:"hidden_dm_rooms"`
+	Nodes         []VoiceQosNodeStatusResponse       `json:"nodes"`
+	Results       []VoiceQosLiveActionResponseResult `json:"results"`
+}
+
+type VoiceQosLiveActionResponseResult struct {
+	Error    string                           `json:"error,omitzero"`
+	Room     string                           `json:"room"`
+	ServerID string                           `json:"server_id"`
+	Status   VoiceQosNodeStatusResponseStatus `json:"status"`
+}
+
+type VoiceQosLiveRoom struct {
+	ChannelID          rest.Snowflake        `json:"channel_id,omitzero"`
+	DM                 bool                  `json:"dm"`
+	GuildID            rest.Snowflake        `json:"guild_id,omitzero"`
+	HighestLadderLevel VoiceQosLadderLevel   `json:"highest_ladder_level"`
+	Modes              []VoiceQosMode        `json:"modes"`
+	PremiumStreams     int                   `json:"premium_streams"`
+	RegionID           string                `json:"region_id"`
+	Room               string                `json:"room"`
+	ServerID           string                `json:"server_id"`
+	Sessions           int                   `json:"sessions"`
+	Topology           *VoiceQosLiveTopology `json:"topology,omitzero"`
+	Users              int                   `json:"users"`
+}
+
+type VoiceQosLiveSession struct {
+	Audio        VoiceQosLiveSessionAudio      `json:"audio"`
+	ChannelID    rest.Snowflake                `json:"channel_id,omitzero"`
+	Class        int                           `json:"class"`
+	ClientClass  string                        `json:"client_class"`
+	ConnectionID string                        `json:"connection_id"`
+	Deny         int                           `json:"deny"`
+	Digest       string                        `json:"digest"`
+	DM           bool                          `json:"dm"`
+	GuildID      rest.Snowflake                `json:"guild_id,omitzero"`
+	Labels       []string                      `json:"labels"`
+	Mode         VoiceQosMode                  `json:"mode"`
+	Negotiated   bool                          `json:"negotiated"`
+	Owner        string                        `json:"owner,omitzero"`
+	RegionID     string                        `json:"region_id"`
+	Role         AdminVoiceOpsTopologyNodeRole `json:"role,omitzero"`
+	Room         string                        `json:"room"`
+	ServerID     string                        `json:"server_id"`
+	Sources      []VoiceQosSourceTelemetry     `json:"sources"`
+	Tier         VoiceQosTier                  `json:"tier"`
+	Trust        VoiceQosResolutionTrust       `json:"trust"`
+	UserID       rest.Snowflake                `json:"user_id"`
+	Version      VoiceQosNodeVersion           `json:"version"`
+	Watching     int                           `json:"watching"`
+}
+
+type VoiceQosLiveSessionAudio struct {
+	MicMaxBitrateBps         *int `json:"mic_max_bitrate_bps,omitzero"`
+	ScreenAudioMaxBitrateBps *int `json:"screen_audio_max_bitrate_bps,omitzero"`
+}
+
+type VoiceQosLiveSessionsResponse struct {
+	Nodes    []VoiceQosNodeStatusResponse `json:"nodes"`
+	Sessions []VoiceQosLiveSession        `json:"sessions"`
+	Topology *VoiceQosLiveTopology        `json:"topology,omitzero"`
+}
+
+type VoiceQosLiveTopology struct {
+	Home          string   `json:"home"`
+	HomeEpoch     int      `json:"home_epoch"`
+	Moving        bool     `json:"moving"`
+	Satellites    []string `json:"satellites"`
+	TopologyEpoch int      `json:"topology_epoch"`
+}
+
+type VoiceQosLiveUserSessionsResponse struct {
+	HiddenDMSessions int                          `json:"hidden_dm_sessions"`
+	Nodes            []VoiceQosNodeStatusResponse `json:"nodes"`
+	Sessions         []VoiceQosLiveSession        `json:"sessions"`
+	Topology         *VoiceQosLiveTopology        `json:"topology,omitzero"`
+}
+
+type VoiceQosMeasured struct {
+	Bps    int  `json:"bps"`
+	Fps    int  `json:"fps"`
+	Pixels *int `json:"pixels,omitzero"`
+}
+
+type VoiceQosMode string
+
+// Values of VoiceQosMode.
+const (
+	VoiceQosModeOff     VoiceQosMode = "off"
+	VoiceQosModeObserve VoiceQosMode = "observe"
+	VoiceQosModeHint    VoiceQosMode = "hint"
+	VoiceQosModeEnforce VoiceQosMode = "enforce"
+)
+
+type VoiceQosModeReport struct {
+	EffectiveMode VoiceQosMode                 `json:"effective_mode"`
+	NodeModes     []VoiceQosModeReportNodeMode `json:"node_modes"`
+	Warning       string                       `json:"warning,omitzero"`
+}
+
+type VoiceQosModeReportNodeMode struct {
+	FrozenBy     VoiceQosFrozenBy `json:"frozen_by,omitzero"`
+	HostsTargets bool             `json:"hosts_targets"`
+	Mode         VoiceQosMode     `json:"mode,omitzero"`
+	ServerID     string           `json:"server_id"`
+}
+
+type VoiceQosNodeBounds struct {
+	AttestationStreamsMax    int          `json:"attestation_streams_max"`
+	CameraMaxBitrateBps      int          `json:"camera_max_bitrate_bps"`
+	CameraMaxFramerate       int          `json:"camera_max_framerate"`
+	EgressBudgetBps          int          `json:"egress_budget_bps"`
+	IngressBudgetBps         int          `json:"ingress_budget_bps"`
+	IngressReservePercent    int          `json:"ingress_reserve_percent"`
+	Mode                     VoiceQosMode `json:"mode"`
+	ProtectedShareMaxPercent int          `json:"protected_share_max_percent"`
+	ScreenMaxBitrateBps      int          `json:"screen_max_bitrate_bps"`
+	ScreenMaxFramerate       int          `json:"screen_max_framerate"`
+	SessionReservePercent    int          `json:"session_reserve_percent"`
+}
+
+type VoiceQosNodeGuard struct {
+	OverBudgetPercent              *int `json:"over_budget_percent,omitzero"`
+	RecoveryBelowPercent           *int `json:"recovery_below_percent,omitzero"`
+	RefusalLiftBelowPercent        *int `json:"refusal_lift_below_percent,omitzero"`
+	RoomScreenRecoveryBelowPercent *int `json:"room_screen_recovery_below_percent,omitzero"`
+	RoomScreenSharePercent         *int `json:"room_screen_share_percent,omitzero"`
+	StartBelowTopPercent           *int `json:"start_below_top_percent,omitzero"`
+}
+
+type VoiceQosNodeGuardSchema struct {
+	OverBudgetPercent              *int `json:"over_budget_percent,omitzero"`
+	RecoveryBelowPercent           *int `json:"recovery_below_percent,omitzero"`
+	RefusalLiftBelowPercent        *int `json:"refusal_lift_below_percent,omitzero"`
+	RoomScreenRecoveryBelowPercent *int `json:"room_screen_recovery_below_percent,omitzero"`
+	RoomScreenSharePercent         *int `json:"room_screen_share_percent,omitzero"`
+	StartBelowTopPercent           *int `json:"start_below_top_percent,omitzero"`
+}
+
+type VoiceQosNodeLadder struct {
+	GraceCameraMs       *int64 `json:"grace_camera_ms,omitzero"`
+	GraceNativeScreenMs *int64 `json:"grace_native_screen_ms,omitzero"`
+	GraceScreenMs       *int64 `json:"grace_screen_ms,omitzero"`
+	GrossPermille       *int   `json:"gross_permille,omitzero"`
+	PacePermille        *int   `json:"pace_permille,omitzero"`
+	PolicePermille      *int   `json:"police_permille,omitzero"`
+	RevokeCooldownMs    *int64 `json:"revoke_cooldown_ms,omitzero"`
+}
+
+type VoiceQosNodePolicyResponse struct {
+	AttestationStreamsMax *int                   `json:"attestation_streams_max,omitzero"`
+	EgressBudgetBps       *int                   `json:"egress_budget_bps,omitzero"`
+	Frozen                bool                   `json:"frozen"`
+	Guard                 VoiceQosNodeGuard      `json:"guard"`
+	IngressBudgetBps      *int                   `json:"ingress_budget_bps,omitzero"`
+	Mode                  VoiceQosMode           `json:"mode,omitzero"`
+	ProtectedShareMax     *int                   `json:"protected_share_max,omitzero"`
+	Reserves              VoiceQosNodeReserves   `json:"reserves"`
+	Thresholds            VoiceQosNodeThresholds `json:"thresholds"`
+	Version               *VoiceQosNodeVersion   `json:"version,omitzero"`
+}
+
+type VoiceQosNodeReserves struct {
+	IngressPercent *int `json:"ingress_percent,omitzero"`
+	SessionPercent *int `json:"session_percent,omitzero"`
+}
+
+type VoiceQosNodeResponse struct {
+	AppliedPolicy   *VoiceQosAppliedNodePolicy       `json:"applied_policy,omitzero"`
+	Bounds          *VoiceQosNodeBounds              `json:"bounds,omitzero"`
+	Capabilities    []string                         `json:"capabilities"`
+	DriftCheckedAt  string                           `json:"drift_checked_at,omitzero"`
+	DriftSessions   *int                             `json:"drift_sessions,omitzero"`
+	EnvMode         VoiceQosMode                     `json:"env_mode,omitzero"`
+	Error           string                           `json:"error,omitzero"`
+	FrozenBy        VoiceQosFrozenBy                 `json:"frozen_by,omitzero"`
+	LastEventSeq    *int                             `json:"last_event_seq,omitzero"`
+	Mode            VoiceQosMode                     `json:"mode,omitzero"`
+	NodeDigest      string                           `json:"node_digest,omitzero"`
+	Policy          VoiceQosNodePolicyResponse       `json:"policy"`
+	PolicyInStep    *bool                            `json:"policy_in_step,omitzero"`
+	RegionID        string                           `json:"region_id"`
+	Rooms           *int                             `json:"rooms,omitzero"`
+	ServerID        string                           `json:"server_id"`
+	SessionsByClass map[string]int                   `json:"sessions_by_class"`
+	SessionsByTier  map[string]int                   `json:"sessions_by_tier"`
+	SourcesByLevel  map[string]int                   `json:"sources_by_level"`
+	Status          VoiceQosNodeStatusResponseStatus `json:"status"`
+}
+
+type VoiceQosNodeStatusResponse struct {
+	Error    string                           `json:"error,omitzero"`
+	RegionID string                           `json:"region_id"`
+	ServerID string                           `json:"server_id"`
+	Status   VoiceQosNodeStatusResponseStatus `json:"status"`
+}
+
+type VoiceQosNodeStatusResponseStatus string
+
+// Values of VoiceQosNodeStatusResponseStatus.
+const (
+	VoiceQosNodeStatusResponseStatusOk          VoiceQosNodeStatusResponseStatus = "ok"
+	VoiceQosNodeStatusResponseStatusUnreachable VoiceQosNodeStatusResponseStatus = "unreachable"
+	VoiceQosNodeStatusResponseStatusUnsupported VoiceQosNodeStatusResponseStatus = "unsupported"
+	VoiceQosNodeStatusResponseStatusError       VoiceQosNodeStatusResponseStatus = "error"
+)
+
+type VoiceQosNodeThresholds struct {
+	GraceCameraMs       *int64 `json:"grace_camera_ms,omitzero"`
+	GraceNativeScreenMs *int64 `json:"grace_native_screen_ms,omitzero"`
+	GraceScreenMs       *int64 `json:"grace_screen_ms,omitzero"`
+	GrossPermille       *int   `json:"gross_permille,omitzero"`
+	PacePermille        *int   `json:"pace_permille,omitzero"`
+	PolicePermille      *int   `json:"police_permille,omitzero"`
+	RevokeCooldownMs    *int64 `json:"revoke_cooldown_ms,omitzero"`
+}
+
+type VoiceQosNodeVersion struct {
+	Epoch int `json:"epoch"`
+	Hlc   int `json:"hlc"`
+}
+
+type VoiceQosObserved struct {
+	Bps             int    `json:"bps"`
+	DroppedPermille int    `json:"dropped_permille"`
+	Framerate       int    `json:"framerate"`
+	Grade           string `json:"grade"`
+	UserBps         *int   `json:"user_bps,omitzero"`
+	VerifiedPixels  *int   `json:"verified_pixels,omitzero"`
+}
+
+type VoiceQosPremiumStream struct {
+	Cause             string                      `json:"cause,omitzero"`
+	ChannelID         rest.Snowflake              `json:"channel_id,omitzero"`
+	Codec             string                      `json:"codec"`
+	ConnectionID      string                      `json:"connection_id"`
+	DM                bool                        `json:"dm"`
+	GrantedBps        int                         `json:"granted_bps"`
+	GrantedFramerate  int                         `json:"granted_framerate"`
+	GrantedPixels     int                         `json:"granted_pixels"`
+	GuildID           rest.Snowflake              `json:"guild_id,omitzero"`
+	HoldUntilMs       *int64                      `json:"hold_until_ms,omitzero"`
+	Level             VoiceQosLadderLevel         `json:"level"`
+	ObservedBps       *int                        `json:"observed_bps,omitzero"`
+	ObservedFramerate *int                        `json:"observed_framerate,omitzero"`
+	ObservedPixels    *int                        `json:"observed_pixels,omitzero"`
+	Premium           bool                        `json:"premium"`
+	RegionID          string                      `json:"region_id"`
+	Room              string                      `json:"room"`
+	ServerID          string                      `json:"server_id"`
+	SizeGrade         string                      `json:"size_grade,omitzero"`
+	Source            VoiceQosPremiumStreamSource `json:"source"`
+	Strikes           VoiceQosStrikes             `json:"strikes"`
+	Tier              VoiceQosTier                `json:"tier"`
+	UserID            rest.Snowflake              `json:"user_id"`
+}
+
+type VoiceQosPremiumStreamSource string
+
+// Values of VoiceQosPremiumStreamSource.
+const (
+	VoiceQosPremiumStreamSourceScreen VoiceQosPremiumStreamSource = "screen"
+	VoiceQosPremiumStreamSourceCamera VoiceQosPremiumStreamSource = "camera"
+)
+
+type VoiceQosProfileDefaults struct {
+	CameraMaxLayers int                     `json:"camera_max_layers"`
+	EgressMaxBps    rest.Nullable[int]      `json:"egress_max_bps"`
+	ResolutionTrust VoiceQosResolutionTrust `json:"resolution_trust"`
+	ScreenMaxLayers int                     `json:"screen_max_layers"`
+}
+
+type VoiceQosProfileResponse struct {
+	Profile PutVoiceQosProfileRequest `json:"profile"`
+}
+
+type VoiceQosPublicReason string
+
+// Values of VoiceQosPublicReason.
+const (
+	VoiceQosPublicReasonEntitlement VoiceQosPublicReason = "entitlement"
+	VoiceQosPublicReasonChannel     VoiceQosPublicReason = "channel"
+	VoiceQosPublicReasonCommunity   VoiceQosPublicReason = "community"
+	VoiceQosPublicReasonStaff       VoiceQosPublicReason = "staff"
+	VoiceQosPublicReasonNodeBusy    VoiceQosPublicReason = "node_busy"
+	VoiceQosPublicReasonOverLimit   VoiceQosPublicReason = "over_limit"
+)
+
+type VoiceQosReason string
+
+// Values of VoiceQosReason.
+const (
+	VoiceQosReasonEntitlement VoiceQosReason = "entitlement"
+	VoiceQosReasonChannel     VoiceQosReason = "channel"
+	VoiceQosReasonCommunity   VoiceQosReason = "community"
+	VoiceQosReasonStaff       VoiceQosReason = "staff"
+	VoiceQosReasonNodeBusy    VoiceQosReason = "node_busy"
+	VoiceQosReasonNetwork     VoiceQosReason = "network"
+	VoiceQosReasonOverLimit   VoiceQosReason = "over_limit"
+	VoiceQosReasonRestored    VoiceQosReason = "restored"
+)
+
+type VoiceQosReserves struct {
+	IngressReservePercent int `json:"ingress_reserve_percent"`
+	ReserveTriggerPercent int `json:"reserve_trigger_percent"`
+	SessionReservePercent int `json:"session_reserve_percent"`
+}
+
+type VoiceQosResolutionTrust string
+
+// Values of VoiceQosResolutionTrust.
+const (
+	VoiceQosResolutionTrustDeclaredOk       VoiceQosResolutionTrust = "declared_ok"
+	VoiceQosResolutionTrustAttested         VoiceQosResolutionTrust = "attested"
+	VoiceQosResolutionTrustVerifiedRequired VoiceQosResolutionTrust = "verified_required"
+)
+
+type VoiceQosRuleEffect string
+
+// Values of VoiceQosRuleEffect.
+const (
+	VoiceQosRuleEffectRaise VoiceQosRuleEffect = "raise"
+	VoiceQosRuleEffectCap   VoiceQosRuleEffect = "cap"
+)
+
+type VoiceQosRuleFields struct {
+	CameraMaxBitrateBps      *int                     `json:"camera_max_bitrate_bps,omitzero"`
+	CameraMaxFramerate       *int                     `json:"camera_max_framerate,omitzero"`
+	CameraMaxLayers          *int                     `json:"camera_max_layers,omitzero"`
+	CameraMaxLongEdge        *int                     `json:"camera_max_long_edge,omitzero"`
+	CameraMaxPixels          *int                     `json:"camera_max_pixels,omitzero"`
+	Class                    *int                     `json:"class,omitzero"`
+	Deny                     []VoiceQosSource         `json:"deny,omitzero"`
+	EgressMaxBps             *int                     `json:"egress_max_bps,omitzero"`
+	MicMaxBitrateBps         *int                     `json:"mic_max_bitrate_bps,omitzero"`
+	Mode                     *VoiceQosMode            `json:"mode,omitzero"`
+	ResolutionTrust          *VoiceQosResolutionTrust `json:"resolution_trust,omitzero"`
+	RoomEgressBudgetBps      *int                     `json:"room_egress_budget_bps,omitzero"`
+	RoomIngressBudgetBps     *int                     `json:"room_ingress_budget_bps,omitzero"`
+	RoomVideoCeilingBps      *int                     `json:"room_video_ceiling_bps,omitzero"`
+	ScreenAudioMaxBitrateBps *int                     `json:"screen_audio_max_bitrate_bps,omitzero"`
+	ScreenMaxBitrateBps      *int                     `json:"screen_max_bitrate_bps,omitzero"`
+	ScreenMaxFramerate       *int                     `json:"screen_max_framerate,omitzero"`
+	ScreenMaxLayers          *int                     `json:"screen_max_layers,omitzero"`
+	ScreenMaxLongEdge        *int                     `json:"screen_max_long_edge,omitzero"`
+	ScreenMaxPixels          *int                     `json:"screen_max_pixels,omitzero"`
+}
+
+type VoiceQosRuleMode string
+
+// Values of VoiceQosRuleMode.
+const (
+	VoiceQosRuleModeEnforce VoiceQosRuleMode = "enforce"
+	VoiceQosRuleModeObserve VoiceQosRuleMode = "observe"
+)
+
+type VoiceQosRuleScope struct {
+	ID   rest.Nullable[rest.Snowflake] `json:"id,omitzero"`
+	Kind VoiceQosRuleScopeKind         `json:"kind"`
+}
+
+type VoiceQosRuleScopeKind string
+
+// Values of VoiceQosRuleScopeKind.
+const (
+	VoiceQosRuleScopeKindGlobal  VoiceQosRuleScopeKind = "global"
+	VoiceQosRuleScopeKindGuild   VoiceQosRuleScopeKind = "guild"
+	VoiceQosRuleScopeKindChannel VoiceQosRuleScopeKind = "channel"
+)
+
+type VoiceQosRuleSubject struct {
+	ID   rest.Nullable[rest.Snowflake] `json:"id,omitzero"`
+	Kind VoiceQosRuleSubjectKind       `json:"kind"`
+}
+
+type VoiceQosRuleSubjectKind string
+
+// Values of VoiceQosRuleSubjectKind.
+const (
+	VoiceQosRuleSubjectKindUser     VoiceQosRuleSubjectKind = "user"
+	VoiceQosRuleSubjectKindGuild    VoiceQosRuleSubjectKind = "guild"
+	VoiceQosRuleSubjectKindChannel  VoiceQosRuleSubjectKind = "channel"
+	VoiceQosRuleSubjectKindEveryone VoiceQosRuleSubjectKind = "everyone"
+)
+
+type VoiceQosSource string
+
+// Values of VoiceQosSource.
+const (
+	VoiceQosSourceScreen      VoiceQosSource = "screen"
+	VoiceQosSourceCamera      VoiceQosSource = "camera"
+	VoiceQosSourceMic         VoiceQosSource = "mic"
+	VoiceQosSourceScreenAudio VoiceQosSource = "screen_audio"
+)
+
+type VoiceQosSourceLimits struct {
+	MaxBitrateBps int `json:"max_bitrate_bps"`
+	MaxFramerate  int `json:"max_framerate"`
+	MaxLayers     int `json:"max_layers"`
+	MaxLongEdge   int `json:"max_long_edge"`
+	MaxPixels     int `json:"max_pixels"`
+}
+
+type VoiceQosSourceTelemetry struct {
+	AttestedOver bool                     `json:"attested_over"`
+	Cause        string                   `json:"cause,omitzero"`
+	Codec        string                   `json:"codec"`
+	HoldUntilMs  *int64                   `json:"hold_until_ms,omitzero"`
+	Layers       []VoiceQosLayerTelemetry `json:"layers"`
+	Level        VoiceQosLadderLevel      `json:"level"`
+	Limits       VoiceQosSourceLimits     `json:"limits"`
+	Observed     *VoiceQosObserved        `json:"observed,omitzero"`
+	Opaque       bool                     `json:"opaque"`
+	Premium      bool                     `json:"premium"`
+	Source       VoiceQosSource           `json:"source"`
+	Strikes      VoiceQosStrikes          `json:"strikes"`
+}
+
+type VoiceQosStoredEvent struct {
+	Applied  bool                `json:"applied"`
+	At       int64               `json:"at"`
+	From     VoiceQosLadderLevel `json:"from,omitzero"`
+	Kind     VoiceQosEventKind   `json:"kind"`
+	Limits   VoiceQosEventLimits `json:"limits"`
+	Measured VoiceQosMeasured    `json:"measured"`
+	Reason   VoiceQosReason      `json:"reason"`
+	Room     string              `json:"room"`
+	ScopeID  rest.Snowflake      `json:"scope_id"`
+	Seq      int                 `json:"seq"`
+	ServerID string              `json:"server_id"`
+	Source   VoiceQosEventSource `json:"source"`
+	To       VoiceQosLadderLevel `json:"to,omitzero"`
+	UserID   rest.Snowflake      `json:"user_id"`
+}
+
+type VoiceQosStrikes struct {
+	BlockedUntilMs *int64 `json:"blocked_until_ms,omitzero"`
+	ExpiresMs      int64  `json:"expires_ms"`
+	Pauses         int    `json:"pauses"`
+	Reports        int    `json:"reports"`
+	Revokes        int    `json:"revokes"`
+}
+
+type VoiceQosSummaryResponse struct {
+	ActiveRules     int            `json:"active_rules"`
+	DriftSessions   int            `json:"drift_sessions"`
+	FrozenNodes     int            `json:"frozen_nodes"`
+	LocalFreezes    int            `json:"local_freezes"`
+	NodesByMode     map[string]int `json:"nodes_by_mode"`
+	NodesOutOfStep  int            `json:"nodes_out_of_step"`
+	NodesReachable  int            `json:"nodes_reachable"`
+	NodesTotal      int            `json:"nodes_total"`
+	OutboxDepth     *int           `json:"outbox_depth,omitzero"`
+	SessionsByClass map[string]int `json:"sessions_by_class"`
+	SessionsByTier  map[string]int `json:"sessions_by_tier"`
+	SourcesByLevel  map[string]int `json:"sources_by_level"`
+}
+
+type VoiceQosTier string
+
+// Values of VoiceQosTier.
+const (
+	VoiceQosTierStandard  VoiceQosTier = "standard"
+	VoiceQosTierPremium   VoiceQosTier = "premium"
+	VoiceQosTierGuildPerk VoiceQosTier = "guild_perk"
+	VoiceQosTierStaff     VoiceQosTier = "staff"
+)
+
+type VoiceQosTraceCandidate struct {
+	Applied     bool           `json:"applied"`
+	Input       string         `json:"input"`
+	LimitRuleID string         `json:"limit_rule_id,omitzero"`
+	Note        string         `json:"note,omitzero"`
+	RuleID      rest.Snowflake `json:"rule_id,omitzero"`
+	Value       rest.Raw       `json:"value,omitzero"`
+}
+
+type VoiceQosTraceEntry struct {
+	Candidates []VoiceQosTraceCandidate `json:"candidates"`
+	Field      string                   `json:"field"`
+	Value      rest.Raw                 `json:"value,omitzero"`
+	Winner     string                   `json:"winner"`
+}
+
 type VoiceRegionAdminResponse struct {
 	ID                    string           `json:"id"`
 	AllowedGuildIDs       []rest.Snowflake `json:"allowed_guild_ids"`
@@ -4732,26 +6850,28 @@ type VoiceRegionAdminResponse struct {
 }
 
 type VoiceServerAdminResponse struct {
-	AllowedGuildIDs       []rest.Snowflake          `json:"allowed_guild_ids"`
-	AllowedUserIDs        []rest.Snowflake          `json:"allowed_user_ids"`
-	CreatedAt             string                    `json:"created_at,omitzero"`
-	Draining              bool                      `json:"draining"`
-	DuplicateAPIKey       bool                      `json:"duplicate_api_key"`
-	Endpoint              string                    `json:"endpoint"`
-	Health                VoiceServerHealthResponse `json:"health"`
-	InternalEndpoint      string                    `json:"internal_endpoint,omitzero"`
-	IsActive              bool                      `json:"is_active"`
-	Latitude              *float64                  `json:"latitude,omitzero"`
-	Longitude             *float64                  `json:"longitude,omitzero"`
-	Notes                 string                    `json:"notes,omitzero"`
-	PublicIpv4            string                    `json:"public_ipv4,omitzero"`
-	PublicIpv6            string                    `json:"public_ipv6,omitzero"`
-	RegionID              string                    `json:"region_id"`
-	RequiredGuildFeatures []string                  `json:"required_guild_features"`
-	ServerID              string                    `json:"server_id"`
-	SoftConnectionLimit   *int                      `json:"soft_connection_limit,omitzero"`
-	UpdatedAt             string                    `json:"updated_at,omitzero"`
-	VipOnly               bool                      `json:"vip_only"`
+	AllowedGuildIDs       []rest.Snowflake                   `json:"allowed_guild_ids"`
+	AllowedUserIDs        []rest.Snowflake                   `json:"allowed_user_ids"`
+	Backend               CreateVoiceJoinTokenRequestBackend `json:"backend"`
+	CreatedAt             string                             `json:"created_at,omitzero"`
+	Draining              bool                               `json:"draining"`
+	DuplicateAPIKey       bool                               `json:"duplicate_api_key"`
+	Endpoint              string                             `json:"endpoint"`
+	Health                VoiceServerHealthResponse          `json:"health"`
+	InternalEndpoint      string                             `json:"internal_endpoint,omitzero"`
+	IsActive              bool                               `json:"is_active"`
+	Latitude              *float64                           `json:"latitude,omitzero"`
+	Longitude             *float64                           `json:"longitude,omitzero"`
+	MediaOrigin           string                             `json:"media_origin,omitzero"`
+	Notes                 string                             `json:"notes,omitzero"`
+	PublicIpv4            string                             `json:"public_ipv4,omitzero"`
+	PublicIpv6            string                             `json:"public_ipv6,omitzero"`
+	RegionID              string                             `json:"region_id"`
+	RequiredGuildFeatures []string                           `json:"required_guild_features"`
+	ServerID              string                             `json:"server_id"`
+	SoftConnectionLimit   *int                               `json:"soft_connection_limit,omitzero"`
+	UpdatedAt             string                             `json:"updated_at,omitzero"`
+	VipOnly               bool                               `json:"vip_only"`
 }
 
 type VoiceServerHealthResponse struct {

@@ -1,209 +1,437 @@
 package fluxer
 
 import (
+	"cmp"
+	jsonv2 "encoding/json/v2"
 	"time"
 
 	"github.com/aethuel/fluxergo/rest"
 )
 
-// Ready is the data of the Ready event.
-type Ready struct {
-	User   User          `json:"user"`
-	Guilds []*ReadyGuild `json:"guilds"` // their data is in Client.Guilds
+// RawPacket is an event the way it comes from the gateway, the fields have the same names as there.
+type RawPacket struct {
+	Op int     `json:"op"`
+	T  string  `json:"t"` // the name, e.g. "MESSAGE_CREATE"
+	S  int64   `json:"s"` // its number within the session
+	D  RawJSON `json:"d"`
 }
 
-// ReadyGuild is a guild the bot is in.
-type ReadyGuild struct {
-	ID Snowflake `json:"id"`
+// GatewayRateLimit: the gateway rejected a command because it was sent too often.
+type GatewayRateLimit struct {
+	Opcode     int     `json:"opcode"`
+	RetryAfter float64 `json:"retry_after"` // seconds
+	Meta       struct {
+		GuildID Snowflake `json:"guild_id"`
+		Nonce   string    `json:"nonce"`
+	} `json:"meta"`
 }
 
-// ShardReady: a shard is connected and its guilds are loaded.
-type ShardReady struct {
-	Shard  int
-	Guilds int
+// --- Guilds ---
+
+// guildPayload is everything about a guild. Its settings are partly under "properties" and partly next to the rest.
+type guildPayload struct {
+	guild *Guild
+	data  guildData
 }
 
-// ShardDisconnect: a shard lost its connection. It reconnects on its own.
-type ShardDisconnect struct {
-	Shard int
-	Err   error
+func (p *guildPayload) read(c *Client, data []byte) error {
+	var props []byte
+	members(data, func(name, v []byte) {
+		if string(name) == "properties" {
+			props = v
+		}
+	})
+	p.guild = &Guild{}
+	err := jsonv2.Unmarshal(data, p.guild, c.REST.DecodeOptions())
+	if err == nil && props != nil {
+		err = jsonv2.Unmarshal(props, p.guild, c.REST.DecodeOptions())
+	}
+	if err == nil {
+		err = jsonv2.Unmarshal(data, &p.data, c.REST.DecodeOptions())
+	}
+	if err != nil {
+		return err
+	}
+	p.guild.bind(c)
+	p.data.bind(c, p.guild.ID)
+	if !c.cache.complete() {
+		p.guild.loaded = &p.data
+	}
+	return nil
 }
 
-// RawEvent is any gateway event, not yet decoded.
-type RawEvent struct {
-	Shard int
-	Type  string
-	Data  RawJSON
-}
-
-// GuildUser is a user in relation to a guild (leave, ban).
-type GuildUser struct {
-	GuildID Snowflake `json:"guild_id"`
-	User    User      `json:"user"`
-}
-
-// GuildRole is a new or changed role.
-type GuildRole struct {
-	GuildID Snowflake `json:"guild_id"`
-	Role    *Role     `json:"role"`
-}
-
-func (r *GuildRole) bind(c *Client) { r.Role.client, r.Role.GuildID = c, r.GuildID }
-
-// GuildRoles are several changed roles at once.
-type GuildRoles struct {
-	GuildID Snowflake `json:"guild_id"`
-	Roles   []*Role   `json:"roles"`
-}
-
-func (r *GuildRoles) bind(c *Client) {
-	for _, x := range r.Roles {
-		x.client, x.GuildID = c, r.GuildID
+func (d *guildData) bind(c *Client, guild Snowflake) {
+	for _, r := range d.Roles {
+		r.in(guild).bind(c)
+	}
+	for _, list := range [][]*Channel{d.Channels, d.Threads} {
+		for _, ch := range list {
+			ch.GuildID = guild
+			ch.bind(c)
+		}
+	}
+	for _, m := range d.Members {
+		m.GuildID = guild
+		m.bind(c)
+	}
+	for _, v := range d.VoiceStates {
+		v.GuildID = guild
+		v.bind(c)
+	}
+	for _, e := range d.Emojis {
+		e.GuildID = guild
+		e.bind(c)
+	}
+	for _, s := range d.Stickers {
+		s.GuildID = guild
+		s.bind(c)
+	}
+	for _, s := range d.Sounds {
+		s.GuildID = guild
+		s.bind(c)
+	}
+	for _, s := range d.StageInstances {
+		s.GuildID = guild
+		s.bind(c)
+	}
+	for _, p := range d.Presences {
+		p.GuildID = guild
+		p.bind(c)
 	}
 }
 
-// GuildRoleDelete is a deleted role.
-type GuildRoleDelete struct {
-	GuildID Snowflake `json:"guild_id"`
-	RoleID  Snowflake `json:"role_id"`
+// Nobody is listening while the guilds arrive at the start: what the cache does not keep is not even decoded.
+func (c *Client) loadGuild(data []byte) {
+	if c.cache.guildless() && !c.keepsUsers() {
+		return
+	}
+	if p, ok := decode[guildPayload](c, Events.GuildCreate.info, c.needed(data)); ok {
+		c.cache.load(p.guild, &p.data)
+	}
 }
 
-// GuildEmojis is the new state of all emojis.
+func (c *Client) needed(data []byte) []byte {
+	out := make([]byte, 1, len(data))
+	out[0] = '{'
+	ok := members(data, func(name, v []byte) {
+		keep := true
+		switch string(name) {
+		case "channels":
+			keep = c.cache.has(kindChannels)
+		case "threads":
+			keep = c.cache.has(kindThreads)
+		case "stage_instances":
+			keep = c.cache.has(kindStages)
+		case "roles":
+			keep = c.cache.has(kindRoles)
+		case "members": // bots only get themselves
+			keep = !c.cache.guildless() || c.keepsUsers()
+		case "voice_states":
+			keep = c.cache.has(kindVoiceStates)
+		case "emojis":
+			keep = c.cache.has(kindEmojis)
+		case "stickers":
+			keep = c.cache.has(kindStickers)
+		case "soundboard_sounds":
+			keep = c.cache.has(kindSounds)
+		case "presences":
+			keep = c.cache.has(kindPresences)
+		}
+		if keep {
+			if len(out) > 1 {
+				out = append(out, ',')
+			}
+			out = append(append(append(append(out, '"'), name...), '"', ':'), v...)
+		}
+	})
+	if !ok {
+		return data // decode reports the error
+	}
+	return append(out, '}')
+}
+
+// For the gateway, an outage looks like leaving and joining again. Like discord.js, the client tells them apart.
+func (c *Client) outage(ev *eventInfo, data []byte) *eventInfo {
+	if ev != Events.GuildCreate.info && ev != Events.GuildDelete.info {
+		return ev
+	}
+	var id Snowflake
+	down := false
+	members(data, func(name, v []byte) {
+		switch string(name) {
+		case "id":
+			id = Snowflake(unquote(v))
+		case "unavailable":
+			down = string(v) == "true"
+		}
+	})
+	c.cache.mu.Lock()
+	defer c.cache.mu.Unlock()
+	if ev == Events.GuildDelete.info && down {
+		if c.down == nil {
+			c.down = make(map[Snowflake]bool)
+		}
+		c.down[id] = true
+		return Events.GuildUnavailable.info
+	}
+	if ev == Events.GuildCreate.info && c.down[id] {
+		ev = Events.GuildAvailable.info
+	}
+	delete(c.down, id)
+	return ev
+}
+
+// GuildEmojis are all emojis of a guild after a change.
 type GuildEmojis struct {
-	GuildID Snowflake `json:"guild_id"`
-	Emojis  []Emoji   `json:"emojis"`
+	GuildID Snowflake               `json:"guild_id"`
+	Emojis  Collection[*GuildEmoji] `json:"emojis"`
 }
 
-// GuildStickers is the new state of all stickers.
-type GuildStickers struct {
-	GuildID  Snowflake `json:"guild_id"`
-	Stickers []Sticker `json:"stickers"`
-}
-
-// GuildMembersChunk is the answer to RequestMembers.
-type GuildMembersChunk struct {
-	GuildID    Snowflake `json:"guild_id"`
-	Members    []*Member `json:"members"`
-	ChunkIndex int       `json:"chunk_index"`
-	ChunkCount int       `json:"chunk_count"`
-	Nonce      string    `json:"nonce"`
-}
-
-func (g *GuildMembersChunk) bind(c *Client) {
-	for _, m := range g.Members {
-		m.client, m.GuildID = c, g.GuildID
+func (g *GuildEmojis) bind(c *Client) {
+	for _, e := range g.Emojis {
+		e.GuildID = g.GuildID
+		e.bind(c)
 	}
 }
 
-// AuditLogEntry is a new audit log entry.
-type AuditLogEntry struct {
-	rest.GuildAuditLogEntryResponse
-	GuildID Snowflake `json:"guild_id"`
-	User    *User     `json:"-"` // who did it; only from FetchAuditLog, otherwise nil: use UserID
-	Target  *User     `json:"-"` // who it happened to, if it was a person; same as above
+// GuildStickers are all stickers of a guild after a change.
+type GuildStickers struct {
+	GuildID  Snowflake            `json:"guild_id"`
+	Stickers Collection[*Sticker] `json:"stickers"`
 }
 
-// ChannelBulk are several changed channels at once.
-type ChannelBulk struct {
+func (g *GuildStickers) bind(c *Client) {
+	for _, s := range g.Stickers {
+		s.GuildID = g.GuildID
+		s.bind(c)
+	}
+}
+
+// GuildHealth: a guild is degraded or back to normal.
+type GuildHealth struct {
+	GuildID  Snowflake `json:"guild_id"`
+	Degraded bool      `json:"degraded"`
+}
+
+// GuildMembersChunk tells which part of the requested members this is.
+type GuildMembersChunk struct {
+	Index     int                   `json:"chunk_index"`
+	Count     int                   `json:"chunk_count"` // how many parts there are
+	NotFound  []Snowflake           `json:"not_found,omitzero"`
+	Presences Collection[*Presence] `json:"presences,omitzero"` // only if they were asked for
+	Nonce     string                `json:"nonce,omitzero"`
+}
+
+type membersData struct {
+	GuildMembersChunk
+	GuildID Snowflake                `json:"guild_id"`
+	Members Collection[*GuildMember] `json:"members"`
+}
+
+func (d *membersData) bind(c *Client) {
+	for _, m := range d.Members {
+		m.GuildID = d.GuildID
+		m.bind(c)
+	}
+	for _, p := range d.Presences {
+		p.GuildID = d.GuildID
+		p.bind(c)
+	}
+}
+
+type (
+	roleData struct {
+		GuildID Snowflake `json:"guild_id"`
+		Role    *Role     `json:"role"`
+	}
+	rolesData struct {
+		GuildID Snowflake `json:"guild_id"`
+		Roles   []*Role   `json:"roles"`
+	}
+	roleGone struct {
+		GuildID Snowflake `json:"guild_id"`
+		RoleID  Snowflake `json:"role_id"`
+	}
+)
+
+func (d *roleData) bind(c *Client) { d.Role.in(d.GuildID).bind(c) }
+
+func (d *rolesData) bind(c *Client) {
+	for _, r := range d.Roles {
+		r.in(d.GuildID).bind(c)
+	}
+}
+
+// --- Channels and threads ---
+
+type channelsData struct {
 	GuildID  Snowflake  `json:"guild_id"`
 	Channels []*Channel `json:"channels"`
 }
 
-func (b *ChannelBulk) bind(c *Client) {
-	for _, ch := range b.Channels {
-		ch.client = c
-		if ch.GuildID == "" {
-			ch.GuildID = b.GuildID
+func (d *channelsData) bind(c *Client) {
+	for _, ch := range d.Channels {
+		ch.GuildID = cmp.Or(ch.GuildID, d.GuildID)
+		ch.bind(c)
+	}
+}
+
+// place is where something happened.
+type place struct {
+	GuildID   Snowflake `json:"guild_id,omitzero"`
+	ChannelID Snowflake `json:"channel_id"`
+}
+
+func (p place) channel(c *Client) *Channel { return c.channel(p.ChannelID, p.GuildID) }
+
+type pinsData struct {
+	place
+	LastPin time.Time `json:"last_pin_timestamp,omitzero"`
+}
+
+type recipientData struct {
+	place
+	User *User `json:"user"`
+}
+
+// keep adds them to the channel or removes them.
+func (d *recipientData) keep(c *Client, added bool) {
+	c.cache.changeChannel(d.ChannelID, func(ch *Channel) {
+		if ch.Recipients = ch.Recipients.Filter(func(u *User) bool { return u.ID != d.User.ID }); added {
+			ch.Recipients = append(ch.Recipients, d.User)
+		}
+	})
+}
+
+func (d *recipientData) bind(c *Client) {
+	d.User = c.adopt(d.User)
+}
+
+type threadsData struct {
+	GuildID    Snowflake       `json:"guild_id"`
+	ChannelIDs []Snowflake     `json:"channel_ids"` // the threads of these channels are complete, nil: of all
+	Threads    []*Channel      `json:"threads"`
+	Members    []*ThreadMember `json:"members"` // the own memberships
+}
+
+func (d *threadsData) bind(c *Client) {
+	for _, t := range d.Threads {
+		t.GuildID = d.GuildID
+		t.bind(c)
+		for _, m := range d.Members {
+			if m.ThreadID == t.ID {
+				t.OwnMember = m.in(t)
+			}
 		}
 	}
 }
 
-// ChannelPins: the pinned messages changed.
-type ChannelPins struct {
-	GuildID          Snowflake  `json:"guild_id"`
-	ChannelID        Snowflake  `json:"channel_id"`
-	LastPinTimestamp *time.Time `json:"last_pin_timestamp"`
-}
-
-// ChannelRecipient: someone joined or left a group chat.
-type ChannelRecipient struct {
-	ChannelID Snowflake `json:"channel_id"`
-	User      User      `json:"user"`
-}
-
-// ThreadMember is a member of a thread.
-type ThreadMember struct {
-	rest.ThreadMemberResponse
-	GuildID  Snowflake       `json:"guild_id"`
-	Presence *PresenceUpdate `json:"presence"`
-}
-
-// ThreadListSync lists the active threads the bot can see.
-type ThreadListSync struct {
-	GuildID Snowflake       `json:"guild_id"`
-	Threads []*Channel      `json:"threads"`
-	Members []*ThreadMember `json:"members"`
-}
-
-func (s *ThreadListSync) bind(c *Client) {
-	for _, t := range s.Threads {
-		t.client, t.GuildID = c, s.GuildID
-	}
-}
-
-// ThreadMembersUpdate: someone joined or left a thread.
-type ThreadMembersUpdate struct {
-	ThreadID         Snowflake       `json:"id"`
+type threadMembersData struct {
+	ID               Snowflake       `json:"id"`
 	GuildID          Snowflake       `json:"guild_id"`
 	MemberCount      int             `json:"member_count"`
 	AddedMembers     []*ThreadMember `json:"added_members"`
 	RemovedMemberIDs []Snowflake     `json:"removed_member_ids"`
 }
 
-// MessageDelete is the data of a deleted message.
-type MessageDelete struct {
-	ID        Snowflake `json:"id"`
-	ChannelID Snowflake `json:"channel_id"`
-	GuildID   Snowflake `json:"guild_id"`
-	AuthorID  Snowflake `json:"author_id"`
-	Content   string    `json:"content"`
-	Member    *Member   `json:"member"`
+func (d *threadMembersData) added(c *Client) Collection[*ThreadMember] {
+	thread := c.channel(d.ID, d.GuildID)
+	for _, m := range d.AddedMembers {
+		m.in(thread)
+	}
+	return d.AddedMembers
 }
 
-// MessageBulkDelete are several deleted messages.
-type MessageBulkDelete struct {
-	ChannelID Snowflake   `json:"channel_id"`
-	GuildID   Snowflake   `json:"guild_id"`
-	IDs       []Snowflake `json:"ids"`
+func (d *threadMembersData) removed(c *Client) (out Collection[*ThreadMember]) {
+	thread := c.channel(d.ID, d.GuildID)
+	for _, id := range d.RemovedMemberIDs {
+		old := thread.Members.Cache.Get(id)
+		if old == nil {
+			old = (&ThreadMember{ID: id}).in(thread)
+		}
+		out = append(out, old)
+	}
+	return out
 }
 
-// Reaction: a reaction was added or removed. For the RemoveAll and
-// RemoveEmoji events, UserID (and Emoji) stay empty.
-type Reaction struct {
-	UserID    Snowflake `json:"user_id"`
-	ChannelID Snowflake `json:"channel_id"`
-	MessageID Snowflake `json:"message_id"`
-	GuildID   Snowflake `json:"guild_id"`
-	Emoji     struct {
-		ID       Snowflake `json:"id"` // empty for Unicode emojis
-		Name     string    `json:"name"`
-		Animated bool      `json:"animated"`
-	} `json:"emoji"`
-	Member *Member `json:"member"`
+// --- Messages ---
+
+type messageGone struct {
+	place
+	ID       Snowflake    `json:"id"`
+	AuthorID Snowflake    `json:"author_id,omitzero"`
+	Content  string       `json:"content,omitzero"`
+	Member   *GuildMember `json:"member,omitzero"`
 }
 
-func (r *Reaction) bind(c *Client) {
-	if r.Member != nil {
-		r.Member.client, r.Member.GuildID = c, r.GuildID
+// message is the deleted message, or what Fluxer tells about it if the client has not seen it.
+func (d *messageGone) message(c *Client) *Message {
+	m := c.message(d.ID, d.ChannelID, d.GuildID)
+	if m.partial {
+		m.Content, m.Member = d.Content, d.Member
+		if m.Author = c.user(d.AuthorID); d.Member != nil {
+			d.Member.GuildID = d.GuildID
+			d.Member.bind(c)
+		}
+	}
+	return m
+}
+
+type messagesGone struct {
+	place
+	IDs []Snowflake `json:"ids"`
+}
+
+func (d *messagesGone) messages(c *Client) (out Collection[*Message]) {
+	for _, id := range d.IDs {
+		out = append(out, c.message(id, d.ChannelID, d.GuildID))
+	}
+	return out
+}
+
+type reactionData struct {
+	place
+	MessageID Snowflake    `json:"message_id"`
+	UserID    Snowflake    `json:"user_id,omitzero"`
+	Emoji     *Emoji       `json:"emoji,omitzero"` // nil if all are gone
+	Member    *GuildMember `json:"member,omitzero"`
+}
+
+func (d *reactionData) bind(c *Client) {
+	if e := d.Emoji; e != nil {
+		e.client = c
+		e.Animated = e.Animated || e.ID != "" && c.moves(e.ID, d) // the server only says it for the first reaction
+	}
+	if d.Member != nil {
+		d.Member.GuildID = d.GuildID
+		d.Member.bind(c)
 	}
 }
 
-// PollVote: a vote was added or withdrawn.
-type PollVote struct {
-	UserID    Snowflake `json:"user_id"`
-	ChannelID Snowflake `json:"channel_id"`
+// moves looks up whether an emoji is animated.
+func (c *Client) moves(id Snowflake, d *reactionData) bool {
+	if m := c.cache.messages.get(d.ChannelID, d.MessageID); m != nil {
+		if r := m.Reactions.Cache.Get(id); r != nil {
+			return r.Emoji.Animated
+		}
+	}
+	if e := c.cache.read(d.GuildID, func(g *guildCache) *GuildEmoji { return g.emojis.get(id) }); e != nil {
+		return e.Animated
+	}
+	return false
+}
+
+func (d *reactionData) user(c *Client) *User {
+	if d.Member != nil && d.Member.User != nil {
+		return d.Member.User
+	}
+	return c.user(d.UserID)
+}
+
+type voteData struct {
+	place
 	MessageID Snowflake `json:"message_id"`
-	GuildID   Snowflake `json:"guild_id"`
+	UserID    Snowflake `json:"user_id"`
 	AnswerID  int       `json:"answer_id"`
 }
 
@@ -222,110 +450,69 @@ type MessageAck struct {
 	MentionCount int       `json:"mention_count"`
 	Manual       bool      `json:"manual"`
 	Version      string    `json:"version"`
+	Flags        int       `json:"flags"` // of threads and forums
 }
 
-// Typing: someone is typing.
+// Typing is somebody who has started to write.
 type Typing struct {
-	ChannelID Snowflake `json:"channel_id"`
-	GuildID   Snowflake `json:"guild_id"`
-	UserID    Snowflake `json:"user_id"`
-	Timestamp int64     `json:"timestamp"`
-	Member    *Member   `json:"member"`
+	GuildID   Snowflake
+	StartedAt time.Time
+	User      *User
+	Member    *GuildMember // nil in direct messages, or if the client does not know them
+	Channel   *Channel
 }
 
-func (t *Typing) bind(c *Client) {
+// Guild is the guild, nil in direct messages.
+func (t *Typing) Guild() *Guild { return t.Channel.client.guild(t.GuildID) }
+
+// InGuild reports whether it is in a guild and not in direct messages.
+func (t *Typing) InGuild() bool { return t.GuildID != "" }
+
+type typingData struct {
+	place
+	UserID    Snowflake    `json:"user_id"`
+	Timestamp int64        `json:"timestamp"` // seconds
+	Member    *GuildMember `json:"member,omitzero"`
+}
+
+func (d *typingData) bind(c *Client) {
+	if d.Member != nil {
+		d.Member.GuildID = d.GuildID
+		d.Member.bind(c)
+	}
+}
+
+func typingOf(c *Client, d *typingData) *Typing {
+	t := &Typing{GuildID: d.GuildID, StartedAt: time.Unix(d.Timestamp, 0), Member: d.Member, Channel: d.channel(c)}
+	if t.Member == nil && d.GuildID != "" {
+		t.Member = c.cache.member(d.GuildID, d.UserID)
+	}
 	if t.Member != nil {
-		t.Member.client, t.Member.GuildID = c, t.GuildID
+		t.User = t.Member.User
 	}
-}
-
-// WebhooksUpdate: the webhooks of a channel changed.
-type WebhooksUpdate struct {
-	GuildID   Snowflake `json:"guild_id"`
-	ChannelID Snowflake `json:"channel_id"`
-}
-
-// Invite is a new invite.
-type Invite struct {
-	rest.InviteMetadataResponse
-	GuildID Snowflake `json:"guild_id"`
-	Channel *Channel  `json:"channel"`
-}
-
-func (i *Invite) bind(c *Client) {
-	if i.Channel != nil {
-		i.Channel.client, i.Channel.GuildID = c, i.GuildID
+	if t.User == nil {
+		t.User = c.user(d.UserID)
 	}
+	return t
 }
 
-// InviteDelete is a deleted invite.
-type InviteDelete struct {
-	Code      string    `json:"code"`
-	GuildID   Snowflake `json:"guild_id"`
-	ChannelID Snowflake `json:"channel_id"`
-}
-
-// PresenceUpdate is the online status of a user. The server only sends it to
-// user accounts, not to bots.
-type PresenceUpdate struct {
-	GuildID      Snowflake     `json:"guild_id"`
-	User         User          `json:"user"`
-	Status       Status        `json:"status"`
-	AFK          bool          `json:"afk"`
-	Mobile       bool          `json:"mobile"`
-	CustomStatus *CustomStatus `json:"custom_status"`
-}
-
-// CustomStatus is the status text of a user.
-type CustomStatus struct {
-	Text          string     `json:"text"`
-	EmojiID       Snowflake  `json:"emoji_id"`
-	EmojiName     string     `json:"emoji_name"`
-	EmojiAnimated bool       `json:"emoji_animated"`
-	ExpiresAt     *time.Time `json:"expires_at"`
-}
-
-// VoiceState tells which voice channel someone is in (empty ChannelID: none).
-type VoiceState struct {
-	GuildID      Snowflake  `json:"guild_id"`
-	ChannelID    Snowflake  `json:"channel_id"`
-	UserID       Snowflake  `json:"user_id"`
-	ConnectionID string     `json:"connection_id"`
-	SessionID    string     `json:"session_id"`
-	Member       *Member    `json:"member"`
-	Mute         bool       `json:"mute"`
-	Deaf         bool       `json:"deaf"`
-	SelfMute     bool       `json:"self_mute"`
-	SelfDeaf     bool       `json:"self_deaf"`
-	SelfVideo    bool       `json:"self_video"`
-	SelfStream   bool       `json:"self_stream"`
-	Mobile       bool       `json:"is_mobile"`
-	E2EECapable  bool       `json:"e2ee_capable"`
-	P2P          bool       `json:"p2p"`
-	Viewing      []string   `json:"viewer_stream_keys"` // streams someone is currently watching
-	Version      int        `json:"version"`
-	Suppress     bool       `json:"suppress"` // on a stage: listener only
-	RequestSpeak *time.Time `json:"request_to_speak_timestamp"`
-}
-
-func (v *VoiceState) bind(c *Client) {
-	if v.Member != nil {
-		v.Member.client, v.Member.GuildID = c, v.GuildID
-	}
-}
+// --- Voice ---
 
 // VoiceServer holds the credentials for the voice server (LiveKit).
 type VoiceServer struct {
-	GuildID      Snowflake   `json:"guild_id"`
-	ChannelID    Snowflake   `json:"channel_id"`
-	ConnectionID string      `json:"connection_id"`
-	Endpoint     string      `json:"endpoint"`
-	Room         string      `json:"room"`
-	Token        string      `json:"token"`
-	Shard        RawJSON     `json:"shard"`       // large stages only
-	E2EEKey      string      `json:"e2ee_key"`    // set if the channel is encrypted
-	P2P          bool        `json:"p2p"`         // direct connection without a voice server
-	ICEServers   []ICEServer `json:"ice_servers"` // only with P2P
+	GuildID       Snowflake   `json:"guild_id"`
+	ChannelID     Snowflake   `json:"channel_id"`
+	ConnectionID  string      `json:"connection_id"`
+	Endpoint      string      `json:"endpoint"`
+	Room          string      `json:"room"`
+	Token         string      `json:"token"`
+	Shard         RawJSON     `json:"shard"`        // large stages only
+	E2EEKey       string      `json:"e2ee_key"`     // set if the channel is encrypted
+	P2P           bool        `json:"p2p"`          // direct connection without a voice server
+	FluxerVoice   bool        `json:"fluxer_voice"` // Fluxer's new voice server, never for bots
+	RegionID      string      `json:"region_id"`    // only with FluxerVoice, the next one too
+	NativeDesktop bool        `json:"native_desktop"`
+	ICEServers    []ICEServer `json:"ice_servers"` // only with P2P
 }
 
 // ICEServer helps two peers find each other directly (STUN or TURN).
@@ -345,8 +532,7 @@ type StageCounts struct {
 	VideoEnabled  bool      `json:"video_enabled"`
 }
 
-// Relationship is a friendship, request or block of a user account.
-type Relationship = rest.RelationshipResponse
+// --- User accounts ---
 
 // ObjectID only holds the ID of a removed object.
 type ObjectID struct {
@@ -366,13 +552,3 @@ type UserNote struct {
 
 // Account is the own account, with the data only its owner can see.
 type Account = rest.UserPrivateResponse
-
-// GatewayRateLimit: the gateway rejected a command because it was sent too often.
-type GatewayRateLimit struct {
-	Opcode     int     `json:"opcode"`
-	RetryAfter float64 `json:"retry_after"` // seconds
-	Meta       struct {
-		GuildID Snowflake `json:"guild_id"`
-		Nonce   string    `json:"nonce"`
-	} `json:"meta"`
-}

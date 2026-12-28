@@ -8,6 +8,7 @@
 *.md
 !/README.md
 !/wiki/*.md
+!/cmd/create-fluxer-bot/template/README.md
 
 # Build and test output
 *.test

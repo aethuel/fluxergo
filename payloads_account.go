@@ -1,6 +1,8 @@
 package fluxer
 
 import (
+	jsonv2 "encoding/json/v2"
+	"fmt"
 	"time"
 
 	"github.com/aethuel/fluxergo/rest"
@@ -78,15 +80,20 @@ type MemberListItem struct {
 
 // ListedMember is a member with their online status.
 type ListedMember struct {
-	Member
-	Presence *PresenceUpdate `json:"presence"`
+	GuildMember
+	Status *Presence `json:"presence"`
 }
 
 func (l *GuildMemberList) bind(c *Client) {
 	for _, op := range l.Ops {
 		for _, i := range op.Items {
 			if i.Member != nil {
-				i.Member.client, i.Member.GuildID = c, l.GuildID
+				i.Member.GuildID = l.GuildID
+				i.Member.bind(c)
+				if p := i.Member.Status; p != nil {
+					p.GuildID = l.GuildID
+					p.bind(c)
+				}
 			}
 		}
 	}
@@ -94,22 +101,15 @@ func (l *GuildMemberList) bind(c *Client) {
 
 // ThreadMemberList are the members of a thread, see Subscribe.
 type ThreadMemberList struct {
-	GuildID  Snowflake `json:"guild_id"`
-	ThreadID Snowflake `json:"thread_id"`
-	Members  []struct {
-		UserID        Snowflake       `json:"user_id"`
-		JoinTimestamp time.Time       `json:"join_timestamp"`
-		Flags         int             `json:"flags"`
-		Member        *Member         `json:"member"`
-		Presence      *PresenceUpdate `json:"presence"`
-	} `json:"members"`
+	GuildID  Snowflake                 `json:"guild_id"`
+	ThreadID Snowflake                 `json:"thread_id"`
+	Members  Collection[*ThreadMember] `json:"members"`
 }
 
 func (l *ThreadMemberList) bind(c *Client) {
 	for _, m := range l.Members {
-		if m.Member != nil {
-			m.Member.client, m.Member.GuildID = c, l.GuildID
-		}
+		m.ThreadID, m.GuildID = l.ThreadID, l.GuildID
+		m.bind(c)
 	}
 }
 
@@ -137,14 +137,14 @@ type StageAudienceList struct {
 
 // StageListener is a listener on a stage.
 type StageListener struct {
-	UserID       Snowflake  `json:"user_id"`
-	ConnectionID string     `json:"connection_id"`
-	User         User       `json:"user"`
-	Nick         string     `json:"nick"`
-	Avatar       string     `json:"avatar"`
-	Moderator    bool       `json:"moderator"`
-	Suppress     bool       `json:"suppress"`
-	RequestSpeak *time.Time `json:"request_to_speak_timestamp"`
+	UserID       Snowflake `json:"user_id"`
+	ConnectionID string    `json:"connection_id"`
+	User         *User     `json:"user"`
+	Nick         string    `json:"nick"`
+	Avatar       string    `json:"avatar"`
+	Moderator    bool      `json:"moderator"`
+	Suppress     bool      `json:"suppress"`
+	RequestSpeak time.Time `json:"request_to_speak_timestamp,omitzero"`
 }
 
 // VoiceStates are all voice states of a channel at once.
@@ -173,8 +173,10 @@ type Call struct {
 	Region      string        `json:"region"`
 	Ringing     []Snowflake   `json:"ringing"` // for whom it is still ringing
 	Recipients  []Snowflake   `json:"recipients"`
-	VoiceStates []*VoiceState `json:"voice_states"`
+	VoiceStates []*VoiceState `json:"voice_states"` // who is talking
 	CreatedAt   int64         `json:"created_at"`
+
+	client *Client
 }
 
 // CallDelete: the call has ended.
@@ -195,6 +197,13 @@ type VoiceSignal struct {
 
 // --- Bundled events ---
 
+func (v *VoiceStates) bind(c *Client) {
+	for _, s := range v.VoiceStates {
+		s.GuildID = v.GuildID
+		s.bind(c)
+	}
+}
+
 // PassiveUpdates sums up what happened in a guild the account is not currently
 // looking at.
 type PassiveUpdates struct {
@@ -204,26 +213,42 @@ type PassiveUpdates struct {
 	StageCounts []StageCounts           `json:"stage_counts"`
 }
 
-// GuildHealth: a guild is degraded or back to normal.
-type GuildHealth struct {
-	GuildID  Snowflake `json:"guild_id"`
-	Degraded bool      `json:"degraded"`
+// Stream is a shared screen on Fluxer's new voice server. Bots cannot join that one. An app asks for it with the gateway commands
+// 18 to 22, see WebSocketShard.Send.
+type Stream struct {
+	Key          string      `json:"stream_key"` // guild:<guild>:<channel>:<user>, or call:<channel>:<user>
+	RTCServerID  Snowflake   `json:"rtc_server_id,omitzero"`
+	RTCChannelID Snowflake   `json:"rtc_channel_id,omitzero"`
+	Region       string      `json:"region"`
+	ViewerIDs    []Snowflake `json:"viewer_ids"`
+	Paused       bool        `json:"paused"`
 }
 
-// ReactionAddMany are several new reactions to a message. The server only bundles
-// them for connections that ask for it; fluxergo does not.
+// StreamDelete: a stream is over, or the command was refused.
+type StreamDelete struct {
+	Key         string `json:"stream_key"`
+	Reason      string `json:"reason"`
+	Unavailable bool   `json:"unavailable,omitzero"` // because of an outage
+}
+
+// StreamServer says where a stream runs. Without an Endpoint the server is gone.
+type StreamServer struct {
+	Key      string    `json:"stream_key"`
+	GuildID  Snowflake `json:"guild_id"`
+	Token    string    `json:"token"`
+	Endpoint string    `json:"endpoint"`
+}
+
+// ReactionAddMany are several new reactions to a message. The server only bundles them with
+// GatewayIdentifyFlags.DebounceMessageReactions.
 type ReactionAddMany struct {
 	ChannelID Snowflake `json:"channel_id"`
 	MessageID Snowflake `json:"message_id"`
 	GuildID   Snowflake `json:"guild_id"`
 	Reactions []struct {
-		UserID Snowflake `json:"user_id"`
-		Emoji  struct {
-			ID       Snowflake `json:"id"`
-			Name     string    `json:"name"`
-			Animated bool      `json:"animated"`
-		} `json:"emoji"`
-		Member *Member `json:"member"`
+		UserID Snowflake    `json:"user_id"`
+		Emoji  *Emoji       `json:"emoji"`
+		Member *GuildMember `json:"member"`
 	} `json:"reactions"`
 }
 
@@ -259,12 +284,55 @@ type UserConnections struct {
 	Connections []rest.ConnectionResponse `json:"connections"`
 }
 
+// AccountState is what a user account gets to know when it signs in, so that an app can show everything right away. Afterwards
+// the events say what changes: RelationshipAdd, MessageAck, UserSettingsUpdate and so on.
+type AccountState struct {
+	Friends       Collection[*Friend]              `json:"relationships"` // also requests and blocked users
+	Presences     []*Presence                      `json:"presences"`     // of friends
+	ReadStates    []rest.ReadStateResponse         `json:"read_states"`   // up to where each channel was read
+	Settings      rest.UserSettingsResponse        `json:"user_settings"`
+	GuildSettings []rest.UserGuildSettingsResponse `json:"user_guild_settings"` // what is muted
+	Notes         map[Snowflake]string             `json:"notes"`               // the account's own notes about others
+	PinnedDMs     []Snowflake                      `json:"pinned_dms"`
+	Sessions      []Session                        `json:"sessions"` // where the account is online right now
+	Users         Collection[*User]                `json:"users"`    // everybody who occurs in it
+
+	SessionID       string               `json:"session_id"`
+	Regions         []VoiceRegion        `json:"rtc_regions"`        // where voice servers are, the nearest first
+	CountryCode     string               `json:"country_code"`       // where the account seems to be
+	GeoCountry      string               `json:"geoip_country_code"` // the same, empty if it is not known
+	Latitude        string               `json:"latitude"`
+	Longitude       string               `json:"longitude"`
+	Passkeys        []WebAuthnCredential `json:"webauthn_credentials"`
+	Favorites       *FavoritesState      `json:"favorites"` // only with GatewayIdentifyFlags.Favorites, then Memes is empty
+	Memes           []FavoriteMeme       `json:"favorite_memes"`
+	AuthSessionHash string               `json:"auth_session_id_hash"`     // see AuthSessionChange
+	StaticSessionID string               `json:"static_client_session_id"` // for the keys of Fluxer's new voice server
+}
+
+func (c *Client) accountState(data []byte) *AccountState {
+	a := &AccountState{}
+	if err := jsonv2.Unmarshal(data, a, c.REST.DecodeOptions()); err != nil { // what was read so far is still useful
+		c.report(fmt.Errorf("fluxer: read the account: %w", err))
+	}
+	a.Users = c.known(a.Users)
+	for _, p := range a.Presences {
+		p.bind(c)
+	}
+	for _, f := range a.Friends {
+		if f.bind(c); f.User == nil {
+			f.User = a.Users.Get(f.ID)
+		}
+	}
+	return a
+}
+
 // Session is an open connection of the account ("all" sums up all of them).
 type Session struct {
-	SessionID string `json:"session_id"`
-	Status    Status `json:"status"`
-	AFK       bool   `json:"afk"`
-	Mobile    bool   `json:"mobile"`
+	SessionID string         `json:"session_id"`
+	Status    PresenceStatus `json:"status"`
+	AFK       bool           `json:"afk"`
+	Mobile    bool           `json:"mobile"`
 }
 
 // AuthSessionChange: the login was renewed, for example after a password change.

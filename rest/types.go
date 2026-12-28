@@ -25,6 +25,11 @@ func (s *Snowflake) UnmarshalJSONFrom(d *jsontext.Decoder) error {
 // 2015-01-01 in milliseconds
 const fluxerEpoch = 1420070400000
 
+// SnowflakeAt is the smallest ID something could have got at this time, to ask for everything before or after it.
+func SnowflakeAt(t time.Time) Snowflake {
+	return Snowflake(strconv.FormatInt(max(t.UnixMilli()-fluxerEpoch, 0)<<22, 10))
+}
+
 // Time is when the ID was created.
 func (s Snowflake) Time() time.Time {
 	n, err := strconv.ParseUint(string(s), 10, 64)

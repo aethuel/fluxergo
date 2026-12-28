@@ -8,7 +8,35 @@ import (
 	"strconv"
 )
 
-var opAddAdminGuildMember = rest.Operation{ID: "add_admin_guild_member", Method: "PUT", Route: "/admin/guilds/{guild_id}/members/{user_id}"}
+var opAbortAdminVoiceOpsCanary = rest.Operation{ID: "abort_admin_voice_ops_canary", Method: "POST", Route: "/admin/voice/ops/canary/abort"}
+
+// AbortAdminVoiceOpsCanary: POST /admin/voice/ops/canary/abort · Auth: Admin
+func (c *Client) AbortAdminVoiceOpsCanary(ctx context.Context) (*AdminVoiceOpsCanaryResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/canary/abort")
+	var out AdminVoiceOpsCanaryResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opAbortAdminVoiceOpsCanary, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opActAdminVoiceQosLiveUser = rest.Operation{ID: "act_admin_voice_qos_live_user", Method: "POST", Route: "/admin/voice/qos/live/users/{user_id}/actions"}
+
+// ActAdminVoiceQosLiveUser: POST /admin/voice/qos/live/users/{user_id}/actions · Auth: Admin
+func (c *Client) ActAdminVoiceQosLiveUser(ctx context.Context, userID rest.Snowflake, body *VoiceQosLiveActionRequest) (*VoiceQosLiveActionResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/live/users/")
+	p.Arg(string(userID))
+	p.Lit("/actions")
+	var out VoiceQosLiveActionResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opActAdminVoiceQosLiveUser, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opAddAdminGuildMember = rest.Operation{ID: "add_admin_guild_member", Method: "PUT", Route: "/admin/guilds/{guild_id}/members/{user_id}", Major: "guild_id"}
 
 // AddAdminGuildMember: PUT /admin/guilds/{guild_id}/members/{user_id} · Auth: Admin
 func (c *Client) AddAdminGuildMember(ctx context.Context, guildID rest.Snowflake, userID rest.Snowflake, params *AddAdminGuildMemberParams) (*SuccessResponse, error) {
@@ -57,7 +85,7 @@ func (c *Client) AnnotateAdminReport(ctx context.Context, reportID rest.Snowflak
 	return &out, nil
 }
 
-var opBanAdminGuildMember = rest.Operation{ID: "ban_admin_guild_member", Method: "PUT", Route: "/admin/guilds/{guild_id}/bans/{user_id}"}
+var opBanAdminGuildMember = rest.Operation{ID: "ban_admin_guild_member", Method: "PUT", Route: "/admin/guilds/{guild_id}/bans/{user_id}", Major: "guild_id"}
 
 // BanAdminGuildMember: PUT /admin/guilds/{guild_id}/bans/{user_id} · Auth: Admin
 func (c *Client) BanAdminGuildMember(ctx context.Context, guildID rest.Snowflake, userID rest.Snowflake, body *BanGuildMemberBody) error {
@@ -168,6 +196,34 @@ func (c *Client) CancelAdminUserMessageDeletion(ctx context.Context, userID rest
 	return &out, nil
 }
 
+var opCancelAdminVoiceOpsJob = rest.Operation{ID: "cancel_admin_voice_ops_job", Method: "POST", Route: "/admin/voice/ops/jobs/{job_id}/cancel"}
+
+// CancelAdminVoiceOpsJob: POST /admin/voice/ops/jobs/{job_id}/cancel · Auth: Admin
+func (c *Client) CancelAdminVoiceOpsJob(ctx context.Context, jobID rest.Snowflake, body *AdminVoiceOpsCancelRequest) (*AdminVoiceOpsJobResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/jobs/")
+	p.Arg(string(jobID))
+	p.Lit("/cancel")
+	var out AdminVoiceOpsJobResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opCancelAdminVoiceOpsJob, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opChangeAdminInstanceTagStyle = rest.Operation{ID: "change_admin_instance_tag_style", Method: "POST", Route: "/admin/instance/tag-style"}
+
+// ChangeAdminInstanceTagStyle: POST /admin/instance/tag-style · Auth: Admin
+func (c *Client) ChangeAdminInstanceTagStyle(ctx context.Context, body *TagStyleChangeRequest) (*TagStyleChangeResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/instance/tag-style")
+	var out TagStyleChangeResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opChangeAdminInstanceTagStyle, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 var opClaimAdminReportReview = rest.Operation{ID: "claim_admin_report_review", Method: "POST", Route: "/admin/reports/{report_id}/review-claim"}
 
 // ClaimAdminReportReview: POST /admin/reports/{report_id}/review-claim · Auth: Admin
@@ -183,7 +239,7 @@ func (c *Client) ClaimAdminReportReview(ctx context.Context, reportID rest.Snowf
 	return &out, nil
 }
 
-var opClearAdminGuildMemberProfileFields = rest.Operation{ID: "clear_admin_guild_member_profile_fields", Method: "DELETE", Route: "/admin/guilds/{guild_id}/members/{user_id}/profile-fields"}
+var opClearAdminGuildMemberProfileFields = rest.Operation{ID: "clear_admin_guild_member_profile_fields", Method: "DELETE", Route: "/admin/guilds/{guild_id}/members/{user_id}/profile-fields", Major: "guild_id"}
 
 // ClearAdminGuildMemberProfileFields: DELETE /admin/guilds/{guild_id}/members/{user_id}/profile-fields · Auth: Admin
 func (c *Client) ClearAdminGuildMemberProfileFields(ctx context.Context, guildID rest.Snowflake, userID rest.Snowflake, body *AdminGuildMemberClearFieldsRequest) error {
@@ -196,7 +252,7 @@ func (c *Client) ClearAdminGuildMemberProfileFields(ctx context.Context, guildID
 	return c.Do(ctx, &rest.Request{Op: &opClearAdminGuildMemberProfileFields, Path: p.String(), Major: string(guildID), Body: body})
 }
 
-var opClearAdminGuildRoleIcon = rest.Operation{ID: "clear_admin_guild_role_icon", Method: "DELETE", Route: "/admin/guilds/{guild_id}/roles/{role_id}/icon"}
+var opClearAdminGuildRoleIcon = rest.Operation{ID: "clear_admin_guild_role_icon", Method: "DELETE", Route: "/admin/guilds/{guild_id}/roles/{role_id}/icon", Major: "guild_id"}
 
 // ClearAdminGuildRoleIcon: DELETE /admin/guilds/{guild_id}/roles/{role_id}/icon · Auth: Admin
 func (c *Client) ClearAdminGuildRoleIcon(ctx context.Context, guildID rest.Snowflake, roleID rest.Snowflake) error {
@@ -219,6 +275,21 @@ func (c *Client) ClearAdminUserCustomStatus(ctx context.Context, userID rest.Sno
 	p.Lit("/custom-status")
 	var out AdminUserCustomStatusClearResponse
 	if err := c.Do(ctx, &rest.Request{Op: &opClearAdminUserCustomStatus, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opClearAdminUserEmailBounce = rest.Operation{ID: "clear_admin_user_email_bounce", Method: "DELETE", Route: "/admin/users/{user_id}/email-bounce"}
+
+// ClearAdminUserEmailBounce: DELETE /admin/users/{user_id}/email-bounce · Auth: Admin
+func (c *Client) ClearAdminUserEmailBounce(ctx context.Context, userID rest.Snowflake) (*UserMutationResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/users/")
+	p.Arg(string(userID))
+	p.Lit("/email-bounce")
+	var out UserMutationResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opClearAdminUserEmailBounce, Path: p.String(), Out: &out}); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -333,7 +404,7 @@ func (c *Client) CreateAdminGiftCodes(ctx context.Context, body *GenerateGiftCod
 	return &out, nil
 }
 
-var opCreateAdminGuildArchive = rest.Operation{ID: "create_admin_guild_archive", Method: "POST", Route: "/admin/guilds/{guild_id}/archives"}
+var opCreateAdminGuildArchive = rest.Operation{ID: "create_admin_guild_archive", Method: "POST", Route: "/admin/guilds/{guild_id}/archives", Major: "guild_id"}
 
 // CreateAdminGuildArchive: POST /admin/guilds/{guild_id}/archives · Auth: Admin
 func (c *Client) CreateAdminGuildArchive(ctx context.Context, guildID rest.Snowflake, body *AdminArchiveCreateRequest) (*AdminArchiveResponse, error) {
@@ -348,7 +419,7 @@ func (c *Client) CreateAdminGuildArchive(ctx context.Context, guildID rest.Snowf
 	return &out, nil
 }
 
-var opCreateAdminGuildReload = rest.Operation{ID: "create_admin_guild_reload", Method: "POST", Route: "/admin/guilds/{guild_id}/reloads"}
+var opCreateAdminGuildReload = rest.Operation{ID: "create_admin_guild_reload", Method: "POST", Route: "/admin/guilds/{guild_id}/reloads", Major: "guild_id"}
 
 // CreateAdminGuildReload: POST /admin/guilds/{guild_id}/reloads · Auth: Admin
 func (c *Client) CreateAdminGuildReload(ctx context.Context, guildID rest.Snowflake) (*SuccessResponse, error) {
@@ -363,7 +434,7 @@ func (c *Client) CreateAdminGuildReload(ctx context.Context, guildID rest.Snowfl
 	return &out, nil
 }
 
-var opCreateAdminGuildShutdown = rest.Operation{ID: "create_admin_guild_shutdown", Method: "POST", Route: "/admin/guilds/{guild_id}/shutdowns"}
+var opCreateAdminGuildShutdown = rest.Operation{ID: "create_admin_guild_shutdown", Method: "POST", Route: "/admin/guilds/{guild_id}/shutdowns", Major: "guild_id"}
 
 // CreateAdminGuildShutdown: POST /admin/guilds/{guild_id}/shutdowns · Auth: Admin
 func (c *Client) CreateAdminGuildShutdown(ctx context.Context, guildID rest.Snowflake) (*SuccessResponse, error) {
@@ -378,7 +449,7 @@ func (c *Client) CreateAdminGuildShutdown(ctx context.Context, guildID rest.Snow
 	return &out, nil
 }
 
-var opCreateAdminGuildsInvitePause = rest.Operation{ID: "create_admin_guilds_invite_pause", Method: "POST", Route: "/admin/guilds/{guild_id}/invite-pause"}
+var opCreateAdminGuildsInvitePause = rest.Operation{ID: "create_admin_guilds_invite_pause", Method: "POST", Route: "/admin/guilds/{guild_id}/invite-pause", Major: "guild_id"}
 
 // CreateAdminGuildsInvitePause: POST /admin/guilds/{guild_id}/invite-pause · Auth: Admin
 func (c *Client) CreateAdminGuildsInvitePause(ctx context.Context, guildID rest.Snowflake, body *AdminGuildInvitePauseRequest) (rest.Raw, error) {
@@ -557,6 +628,45 @@ func (c *Client) CreateAdminVoiceJoinToken(ctx context.Context, body *CreateVoic
 	return &out, nil
 }
 
+var opCreateAdminVoiceOpsJob = rest.Operation{ID: "create_admin_voice_ops_job", Method: "POST", Route: "/admin/voice/ops/jobs"}
+
+// CreateAdminVoiceOpsJob: POST /admin/voice/ops/jobs · Auth: Admin
+func (c *Client) CreateAdminVoiceOpsJob(ctx context.Context, body *AdminVoiceOpsJobCreateRequest) (*AdminVoiceOpsJobResult, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/jobs")
+	var out AdminVoiceOpsJobResult
+	if err := c.Do(ctx, &rest.Request{Op: &opCreateAdminVoiceOpsJob, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opCreateAdminVoiceOpsPin = rest.Operation{ID: "create_admin_voice_ops_pin", Method: "POST", Route: "/admin/voice/ops/pins"}
+
+// CreateAdminVoiceOpsPin: POST /admin/voice/ops/pins · Auth: Admin
+func (c *Client) CreateAdminVoiceOpsPin(ctx context.Context, body *AdminVoiceOpsPinCreateRequest) (*AdminVoiceOpsPinResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/pins")
+	var out AdminVoiceOpsPinResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opCreateAdminVoiceOpsPin, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opCreateAdminVoiceQosRule = rest.Operation{ID: "create_admin_voice_qos_rule", Method: "POST", Route: "/admin/voice/qos/rules"}
+
+// CreateAdminVoiceQosRule: POST /admin/voice/qos/rules · Auth: Admin
+func (c *Client) CreateAdminVoiceQosRule(ctx context.Context, body *CreateVoiceQosRuleRequest) (*SaveVoiceQosRuleResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/rules")
+	var out SaveVoiceQosRuleResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opCreateAdminVoiceQosRule, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 var opCreateAdminVoiceRegion = rest.Operation{ID: "create_admin_voice_region", Method: "POST", Route: "/admin/voice/regions"}
 
 // CreateAdminVoiceRegion: POST /admin/voice/regions · Auth: Admin
@@ -656,7 +766,7 @@ func (c *Client) DeleteAdminBlocklistEntry(ctx context.Context, listType AdminBl
 	return c.Do(ctx, &rest.Request{Op: &opDeleteAdminBlocklistEntry, Path: p.String()})
 }
 
-var opDeleteAdminDiscoveryListing = rest.Operation{ID: "delete_admin_discovery_listing", Method: "DELETE", Route: "/admin/discovery/listings/{guild_id}"}
+var opDeleteAdminDiscoveryListing = rest.Operation{ID: "delete_admin_discovery_listing", Method: "DELETE", Route: "/admin/discovery/listings/{guild_id}", Major: "guild_id"}
 
 // DeleteAdminDiscoveryListing: DELETE /admin/discovery/listings/{guild_id} · Auth: Admin
 func (c *Client) DeleteAdminDiscoveryListing(ctx context.Context, guildID rest.Snowflake, body *DiscoveryAdminRemoveRequest) (*DiscoveryApplicationResponse, error) {
@@ -670,7 +780,7 @@ func (c *Client) DeleteAdminDiscoveryListing(ctx context.Context, guildID rest.S
 	return &out, nil
 }
 
-var opDeleteAdminGuild = rest.Operation{ID: "delete_admin_guild", Method: "DELETE", Route: "/admin/guilds/{guild_id}"}
+var opDeleteAdminGuild = rest.Operation{ID: "delete_admin_guild", Method: "DELETE", Route: "/admin/guilds/{guild_id}", Major: "guild_id"}
 
 // DeleteAdminGuild: DELETE /admin/guilds/{guild_id} · Auth: Admin
 func (c *Client) DeleteAdminGuild(ctx context.Context, guildID rest.Snowflake, body *AdminGuildDeleteRequest) (*SuccessResponse, error) {
@@ -684,7 +794,7 @@ func (c *Client) DeleteAdminGuild(ctx context.Context, guildID rest.Snowflake, b
 	return &out, nil
 }
 
-var opDeleteAdminInvite = rest.Operation{ID: "delete_admin_invite", Method: "DELETE", Route: "/admin/invites/{invite_code}"}
+var opDeleteAdminInvite = rest.Operation{ID: "delete_admin_invite", Method: "DELETE", Route: "/admin/invites/{invite_code}", Major: "invite_code"}
 
 // DeleteAdminInvite: DELETE /admin/invites/{invite_code} · Auth: Admin
 func (c *Client) DeleteAdminInvite(ctx context.Context, inviteCode string) error {
@@ -694,7 +804,7 @@ func (c *Client) DeleteAdminInvite(ctx context.Context, inviteCode string) error
 	return c.Do(ctx, &rest.Request{Op: &opDeleteAdminInvite, Path: p.String(), Major: inviteCode})
 }
 
-var opDeleteAdminMessage = rest.Operation{ID: "delete_admin_message", Method: "DELETE", Route: "/admin/channels/{channel_id}/messages/{message_id}"}
+var opDeleteAdminMessage = rest.Operation{ID: "delete_admin_message", Method: "DELETE", Route: "/admin/channels/{channel_id}/messages/{message_id}", Major: "channel_id"}
 
 // DeleteAdminMessage: DELETE /admin/channels/{channel_id}/messages/{message_id} · Auth: Admin
 func (c *Client) DeleteAdminMessage(ctx context.Context, channelID rest.Snowflake, messageID rest.Snowflake, body *AdminMessageDeleteRequest) (*DeleteMessageResponse, error) {
@@ -720,7 +830,7 @@ func (c *Client) DeleteAdminReport(ctx context.Context, reportID rest.Snowflake)
 	return c.Do(ctx, &rest.Request{Op: &opDeleteAdminReport, Path: p.String()})
 }
 
-var opDeleteAdminThreadChannel = rest.Operation{ID: "delete_admin_thread_channel", Method: "DELETE", Route: "/admin/channels/{channel_id}"}
+var opDeleteAdminThreadChannel = rest.Operation{ID: "delete_admin_thread_channel", Method: "DELETE", Route: "/admin/channels/{channel_id}", Major: "channel_id"}
 
 // DeleteAdminThreadChannel: DELETE /admin/channels/{channel_id} · Auth: Admin
 func (c *Client) DeleteAdminThreadChannel(ctx context.Context, channelID rest.Snowflake) error {
@@ -758,6 +868,40 @@ func (c *Client) DeleteAdminUserWebAuthnCredential(ctx context.Context, userID r
 	p.Lit("/webauthn-credentials/")
 	p.Arg(credentialID)
 	return c.Do(ctx, &rest.Request{Op: &opDeleteAdminUserWebAuthnCredential, Path: p.String()})
+}
+
+var opDeleteAdminVoiceOpsPin = rest.Operation{ID: "delete_admin_voice_ops_pin", Method: "DELETE", Route: "/admin/voice/ops/pins/{rule_id}"}
+
+// DeleteAdminVoiceOpsPin: DELETE /admin/voice/ops/pins/{rule_id} · Auth: Admin
+func (c *Client) DeleteAdminVoiceOpsPin(ctx context.Context, ruleID rest.Snowflake, params *DeleteAdminVoiceOpsPinParams) (*AdminVoiceOpsPinResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/pins/")
+	p.Arg(string(ruleID))
+	if params != nil {
+		p.Str("version", params.Version)
+	}
+	var out AdminVoiceOpsPinResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opDeleteAdminVoiceOpsPin, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opDeleteAdminVoiceQosRule = rest.Operation{ID: "delete_admin_voice_qos_rule", Method: "DELETE", Route: "/admin/voice/qos/rules/{rule_id}"}
+
+// DeleteAdminVoiceQosRule: DELETE /admin/voice/qos/rules/{rule_id} · Auth: Admin
+func (c *Client) DeleteAdminVoiceQosRule(ctx context.Context, ruleID rest.Snowflake, params *DeleteAdminVoiceQosRuleParams) (*DeleteVoiceQosRuleResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/rules/")
+	p.Arg(string(ruleID))
+	if params != nil {
+		p.Str("version", params.Version)
+	}
+	var out DeleteVoiceQosRuleResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opDeleteAdminVoiceQosRule, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 var opDeleteAdminVoiceRegion = rest.Operation{ID: "delete_admin_voice_region", Method: "DELETE", Route: "/admin/voice/regions/{region_id}"}
@@ -801,6 +945,21 @@ func (c *Client) DisableAdminUserMFA(ctx context.Context, userID rest.Snowflake)
 	return c.Do(ctx, &rest.Request{Op: &opDisableAdminUserMFA, Path: p.String()})
 }
 
+var opDrainAdminVoiceOpsNode = rest.Operation{ID: "drain_admin_voice_ops_node", Method: "POST", Route: "/admin/voice/ops/nodes/{server_id}/drain"}
+
+// DrainAdminVoiceOpsNode: POST /admin/voice/ops/nodes/{server_id}/drain · Auth: Admin
+func (c *Client) DrainAdminVoiceOpsNode(ctx context.Context, serverID string, body *AdminVoiceOpsDrainRequest) (*AdminVoiceOpsDrainResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/nodes/")
+	p.Arg(serverID)
+	p.Lit("/drain")
+	var out AdminVoiceOpsDrainResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opDrainAdminVoiceOpsNode, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 var opEndAdminEnforcementDecision = rest.Operation{ID: "end_admin_enforcement_decision", Method: "POST", Route: "/admin/enforcement-decisions/{decision_id}/end"}
 
 // EndAdminEnforcementDecision: POST /admin/enforcement-decisions/{decision_id}/end · Auth: Admin
@@ -816,6 +975,21 @@ func (c *Client) EndAdminEnforcementDecision(ctx context.Context, decisionID res
 	return &out, nil
 }
 
+var opEvacuateAdminVoiceOpsNode = rest.Operation{ID: "evacuate_admin_voice_ops_node", Method: "POST", Route: "/admin/voice/ops/nodes/{server_id}/evacuate"}
+
+// EvacuateAdminVoiceOpsNode: POST /admin/voice/ops/nodes/{server_id}/evacuate · Auth: Admin
+func (c *Client) EvacuateAdminVoiceOpsNode(ctx context.Context, serverID string) (*AdminVoiceOpsEvacuateResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/nodes/")
+	p.Arg(serverID)
+	p.Lit("/evacuate")
+	var out AdminVoiceOpsEvacuateResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opEvacuateAdminVoiceOpsNode, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 var opExchangeAdminSSOToken = rest.Operation{ID: "exchange_admin_sso_token", Method: "POST", Route: "/admin/sso/sign-in"}
 
 // ExchangeAdminSSOToken: POST /admin/sso/sign-in · Auth: Admin
@@ -824,6 +998,25 @@ func (c *Client) ExchangeAdminSSOToken(ctx context.Context, body *AdminSsoSignIn
 	p.Lit("/admin/sso/sign-in")
 	var out AdminSsoSignInResponse
 	if err := c.Do(ctx, &rest.Request{Op: &opExchangeAdminSSOToken, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opExplainAdminVoiceOpsPlacement = rest.Operation{ID: "explain_admin_voice_ops_placement", Method: "GET", Route: "/admin/voice/ops/placement/explain"}
+
+// ExplainAdminVoiceOpsPlacement: GET /admin/voice/ops/placement/explain · Auth: Admin
+func (c *Client) ExplainAdminVoiceOpsPlacement(ctx context.Context, params *ExplainAdminVoiceOpsPlacementParams) (*AdminVoiceOpsExplainResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/placement/explain")
+	if params != nil {
+		p.Str("room", params.Room)
+		p.Str("guild_id", string(params.GuildID))
+		p.Str("channel_id", string(params.ChannelID))
+		p.Str("region_id", params.RegionID)
+	}
+	var out AdminVoiceOpsExplainResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opExplainAdminVoiceOpsPlacement, Path: p.String(), Out: &out}); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -997,7 +1190,7 @@ func (c *Client) GetAdminGiftCode(ctx context.Context, code string) (*AdminGiftC
 	return &out, nil
 }
 
-var opGetAdminGuild = rest.Operation{ID: "get_admin_guild", Method: "GET", Route: "/admin/guilds/{guild_id}"}
+var opGetAdminGuild = rest.Operation{ID: "get_admin_guild", Method: "GET", Route: "/admin/guilds/{guild_id}", Major: "guild_id"}
 
 // GetAdminGuild: GET /admin/guilds/{guild_id} · Auth: Admin
 func (c *Client) GetAdminGuild(ctx context.Context, guildID rest.Snowflake) (*LookupGuildResponse, error) {
@@ -1006,6 +1199,21 @@ func (c *Client) GetAdminGuild(ctx context.Context, guildID rest.Snowflake) (*Lo
 	p.Arg(string(guildID))
 	var out LookupGuildResponse
 	if err := c.Do(ctx, &rest.Request{Op: &opGetAdminGuild, Path: p.String(), Major: string(guildID), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opGetAdminGuildFluxerVoiceReadiness = rest.Operation{ID: "get_admin_guild_fluxer_voice_readiness", Method: "GET", Route: "/admin/guilds/{guild_id}/fluxer-voice-readiness", Major: "guild_id"}
+
+// GetAdminGuildFluxerVoiceReadiness: GET /admin/guilds/{guild_id}/fluxer-voice-readiness · Auth: Admin
+func (c *Client) GetAdminGuildFluxerVoiceReadiness(ctx context.Context, guildID rest.Snowflake) (*GuildFluxerVoiceReadinessResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/guilds/")
+	p.Arg(string(guildID))
+	p.Lit("/fluxer-voice-readiness")
+	var out GuildFluxerVoiceReadinessResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opGetAdminGuildFluxerVoiceReadiness, Path: p.String(), Major: string(guildID), Out: &out}); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -1051,7 +1259,7 @@ func (c *Client) GetAdminLimitConfig(ctx context.Context) (*LimitConfigGetRespon
 	return &out, nil
 }
 
-var opGetAdminMessage = rest.Operation{ID: "get_admin_message", Method: "GET", Route: "/admin/channels/{channel_id}/messages/{message_id}"}
+var opGetAdminMessage = rest.Operation{ID: "get_admin_message", Method: "GET", Route: "/admin/channels/{channel_id}/messages/{message_id}", Major: "channel_id"}
 
 // GetAdminMessage: GET /admin/channels/{channel_id}/messages/{message_id} · Auth: Admin
 func (c *Client) GetAdminMessage(ctx context.Context, channelID rest.Snowflake, messageID rest.Snowflake, params *GetAdminMessageParams) (*LookupMessageResponse, error) {
@@ -1141,6 +1349,165 @@ func (c *Client) GetAdminUserCustomStatus(ctx context.Context, userID rest.Snowf
 	return &out, nil
 }
 
+var opGetAdminUserSupportResources = rest.Operation{ID: "get_admin_user_support_resources", Method: "GET", Route: "/admin/users/{user_id}/support-resources"}
+
+// GetAdminUserSupportResources: GET /admin/users/{user_id}/support-resources · Auth: Admin
+func (c *Client) GetAdminUserSupportResources(ctx context.Context, userID rest.Snowflake, params *GetAdminUserSupportResourcesParams) (*SupportResourcesResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/users/")
+	p.Arg(string(userID))
+	p.Lit("/support-resources")
+	if params != nil {
+		p.Str("topic", string(params.Topic))
+		p.Str("reason", string(params.Reason))
+		p.Str("country", params.Country)
+		p.Str("language", string(params.Language))
+		p.Str("helpline_ids", params.HelplineIDs)
+	}
+	var out SupportResourcesResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opGetAdminUserSupportResources, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opGetAdminVoiceOpsAutobalance = rest.Operation{ID: "get_admin_voice_ops_autobalance", Method: "GET", Route: "/admin/voice/ops/autobalance"}
+
+// GetAdminVoiceOpsAutobalance: GET /admin/voice/ops/autobalance · Auth: Admin
+func (c *Client) GetAdminVoiceOpsAutobalance(ctx context.Context) (*AdminVoiceOpsAutobalanceResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/autobalance")
+	var out AdminVoiceOpsAutobalanceResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opGetAdminVoiceOpsAutobalance, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opGetAdminVoiceOpsCanary = rest.Operation{ID: "get_admin_voice_ops_canary", Method: "GET", Route: "/admin/voice/ops/canary"}
+
+// GetAdminVoiceOpsCanary: GET /admin/voice/ops/canary · Auth: Admin
+func (c *Client) GetAdminVoiceOpsCanary(ctx context.Context) (*AdminVoiceOpsCanaryResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/canary")
+	var out AdminVoiceOpsCanaryResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opGetAdminVoiceOpsCanary, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opGetAdminVoiceOpsJob = rest.Operation{ID: "get_admin_voice_ops_job", Method: "GET", Route: "/admin/voice/ops/jobs/{job_id}"}
+
+// GetAdminVoiceOpsJob: GET /admin/voice/ops/jobs/{job_id} · Auth: Admin
+func (c *Client) GetAdminVoiceOpsJob(ctx context.Context, jobID rest.Snowflake) (*AdminVoiceOpsJobResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/jobs/")
+	p.Arg(string(jobID))
+	var out AdminVoiceOpsJobResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opGetAdminVoiceOpsJob, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opGetAdminVoiceOpsPin = rest.Operation{ID: "get_admin_voice_ops_pin", Method: "GET", Route: "/admin/voice/ops/pins/{rule_id}"}
+
+// GetAdminVoiceOpsPin: GET /admin/voice/ops/pins/{rule_id} · Auth: Admin
+func (c *Client) GetAdminVoiceOpsPin(ctx context.Context, ruleID rest.Snowflake) (*AdminVoiceOpsPinResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/pins/")
+	p.Arg(string(ruleID))
+	var out AdminVoiceOpsPinResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opGetAdminVoiceOpsPin, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opGetAdminVoiceOpsRoomTopology = rest.Operation{ID: "get_admin_voice_ops_room_topology", Method: "GET", Route: "/admin/voice/ops/rooms/{room}/topology"}
+
+// GetAdminVoiceOpsRoomTopology: GET /admin/voice/ops/rooms/{room}/topology · Auth: Admin
+func (c *Client) GetAdminVoiceOpsRoomTopology(ctx context.Context, room string) (*AdminVoiceOpsTopologyResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/rooms/")
+	p.Arg(room)
+	p.Lit("/topology")
+	var out AdminVoiceOpsTopologyResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opGetAdminVoiceOpsRoomTopology, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opGetAdminVoiceQosLiveRoom = rest.Operation{ID: "get_admin_voice_qos_live_room", Method: "GET", Route: "/admin/voice/qos/live/rooms/{room}"}
+
+// GetAdminVoiceQosLiveRoom: GET /admin/voice/qos/live/rooms/{room} · Auth: Admin
+func (c *Client) GetAdminVoiceQosLiveRoom(ctx context.Context, room string) (*VoiceQosLiveSessionsResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/live/rooms/")
+	p.Arg(room)
+	var out VoiceQosLiveSessionsResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opGetAdminVoiceQosLiveRoom, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opGetAdminVoiceQosLiveUser = rest.Operation{ID: "get_admin_voice_qos_live_user", Method: "GET", Route: "/admin/voice/qos/live/users/{user_id}"}
+
+// GetAdminVoiceQosLiveUser: GET /admin/voice/qos/live/users/{user_id} · Auth: Admin
+func (c *Client) GetAdminVoiceQosLiveUser(ctx context.Context, userID rest.Snowflake) (*VoiceQosLiveUserSessionsResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/live/users/")
+	p.Arg(string(userID))
+	var out VoiceQosLiveUserSessionsResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opGetAdminVoiceQosLiveUser, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opGetAdminVoiceQosProfile = rest.Operation{ID: "get_admin_voice_qos_profile", Method: "GET", Route: "/admin/voice/qos/profile"}
+
+// GetAdminVoiceQosProfile: GET /admin/voice/qos/profile · Auth: Admin
+func (c *Client) GetAdminVoiceQosProfile(ctx context.Context) (*VoiceQosProfileResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/profile")
+	var out VoiceQosProfileResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opGetAdminVoiceQosProfile, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opGetAdminVoiceQosRule = rest.Operation{ID: "get_admin_voice_qos_rule", Method: "GET", Route: "/admin/voice/qos/rules/{rule_id}"}
+
+// GetAdminVoiceQosRule: GET /admin/voice/qos/rules/{rule_id} · Auth: Admin
+func (c *Client) GetAdminVoiceQosRule(ctx context.Context, ruleID rest.Snowflake) (*GetVoiceQosRuleResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/rules/")
+	p.Arg(string(ruleID))
+	var out GetVoiceQosRuleResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opGetAdminVoiceQosRule, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opGetAdminVoiceQosSummary = rest.Operation{ID: "get_admin_voice_qos_summary", Method: "GET", Route: "/admin/voice/qos/summary"}
+
+// GetAdminVoiceQosSummary: GET /admin/voice/qos/summary · Auth: Admin
+func (c *Client) GetAdminVoiceQosSummary(ctx context.Context) (*VoiceQosSummaryResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/summary")
+	var out VoiceQosSummaryResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opGetAdminVoiceQosSummary, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 var opGetAdminVoiceRegion = rest.Operation{ID: "get_admin_voice_region", Method: "GET", Route: "/admin/voice/regions/{region_id}"}
 
 // GetAdminVoiceRegion: GET /admin/voice/regions/{region_id} · Auth: Admin
@@ -1202,7 +1569,7 @@ func (c *Client) HideAdminBuiltInBadge(ctx context.Context, kind HideableBuiltIn
 	return &out, nil
 }
 
-var opKickAdminGuildMember = rest.Operation{ID: "kick_admin_guild_member", Method: "DELETE", Route: "/admin/guilds/{guild_id}/members/{user_id}"}
+var opKickAdminGuildMember = rest.Operation{ID: "kick_admin_guild_member", Method: "DELETE", Route: "/admin/guilds/{guild_id}/members/{user_id}", Major: "guild_id"}
 
 // KickAdminGuildMember: DELETE /admin/guilds/{guild_id}/members/{user_id} · Auth: Admin
 func (c *Client) KickAdminGuildMember(ctx context.Context, guildID rest.Snowflake, userID rest.Snowflake) error {
@@ -1414,7 +1781,7 @@ func (c *Client) ListAdminBlocklistTypes(ctx context.Context) (*AdminBlocklistTy
 	return &out, nil
 }
 
-var opListAdminChannelMessages = rest.Operation{ID: "list_admin_channel_messages", Method: "GET", Route: "/admin/channels/{channel_id}/messages"}
+var opListAdminChannelMessages = rest.Operation{ID: "list_admin_channel_messages", Method: "GET", Route: "/admin/channels/{channel_id}/messages", Major: "channel_id"}
 
 // ListAdminChannelMessages: GET /admin/channels/{channel_id}/messages · Auth: Admin
 func (c *Client) ListAdminChannelMessages(ctx context.Context, channelID rest.Snowflake, params *ListAdminChannelMessagesParams) (*BrowseChannelResponse, error) {
@@ -1504,7 +1871,7 @@ func (c *Client) ListAdminEnforcementDecisions(ctx context.Context, params *List
 	return &out, nil
 }
 
-var opListAdminGuildAuditLogs = rest.Operation{ID: "list_admin_guild_audit_logs", Method: "GET", Route: "/admin/guilds/{guild_id}/audit-logs"}
+var opListAdminGuildAuditLogs = rest.Operation{ID: "list_admin_guild_audit_logs", Method: "GET", Route: "/admin/guilds/{guild_id}/audit-logs", Major: "guild_id"}
 
 // ListAdminGuildAuditLogs: GET /admin/guilds/{guild_id}/audit-logs · Auth: Admin
 func (c *Client) ListAdminGuildAuditLogs(ctx context.Context, guildID rest.Snowflake, params *ListAdminGuildAuditLogsParams) (*ListGuildAuditLogsResponse, error) {
@@ -1526,7 +1893,7 @@ func (c *Client) ListAdminGuildAuditLogs(ctx context.Context, guildID rest.Snowf
 	return &out, nil
 }
 
-var opListAdminGuildEmojis = rest.Operation{ID: "list_admin_guild_emojis", Method: "GET", Route: "/admin/guilds/{guild_id}/emojis"}
+var opListAdminGuildEmojis = rest.Operation{ID: "list_admin_guild_emojis", Method: "GET", Route: "/admin/guilds/{guild_id}/emojis", Major: "guild_id"}
 
 // ListAdminGuildEmojis: GET /admin/guilds/{guild_id}/emojis · Auth: Admin
 func (c *Client) ListAdminGuildEmojis(ctx context.Context, guildID rest.Snowflake) (*ListGuildEmojisResponse, error) {
@@ -1541,7 +1908,7 @@ func (c *Client) ListAdminGuildEmojis(ctx context.Context, guildID rest.Snowflak
 	return &out, nil
 }
 
-var opListAdminGuildMembers = rest.Operation{ID: "list_admin_guild_members", Method: "GET", Route: "/admin/guilds/{guild_id}/members"}
+var opListAdminGuildMembers = rest.Operation{ID: "list_admin_guild_members", Method: "GET", Route: "/admin/guilds/{guild_id}/members", Major: "guild_id"}
 
 // ListAdminGuildMembers: GET /admin/guilds/{guild_id}/members · Auth: Admin
 func (c *Client) ListAdminGuildMembers(ctx context.Context, guildID rest.Snowflake, params *ListAdminGuildMembersParams) (*ListGuildMembersResponse, error) {
@@ -1560,7 +1927,7 @@ func (c *Client) ListAdminGuildMembers(ctx context.Context, guildID rest.Snowfla
 	return &out, nil
 }
 
-var opListAdminGuildStickers = rest.Operation{ID: "list_admin_guild_stickers", Method: "GET", Route: "/admin/guilds/{guild_id}/stickers"}
+var opListAdminGuildStickers = rest.Operation{ID: "list_admin_guild_stickers", Method: "GET", Route: "/admin/guilds/{guild_id}/stickers", Major: "guild_id"}
 
 // ListAdminGuildStickers: GET /admin/guilds/{guild_id}/stickers · Auth: Admin
 func (c *Client) ListAdminGuildStickers(ctx context.Context, guildID rest.Snowflake) (*ListGuildStickersResponse, error) {
@@ -1575,7 +1942,7 @@ func (c *Client) ListAdminGuildStickers(ctx context.Context, guildID rest.Snowfl
 	return &out, nil
 }
 
-var opListAdminGuildThreads = rest.Operation{ID: "list_admin_guild_threads", Method: "GET", Route: "/admin/guilds/{guild_id}/threads"}
+var opListAdminGuildThreads = rest.Operation{ID: "list_admin_guild_threads", Method: "GET", Route: "/admin/guilds/{guild_id}/threads", Major: "guild_id"}
 
 // ListAdminGuildThreads: GET /admin/guilds/{guild_id}/threads · Auth: Admin
 func (c *Client) ListAdminGuildThreads(ctx context.Context, guildID rest.Snowflake) (*ListGuildThreadsResponse, error) {
@@ -1948,6 +2315,158 @@ func (c *Client) ListAdminVoiceJoinTokens(ctx context.Context) (*ListVoiceJoinTo
 	return &out, nil
 }
 
+var opListAdminVoiceOpsJobRooms = rest.Operation{ID: "list_admin_voice_ops_job_rooms", Method: "GET", Route: "/admin/voice/ops/jobs/{job_id}/rooms"}
+
+// ListAdminVoiceOpsJobRooms: GET /admin/voice/ops/jobs/{job_id}/rooms · Auth: Admin
+func (c *Client) ListAdminVoiceOpsJobRooms(ctx context.Context, jobID rest.Snowflake) (*AdminVoiceOpsJobRoomsResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/jobs/")
+	p.Arg(string(jobID))
+	p.Lit("/rooms")
+	var out AdminVoiceOpsJobRoomsResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opListAdminVoiceOpsJobRooms, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opListAdminVoiceOpsJobs = rest.Operation{ID: "list_admin_voice_ops_jobs", Method: "GET", Route: "/admin/voice/ops/jobs"}
+
+// ListAdminVoiceOpsJobs: GET /admin/voice/ops/jobs · Auth: Admin
+func (c *Client) ListAdminVoiceOpsJobs(ctx context.Context, params *ListAdminVoiceOpsJobsParams) (*AdminVoiceOpsListJobsResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/jobs")
+	if params != nil {
+		p.Str("state", string(params.State))
+		p.Str("kind", string(params.Kind))
+		p.Str("node", params.Node)
+		p.Str("active", string(params.Active))
+		p.Str("cursor", string(params.Cursor))
+		p.Str("limit", params.Limit)
+	}
+	var out AdminVoiceOpsListJobsResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opListAdminVoiceOpsJobs, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opListAdminVoiceOpsNodes = rest.Operation{ID: "list_admin_voice_ops_nodes", Method: "GET", Route: "/admin/voice/ops/nodes"}
+
+// ListAdminVoiceOpsNodes: GET /admin/voice/ops/nodes · Auth: Admin
+func (c *Client) ListAdminVoiceOpsNodes(ctx context.Context) (*AdminVoiceOpsListNodesResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/nodes")
+	var out AdminVoiceOpsListNodesResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opListAdminVoiceOpsNodes, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opListAdminVoiceOpsPins = rest.Operation{ID: "list_admin_voice_ops_pins", Method: "GET", Route: "/admin/voice/ops/pins"}
+
+// ListAdminVoiceOpsPins: GET /admin/voice/ops/pins · Auth: Admin
+func (c *Client) ListAdminVoiceOpsPins(ctx context.Context) (*AdminVoiceOpsListPinsResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/pins")
+	var out AdminVoiceOpsListPinsResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opListAdminVoiceOpsPins, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opListAdminVoiceQosEvents = rest.Operation{ID: "list_admin_voice_qos_events", Method: "GET", Route: "/admin/voice/qos/events"}
+
+// ListAdminVoiceQosEvents: GET /admin/voice/qos/events · Auth: Admin
+func (c *Client) ListAdminVoiceQosEvents(ctx context.Context, params *ListAdminVoiceQosEventsParams) (*ListVoiceQosEventsResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/events")
+	if params != nil {
+		p.Str("user_id", string(params.UserID))
+		p.Str("guild_id", string(params.GuildID))
+		p.Str("channel_id", string(params.ChannelID))
+		p.Time("since", params.Since)
+		p.Str("limit", params.Limit)
+	}
+	var out ListVoiceQosEventsResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opListAdminVoiceQosEvents, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opListAdminVoiceQosLiveRooms = rest.Operation{ID: "list_admin_voice_qos_live_rooms", Method: "GET", Route: "/admin/voice/qos/live/rooms"}
+
+// ListAdminVoiceQosLiveRooms: GET /admin/voice/qos/live/rooms · Auth: Admin
+func (c *Client) ListAdminVoiceQosLiveRooms(ctx context.Context, params *ListAdminVoiceQosLiveRoomsParams) (*ListVoiceQosLiveRoomsResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/live/rooms")
+	if params != nil {
+		p.Str("guild_id", string(params.GuildID))
+		p.Str("channel_id", string(params.ChannelID))
+		p.Str("server_id", params.ServerID)
+		p.Str("tier", string(params.Tier))
+		p.Str("min_class", params.MinClass)
+		p.Str("include_dm", string(params.IncludeDM))
+		p.Str("cursor", params.Cursor)
+		p.Str("limit", params.Limit)
+	}
+	var out ListVoiceQosLiveRoomsResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opListAdminVoiceQosLiveRooms, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opListAdminVoiceQosNodes = rest.Operation{ID: "list_admin_voice_qos_nodes", Method: "GET", Route: "/admin/voice/qos/nodes"}
+
+// ListAdminVoiceQosNodes: GET /admin/voice/qos/nodes · Auth: Admin
+func (c *Client) ListAdminVoiceQosNodes(ctx context.Context) (*ListVoiceQosNodesResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/nodes")
+	var out ListVoiceQosNodesResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opListAdminVoiceQosNodes, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opListAdminVoiceQosPremiumStreams = rest.Operation{ID: "list_admin_voice_qos_premium_streams", Method: "GET", Route: "/admin/voice/qos/live/premium-streams"}
+
+// ListAdminVoiceQosPremiumStreams: GET /admin/voice/qos/live/premium-streams · Auth: Admin
+func (c *Client) ListAdminVoiceQosPremiumStreams(ctx context.Context) (*ListVoiceQosPremiumStreamsResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/live/premium-streams")
+	var out ListVoiceQosPremiumStreamsResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opListAdminVoiceQosPremiumStreams, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opListAdminVoiceQosRules = rest.Operation{ID: "list_admin_voice_qos_rules", Method: "GET", Route: "/admin/voice/qos/rules"}
+
+// ListAdminVoiceQosRules: GET /admin/voice/qos/rules · Auth: Admin
+func (c *Client) ListAdminVoiceQosRules(ctx context.Context, params *ListAdminVoiceQosRulesParams) (*ListVoiceQosRulesResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/rules")
+	if params != nil {
+		p.Str("subject", params.Subject)
+		p.Str("scope", params.Scope)
+		p.Str("effect", string(params.Effect))
+		p.Str("active", string(params.Active))
+		p.Str("cursor", string(params.Cursor))
+		p.Str("limit", params.Limit)
+	}
+	var out ListVoiceQosRulesResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opListAdminVoiceQosRules, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 var opListAdminVoiceRegions = rest.Operation{ID: "list_admin_voice_regions", Method: "GET", Route: "/admin/voice/regions"}
 
 // ListAdminVoiceRegions: GET /admin/voice/regions · Auth: Admin
@@ -2022,6 +2541,21 @@ func (c *Client) MoveAdminBadge(ctx context.Context, body *MoveCustomBadgeReques
 	return &out, nil
 }
 
+var opPauseAdminVoiceOpsJob = rest.Operation{ID: "pause_admin_voice_ops_job", Method: "POST", Route: "/admin/voice/ops/jobs/{job_id}/pause"}
+
+// PauseAdminVoiceOpsJob: POST /admin/voice/ops/jobs/{job_id}/pause · Auth: Admin
+func (c *Client) PauseAdminVoiceOpsJob(ctx context.Context, jobID rest.Snowflake) (*AdminVoiceOpsJobResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/jobs/")
+	p.Arg(string(jobID))
+	p.Lit("/pause")
+	var out AdminVoiceOpsJobResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opPauseAdminVoiceOpsJob, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 var opPreviewAdminUserMessageShred = rest.Operation{ID: "preview_admin_user_message_shred", Method: "POST", Route: "/admin/users/{user_id}/message-shreds/preview"}
 
 // PreviewAdminUserMessageShred: POST /admin/users/{user_id}/message-shreds/preview · Auth: Admin
@@ -2037,7 +2571,33 @@ func (c *Client) PreviewAdminUserMessageShred(ctx context.Context, userID rest.S
 	return &out, nil
 }
 
-var opPurgeAdminGuildAssets = rest.Operation{ID: "purge_admin_guild_assets", Method: "DELETE", Route: "/admin/guilds/{guild_id}/assets"}
+var opPreviewAdminVoiceQosRule = rest.Operation{ID: "preview_admin_voice_qos_rule", Method: "POST", Route: "/admin/voice/qos/rules/preview"}
+
+// PreviewAdminVoiceQosRule: POST /admin/voice/qos/rules/preview · Auth: Admin
+func (c *Client) PreviewAdminVoiceQosRule(ctx context.Context, body *PreviewVoiceQosRuleRequest) (*PreviewVoiceQosRuleResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/rules/preview")
+	var out PreviewVoiceQosRuleResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opPreviewAdminVoiceQosRule, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opPromoteAdminVoiceOpsCanary = rest.Operation{ID: "promote_admin_voice_ops_canary", Method: "POST", Route: "/admin/voice/ops/canary/promote"}
+
+// PromoteAdminVoiceOpsCanary: POST /admin/voice/ops/canary/promote · Auth: Admin
+func (c *Client) PromoteAdminVoiceOpsCanary(ctx context.Context) (*AdminVoiceOpsCanaryResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/canary/promote")
+	var out AdminVoiceOpsCanaryResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opPromoteAdminVoiceOpsCanary, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opPurgeAdminGuildAssets = rest.Operation{ID: "purge_admin_guild_assets", Method: "DELETE", Route: "/admin/guilds/{guild_id}/assets", Major: "guild_id"}
 
 // PurgeAdminGuildAssets: DELETE /admin/guilds/{guild_id}/assets · Auth: Admin
 func (c *Client) PurgeAdminGuildAssets(ctx context.Context, guildID rest.Snowflake, body *PurgeGuildAssetsRequest) (*PurgeGuildAssetsResponse, error) {
@@ -2047,6 +2607,97 @@ func (c *Client) PurgeAdminGuildAssets(ctx context.Context, guildID rest.Snowfla
 	p.Lit("/assets")
 	var out PurgeGuildAssetsResponse
 	if err := c.Do(ctx, &rest.Request{Op: &opPurgeAdminGuildAssets, Path: p.String(), Major: string(guildID), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opPutAdminVoiceOpsAutobalance = rest.Operation{ID: "put_admin_voice_ops_autobalance", Method: "PUT", Route: "/admin/voice/ops/autobalance"}
+
+// PutAdminVoiceOpsAutobalance: PUT /admin/voice/ops/autobalance · Auth: Admin
+func (c *Client) PutAdminVoiceOpsAutobalance(ctx context.Context, body *AdminVoiceOpsAutobalanceRequest) (*AdminVoiceOpsAutobalanceResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/autobalance")
+	var out AdminVoiceOpsAutobalanceResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opPutAdminVoiceOpsAutobalance, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opPutAdminVoiceOpsCanary = rest.Operation{ID: "put_admin_voice_ops_canary", Method: "PUT", Route: "/admin/voice/ops/canary"}
+
+// PutAdminVoiceOpsCanary: PUT /admin/voice/ops/canary · Auth: Admin
+func (c *Client) PutAdminVoiceOpsCanary(ctx context.Context, body *AdminVoiceOpsCanaryRequest) (*AdminVoiceOpsCanaryResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/canary")
+	var out AdminVoiceOpsCanaryResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opPutAdminVoiceOpsCanary, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opPutAdminVoiceOpsMoves = rest.Operation{ID: "put_admin_voice_ops_moves", Method: "PUT", Route: "/admin/voice/ops/moves"}
+
+// PutAdminVoiceOpsMoves: PUT /admin/voice/ops/moves · Auth: Admin
+func (c *Client) PutAdminVoiceOpsMoves(ctx context.Context, body *AdminVoiceOpsMovesRequest) (*AdminVoiceOpsMovesResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/moves")
+	var out AdminVoiceOpsMovesResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opPutAdminVoiceOpsMoves, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opPutAdminVoiceOpsPaceLimits = rest.Operation{ID: "put_admin_voice_ops_pace_limits", Method: "PUT", Route: "/admin/voice/ops/pace-limits"}
+
+// PutAdminVoiceOpsPaceLimits: PUT /admin/voice/ops/pace-limits · Auth: Admin
+func (c *Client) PutAdminVoiceOpsPaceLimits(ctx context.Context, body *AdminVoiceOpsPaceLimitsRequest) (*AdminVoiceOpsPaceLimitsResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/pace-limits")
+	var out AdminVoiceOpsPaceLimitsResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opPutAdminVoiceOpsPaceLimits, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opPutAdminVoiceOpsPlacementWeights = rest.Operation{ID: "put_admin_voice_ops_placement_weights", Method: "PUT", Route: "/admin/voice/ops/placement/weights"}
+
+// PutAdminVoiceOpsPlacementWeights: PUT /admin/voice/ops/placement/weights · Auth: Admin
+func (c *Client) PutAdminVoiceOpsPlacementWeights(ctx context.Context, body *AdminVoiceOpsWeightsRequest) (*AdminVoiceOpsWeightsResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/placement/weights")
+	var out AdminVoiceOpsWeightsResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opPutAdminVoiceOpsPlacementWeights, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opPutAdminVoiceQosProfile = rest.Operation{ID: "put_admin_voice_qos_profile", Method: "PUT", Route: "/admin/voice/qos/profile"}
+
+// PutAdminVoiceQosProfile: PUT /admin/voice/qos/profile · Auth: Admin
+func (c *Client) PutAdminVoiceQosProfile(ctx context.Context, body *PutVoiceQosProfileRequest) (*VoiceQosProfileResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/profile")
+	var out VoiceQosProfileResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opPutAdminVoiceQosProfile, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opReconcileAdminVoiceQos = rest.Operation{ID: "reconcile_admin_voice_qos", Method: "POST", Route: "/admin/voice/qos/reconcile"}
+
+// ReconcileAdminVoiceQos: POST /admin/voice/qos/reconcile · Auth: Admin
+func (c *Client) ReconcileAdminVoiceQos(ctx context.Context, body *ReconcileVoiceQosRequest) (*ReconcileVoiceQosResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/reconcile")
+	var out ReconcileVoiceQosResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opReconcileAdminVoiceQos, Path: p.String(), Body: body, Out: &out}); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -2171,6 +2822,39 @@ func (c *Client) ResolveAdminReports(ctx context.Context, body *ResolveReportsRe
 	return &out, nil
 }
 
+var opResolveAdminVoiceQos = rest.Operation{ID: "resolve_admin_voice_qos", Method: "GET", Route: "/admin/voice/qos/resolve"}
+
+// ResolveAdminVoiceQos: GET /admin/voice/qos/resolve · Auth: Admin
+func (c *Client) ResolveAdminVoiceQos(ctx context.Context, params *ResolveAdminVoiceQosParams) (*ResolveVoiceQosResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/resolve")
+	if params != nil {
+		p.Str("user_id", string(params.UserID))
+		p.Str("guild_id", string(params.GuildID))
+		p.Str("channel_id", string(params.ChannelID))
+	}
+	var out ResolveVoiceQosResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opResolveAdminVoiceQos, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opResumeAdminVoiceOpsJob = rest.Operation{ID: "resume_admin_voice_ops_job", Method: "POST", Route: "/admin/voice/ops/jobs/{job_id}/resume"}
+
+// ResumeAdminVoiceOpsJob: POST /admin/voice/ops/jobs/{job_id}/resume · Auth: Admin
+func (c *Client) ResumeAdminVoiceOpsJob(ctx context.Context, jobID rest.Snowflake) (*AdminVoiceOpsJobResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/jobs/")
+	p.Arg(string(jobID))
+	p.Lit("/resume")
+	var out AdminVoiceOpsJobResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opResumeAdminVoiceOpsJob, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 var opReverseAdminPaymentDisputeReview = rest.Operation{ID: "reverse_admin_payment_dispute_review", Method: "POST", Route: "/admin/payment-dispute-reviews/{dispute_id}/reversal"}
 
 // ReverseAdminPaymentDisputeReview: POST /admin/payment-dispute-reviews/{dispute_id}/reversal · Auth: Admin
@@ -2181,6 +2865,21 @@ func (c *Client) ReverseAdminPaymentDisputeReview(ctx context.Context, disputeID
 	p.Lit("/reversal")
 	var out AdminPaymentDisputeReviewResponse
 	if err := c.Do(ctx, &rest.Request{Op: &opReverseAdminPaymentDisputeReview, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opRevertAdminVoiceOpsJob = rest.Operation{ID: "revert_admin_voice_ops_job", Method: "POST", Route: "/admin/voice/ops/jobs/{job_id}/revert"}
+
+// RevertAdminVoiceOpsJob: POST /admin/voice/ops/jobs/{job_id}/revert · Auth: Admin
+func (c *Client) RevertAdminVoiceOpsJob(ctx context.Context, jobID rest.Snowflake, body *AdminVoiceOpsRevertRequest) (*AdminVoiceOpsJobResult, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/jobs/")
+	p.Arg(string(jobID))
+	p.Lit("/revert")
+	var out AdminVoiceOpsJobResult
+	if err := c.Do(ctx, &rest.Request{Op: &opRevertAdminVoiceOpsJob, Path: p.String(), Body: body, Out: &out}); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -2296,6 +2995,21 @@ func (c *Client) SendAdminUserPasswordReset(ctx context.Context, userID rest.Sno
 	p.Arg(string(userID))
 	p.Lit("/password-reset")
 	return c.Do(ctx, &rest.Request{Op: &opSendAdminUserPasswordReset, Path: p.String()})
+}
+
+var opSendAdminUserSupportResources = rest.Operation{ID: "send_admin_user_support_resources", Method: "POST", Route: "/admin/users/{user_id}/support-resources"}
+
+// SendAdminUserSupportResources: POST /admin/users/{user_id}/support-resources · Auth: Admin
+func (c *Client) SendAdminUserSupportResources(ctx context.Context, userID rest.Snowflake, body *SendSupportResourcesRequest) (*SendSupportResourcesResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/users/")
+	p.Arg(string(userID))
+	p.Lit("/support-resources")
+	var out SendSupportResourcesResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opSendAdminUserSupportResources, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 var opSetAdminBlocklistsSources = rest.Operation{ID: "set_admin_blocklists_sources", Method: "PUT", Route: "/admin/blocklists/{list_type}/sources/{source}"}
@@ -2462,7 +3176,7 @@ func (c *Client) TerminateAdminUserSessions(ctx context.Context, userID rest.Sno
 	return &out, nil
 }
 
-var opUnbanAdminGuildMember = rest.Operation{ID: "unban_admin_guild_member", Method: "DELETE", Route: "/admin/guilds/{guild_id}/bans/{user_id}"}
+var opUnbanAdminGuildMember = rest.Operation{ID: "unban_admin_guild_member", Method: "DELETE", Route: "/admin/guilds/{guild_id}/bans/{user_id}", Major: "guild_id"}
 
 // UnbanAdminGuildMember: DELETE /admin/guilds/{guild_id}/bans/{user_id} · Auth: Admin
 func (c *Client) UnbanAdminGuildMember(ctx context.Context, guildID rest.Snowflake, userID rest.Snowflake) error {
@@ -2484,6 +3198,21 @@ func (c *Client) UnbanAdminUser(ctx context.Context, userID rest.Snowflake) (*Us
 	p.Lit("/ban")
 	var out UserMutationResponse
 	if err := c.Do(ctx, &rest.Request{Op: &opUnbanAdminUser, Path: p.String(), Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opUndrainAdminVoiceOpsNode = rest.Operation{ID: "undrain_admin_voice_ops_node", Method: "POST", Route: "/admin/voice/ops/nodes/{server_id}/undrain"}
+
+// UndrainAdminVoiceOpsNode: POST /admin/voice/ops/nodes/{server_id}/undrain · Auth: Admin
+func (c *Client) UndrainAdminVoiceOpsNode(ctx context.Context, serverID string, body *AdminVoiceOpsUndrainRequest) (*AdminVoiceOpsDrainResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/nodes/")
+	p.Arg(serverID)
+	p.Lit("/undrain")
+	var out AdminVoiceOpsDrainResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opUndrainAdminVoiceOpsNode, Path: p.String(), Body: body, Out: &out}); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -2571,7 +3300,7 @@ func (c *Client) UpdateAdminBlocklistEntry(ctx context.Context, listType AdminBl
 	return c.Do(ctx, &rest.Request{Op: &opUpdateAdminBlocklistEntry, Path: p.String(), Body: body})
 }
 
-var opUpdateAdminDiscoveryApplication = rest.Operation{ID: "update_admin_discovery_application", Method: "PATCH", Route: "/admin/discovery/applications/{guild_id}"}
+var opUpdateAdminDiscoveryApplication = rest.Operation{ID: "update_admin_discovery_application", Method: "PATCH", Route: "/admin/discovery/applications/{guild_id}", Major: "guild_id"}
 
 // UpdateAdminDiscoveryApplication: PATCH /admin/discovery/applications/{guild_id} · Auth: Admin
 func (c *Client) UpdateAdminDiscoveryApplication(ctx context.Context, guildID rest.Snowflake, body *DiscoveryAdminApplicationUpdateRequest) (*DiscoveryApplicationResponse, error) {
@@ -2585,7 +3314,7 @@ func (c *Client) UpdateAdminDiscoveryApplication(ctx context.Context, guildID re
 	return &out, nil
 }
 
-var opUpdateAdminDiscoveryListing = rest.Operation{ID: "update_admin_discovery_listing", Method: "PATCH", Route: "/admin/discovery/listings/{guild_id}"}
+var opUpdateAdminDiscoveryListing = rest.Operation{ID: "update_admin_discovery_listing", Method: "PATCH", Route: "/admin/discovery/listings/{guild_id}", Major: "guild_id"}
 
 // UpdateAdminDiscoveryListing: PATCH /admin/discovery/listings/{guild_id} · Auth: Admin
 func (c *Client) UpdateAdminDiscoveryListing(ctx context.Context, guildID rest.Snowflake, body *DiscoveryApplicationPatchRequest) (*DiscoveryApplicationResponse, error) {
@@ -2599,7 +3328,7 @@ func (c *Client) UpdateAdminDiscoveryListing(ctx context.Context, guildID rest.S
 	return &out, nil
 }
 
-var opUpdateAdminGuild = rest.Operation{ID: "update_admin_guild", Method: "PATCH", Route: "/admin/guilds/{guild_id}"}
+var opUpdateAdminGuild = rest.Operation{ID: "update_admin_guild", Method: "PATCH", Route: "/admin/guilds/{guild_id}", Major: "guild_id"}
 
 // UpdateAdminGuild: PATCH /admin/guilds/{guild_id} · Auth: Admin
 func (c *Client) UpdateAdminGuild(ctx context.Context, guildID rest.Snowflake, body *UpdateGuildRequest) (*GuildUpdateResponse, error) {
@@ -2769,6 +3498,62 @@ func (c *Client) UpdateAdminUsersRestrictions(ctx context.Context, userID rest.S
 	var out rest.Raw
 	err := c.Do(ctx, &rest.Request{Op: &opUpdateAdminUsersRestrictions, Path: p.String(), Body: body, Out: &out})
 	return out, err
+}
+
+var opUpdateAdminVoiceOpsNode = rest.Operation{ID: "update_admin_voice_ops_node", Method: "PATCH", Route: "/admin/voice/ops/nodes/{server_id}"}
+
+// UpdateAdminVoiceOpsNode: PATCH /admin/voice/ops/nodes/{server_id} · Auth: Admin
+func (c *Client) UpdateAdminVoiceOpsNode(ctx context.Context, serverID string, body *AdminVoiceOpsNodePatchRequest) (*AdminVoiceOpsNodeResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/nodes/")
+	p.Arg(serverID)
+	var out AdminVoiceOpsNodeResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opUpdateAdminVoiceOpsNode, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opUpdateAdminVoiceOpsPin = rest.Operation{ID: "update_admin_voice_ops_pin", Method: "PATCH", Route: "/admin/voice/ops/pins/{rule_id}"}
+
+// UpdateAdminVoiceOpsPin: PATCH /admin/voice/ops/pins/{rule_id} · Auth: Admin
+func (c *Client) UpdateAdminVoiceOpsPin(ctx context.Context, ruleID rest.Snowflake, body *AdminVoiceOpsPinUpdateRequest) (*AdminVoiceOpsPinResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/ops/pins/")
+	p.Arg(string(ruleID))
+	var out AdminVoiceOpsPinResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opUpdateAdminVoiceOpsPin, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opUpdateAdminVoiceQosNode = rest.Operation{ID: "update_admin_voice_qos_node", Method: "PATCH", Route: "/admin/voice/qos/nodes/{server_id}"}
+
+// UpdateAdminVoiceQosNode: PATCH /admin/voice/qos/nodes/{server_id} · Auth: Admin
+func (c *Client) UpdateAdminVoiceQosNode(ctx context.Context, serverID string, body *UpdateVoiceQosNodeRequest) (*UpdateVoiceQosNodeResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/nodes/")
+	p.Arg(serverID)
+	var out UpdateVoiceQosNodeResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opUpdateAdminVoiceQosNode, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+var opUpdateAdminVoiceQosRule = rest.Operation{ID: "update_admin_voice_qos_rule", Method: "PATCH", Route: "/admin/voice/qos/rules/{rule_id}"}
+
+// UpdateAdminVoiceQosRule: PATCH /admin/voice/qos/rules/{rule_id} · Auth: Admin
+func (c *Client) UpdateAdminVoiceQosRule(ctx context.Context, ruleID rest.Snowflake, body *UpdateVoiceQosRuleRequest) (*SaveVoiceQosRuleResponse, error) {
+	var p rest.Path
+	p.Lit("/admin/voice/qos/rules/")
+	p.Arg(string(ruleID))
+	var out SaveVoiceQosRuleResponse
+	if err := c.Do(ctx, &rest.Request{Op: &opUpdateAdminVoiceQosRule, Path: p.String(), Body: body, Out: &out}); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 var opUpdateAdminVoiceRegion = rest.Operation{ID: "update_admin_voice_region", Method: "PATCH", Route: "/admin/voice/regions/{region_id}"}

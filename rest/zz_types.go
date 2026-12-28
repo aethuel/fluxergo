@@ -448,6 +448,9 @@ const (
 	AuditLogActionTypeStageInstanceCreate    AuditLogActionType = 83
 	AuditLogActionTypeStageInstanceUpdate    AuditLogActionType = 84
 	AuditLogActionTypeStageInstanceDelete    AuditLogActionType = 85
+	AuditLogActionTypeSoundboardSoundCreate  AuditLogActionType = 130
+	AuditLogActionTypeSoundboardSoundUpdate  AuditLogActionType = 131
+	AuditLogActionTypeSoundboardSoundDelete  AuditLogActionType = 132
 	AuditLogActionTypeThreadCreate           AuditLogActionType = 110
 	AuditLogActionTypeThreadUpdate           AuditLogActionType = 111
 	AuditLogActionTypeThreadDelete           AuditLogActionType = 112
@@ -495,6 +498,9 @@ const (
 	AuditLogActionTypeInputStageInstanceCreate    AuditLogActionTypeInput = 83
 	AuditLogActionTypeInputStageInstanceUpdate    AuditLogActionTypeInput = 84
 	AuditLogActionTypeInputStageInstanceDelete    AuditLogActionTypeInput = 85
+	AuditLogActionTypeInputSoundboardSoundCreate  AuditLogActionTypeInput = 130
+	AuditLogActionTypeInputSoundboardSoundUpdate  AuditLogActionTypeInput = 131
+	AuditLogActionTypeInputSoundboardSoundDelete  AuditLogActionTypeInput = 132
 	AuditLogActionTypeInputThreadCreate           AuditLogActionTypeInput = 110
 	AuditLogActionTypeInputThreadUpdate           AuditLogActionTypeInput = 111
 	AuditLogActionTypeInputThreadDelete           AuditLogActionTypeInput = 112
@@ -1122,6 +1128,7 @@ type ClaimAccountResponseUser struct {
 	OperatorPassSince                string                                         `json:"operator_pass_since,omitzero"`
 	PasswordLastChangedAt            string                                         `json:"password_last_changed_at,omitzero"`
 	PendingBulkMessageDeletion       *UserPrivateResponsePendingBulkMessageDeletion `json:"pending_bulk_message_deletion,omitzero"`
+	PendingDeletionAt                string                                         `json:"pending_deletion_at,omitzero"`
 	PremiumBadgeHidden               bool                                           `json:"premium_badge_hidden"`
 	PremiumBadgeMasked               bool                                           `json:"premium_badge_masked"`
 	PremiumBadgeSequenceHidden       bool                                           `json:"premium_badge_sequence_hidden"`
@@ -1336,6 +1343,11 @@ type CurrentSubscriptionPriceResponse struct {
 	ListAmountMinor *int                                  `json:"list_amount_minor,omitzero"`
 	ListPriceID     string                                `json:"list_price_id,omitzero"`
 	PriceID         string                                `json:"price_id"`
+}
+
+type CustomCallSoundRequest struct {
+	AnimationID   Nullable[int]                            `json:"animation_id,omitzero"`
+	AnimationType Nullable[SensitiveMediaGuildFilterLevel] `json:"animation_type,omitzero"`
 }
 
 type CustomStatusPayload struct {
@@ -1947,10 +1959,12 @@ type ExperimentAssignmentsResponseAssignments struct {
 	ChannelThreads      *ChannelThreadsAssignmentResponse      `json:"channel_threads,omitzero"`
 	DomainMigration     *DomainMigrationAssignmentResponse     `json:"domain_migration,omitzero"`
 	Favorites           *FavoritesAssignmentResponse           `json:"favorites,omitzero"`
+	FluxerVoice         *FluxerVoiceAssignmentResponse         `json:"fluxer_voice,omitzero"`
 	GuildVisits         *GuildVisitsAssignmentResponse         `json:"guild_visits,omitzero"`
 	PlutoniumPage       *PlutoniumPageAssignmentResponse       `json:"plutonium_page,omitzero"`
 	Polls               *PollsAssignmentResponse               `json:"polls,omitzero"`
 	SelfAssignableRoles *SelfAssignableRolesAssignmentResponse `json:"self_assignable_roles,omitzero"`
+	TokenSendWarning    *TokenSendWarningAssignmentResponse    `json:"token_send_warning,omitzero"`
 	VoiceP2p            *VoiceP2pAssignmentResponse            `json:"voice_p2p,omitzero"`
 }
 
@@ -2134,6 +2148,20 @@ type FavoritesStateResponse struct {
 	Total    int           `json:"total"`
 	Version  Snowflake     `json:"version"`
 }
+
+type FluxerVoiceAssignmentResponse struct {
+	Enabled bool `json:"enabled"`
+}
+
+type FluxerVoiceClientOs string
+
+// Values of FluxerVoiceClientOs.
+const (
+	FluxerVoiceClientOsWindows FluxerVoiceClientOs = "windows"
+	FluxerVoiceClientOsMacos   FluxerVoiceClientOs = "macos"
+	FluxerVoiceClientOsLinux   FluxerVoiceClientOs = "linux"
+	FluxerVoiceClientOsOther   FluxerVoiceClientOs = "other"
+)
 
 type FollowedChannelResponse struct {
 	ChannelID Snowflake `json:"channel_id"`
@@ -3059,16 +3087,22 @@ type GuildRolePositionsRequestItem struct {
 }
 
 type GuildRoleResponse struct {
-	ID            Snowflake   `json:"id"`
-	Color         int         `json:"color"`
-	Hoist         bool        `json:"hoist"`
-	HoistPosition *int        `json:"hoist_position,omitzero"`
-	Icon          string      `json:"icon,omitzero"`
-	Mentionable   bool        `json:"mentionable"`
-	Name          string      `json:"name"`
-	Permissions   Permissions `json:"permissions"`
-	Position      int         `json:"position"`
-	UnicodeEmoji  string      `json:"unicode_emoji,omitzero"`
+	ID            Snowflake      `json:"id"`
+	Color         int            `json:"color"`
+	Hoist         bool           `json:"hoist"`
+	HoistPosition *int           `json:"hoist_position,omitzero"`
+	Icon          string         `json:"icon,omitzero"`
+	Managed       bool           `json:"managed"`
+	Mentionable   bool           `json:"mentionable"`
+	Name          string         `json:"name"`
+	Permissions   Permissions    `json:"permissions"`
+	Position      int            `json:"position"`
+	Tags          *GuildRoleTags `json:"tags,omitzero"`
+	UnicodeEmoji  string         `json:"unicode_emoji,omitzero"`
+}
+
+type GuildRoleTags struct {
+	BotID Snowflake `json:"bot_id,omitzero"`
 }
 
 type GuildRoleUpdateRequest struct {
@@ -3110,6 +3144,25 @@ type GuildSelfAssignableRoleSectionsUpdateRequestSection struct {
 type GuildSelfAssignableRoleSectionsUpdateRequestSectionRole struct {
 	ID          Snowflake `json:"id"`
 	Description *string   `json:"description,omitzero"`
+}
+
+type GuildSoundboardSoundCreateRequest struct {
+	EmojiID   Nullable[Snowflake] `json:"emoji_id,omitzero"`
+	EmojiName Nullable[string]    `json:"emoji_name,omitzero"`
+	Name      string              `json:"name"`
+	Sound     string              `json:"sound"`
+	Volume    Nullable[float64]   `json:"volume,omitzero"`
+}
+
+type GuildSoundboardSoundListResponse struct {
+	Items []SoundboardSoundResponse `json:"items"`
+}
+
+type GuildSoundboardSoundUpdateRequest struct {
+	EmojiID   Nullable[Snowflake] `json:"emoji_id,omitzero"`
+	EmojiName Nullable[string]    `json:"emoji_name,omitzero"`
+	Name      *string             `json:"name,omitzero"`
+	Volume    Nullable[float64]   `json:"volume,omitzero"`
 }
 
 type GuildStickerBulkCreateRequest struct {
@@ -3490,29 +3543,38 @@ type InstanceBadgesResponseBadge struct {
 }
 
 type InstanceBranding struct {
-	CustomCss                     string   `json:"custom_css,omitzero"`
-	FaviconDarkURL                string   `json:"favicon_dark_url,omitzero"`
-	FaviconURL                    string   `json:"favicon_url,omitzero"`
-	IconURL                       string   `json:"icon_url,omitzero"`
-	LogoURL                       string   `json:"logo_url,omitzero"`
-	PremiumInfoURL                string   `json:"premium_info_url,omitzero"`
-	PremiumPageColor              string   `json:"premium_page_color,omitzero"`
-	PremiumProductName            string   `json:"premium_product_name"`
-	PremiumShowcaseExpressionsURL string   `json:"premium_showcase_expressions_url,omitzero"`
-	PremiumShowcaseProfileURL     string   `json:"premium_showcase_profile_url,omitzero"`
-	PremiumShowcaseStreamURL      string   `json:"premium_showcase_stream_url,omitzero"`
-	PremiumShowcaseUploadURL      string   `json:"premium_showcase_upload_url,omitzero"`
-	ProductName                   string   `json:"product_name"`
-	SignInBackdropURL             string   `json:"sign_in_backdrop_url,omitzero"`
-	StatusPageIncidentHistoryURL  string   `json:"status_page_incident_history_url,omitzero"`
-	StatusPageInstatus            bool     `json:"status_page_instatus"`
-	StatusPageURL                 string   `json:"status_page_url,omitzero"`
-	SymbolURL                     string   `json:"symbol_url,omitzero"`
-	ThemeColor                    string   `json:"theme_color,omitzero"`
-	TrustedDomains                []string `json:"trusted_domains"`
-	UploadLimitMessage            string   `json:"upload_limit_message,omitzero"`
-	WordmarkURL                   string   `json:"wordmark_url,omitzero"`
+	CustomCss                     string                           `json:"custom_css,omitzero"`
+	FaviconDarkURL                string                           `json:"favicon_dark_url,omitzero"`
+	FaviconURL                    string                           `json:"favicon_url,omitzero"`
+	IconURL                       string                           `json:"icon_url,omitzero"`
+	LogoURL                       string                           `json:"logo_url,omitzero"`
+	PremiumInfoURL                string                           `json:"premium_info_url,omitzero"`
+	PremiumPageColor              string                           `json:"premium_page_color,omitzero"`
+	PremiumProductName            string                           `json:"premium_product_name"`
+	PremiumShowcaseExpressionsURL string                           `json:"premium_showcase_expressions_url,omitzero"`
+	PremiumShowcaseProfileURL     string                           `json:"premium_showcase_profile_url,omitzero"`
+	PremiumShowcaseStreamURL      string                           `json:"premium_showcase_stream_url,omitzero"`
+	PremiumShowcaseUploadURL      string                           `json:"premium_showcase_upload_url,omitzero"`
+	ProductName                   string                           `json:"product_name"`
+	SignInBackdropURL             string                           `json:"sign_in_backdrop_url,omitzero"`
+	StatusPageFormat              InstanceBrandingStatusPageFormat `json:"status_page_format,omitzero"`
+	StatusPageIncidentHistoryURL  string                           `json:"status_page_incident_history_url,omitzero"`
+	StatusPageInstatus            bool                             `json:"status_page_instatus"`
+	StatusPageURL                 string                           `json:"status_page_url,omitzero"`
+	SymbolURL                     string                           `json:"symbol_url,omitzero"`
+	ThemeColor                    string                           `json:"theme_color,omitzero"`
+	TrustedDomains                []string                         `json:"trusted_domains"`
+	UploadLimitMessage            string                           `json:"upload_limit_message,omitzero"`
+	WordmarkURL                   string                           `json:"wordmark_url,omitzero"`
 }
+
+type InstanceBrandingStatusPageFormat string
+
+// Values of InstanceBrandingStatusPageFormat.
+const (
+	InstanceBrandingStatusPageFormatFluxer   InstanceBrandingStatusPageFormat = "fluxer"
+	InstanceBrandingStatusPageFormatInstatus InstanceBrandingStatusPageFormat = "instatus"
+)
 
 type InstanceBuiltInGuildBadgeImages struct {
 	Discoverable string `json:"discoverable,omitzero"`
@@ -3566,6 +3628,7 @@ type InstanceFeatures struct {
 	EmailCodes                      bool                       `json:"email_codes,omitzero"`
 	EmailDeliveryState              EmailDeliveryState         `json:"email_delivery_state,omitzero"`
 	EmailsEnabled                   bool                       `json:"emails_enabled"`
+	FluxerVoice                     bool                       `json:"fluxer_voice,omitzero"`
 	GuildJoinGate                   GuildJoinGate              `json:"guild_join_gate,omitzero"`
 	IdentifierFirst                 bool                       `json:"identifier_first,omitzero"`
 	InstantAccountAvailability      InstantAccountAvailability `json:"instant_account_availability,omitzero"`
@@ -3576,6 +3639,7 @@ type InstanceFeatures struct {
 	PresignedAttachmentUploads      bool                       `json:"presigned_attachment_uploads"`
 	ProxyAttachmentsThroughAPI      bool                       `json:"proxy_attachments_through_api,omitzero"`
 	SelfHosted                      bool                       `json:"self_hosted"`
+	Soundboard                      bool                       `json:"soundboard,omitzero"`
 	StripeEnabled                   bool                       `json:"stripe_enabled"`
 	StripeServiceable               bool                       `json:"stripe_serviceable"`
 	TagStyle                        TagStyle                   `json:"tag_style,omitzero"`
@@ -3635,6 +3699,7 @@ const (
 type InstanceRegistration struct {
 	AdminRegistrationURLsEnabled bool                     `json:"admin_registration_urls_enabled"`
 	Mode                         InstanceRegistrationMode `json:"mode"`
+	PendingApprovalMessage       string                   `json:"pending_approval_message,omitzero"`
 }
 
 type InstanceRegistrationMode string
@@ -3860,6 +3925,16 @@ type IpAuthorizationPollResponse struct {
 	Token     string               `json:"token,omitzero"`
 	User      *UserPartialResponse `json:"user,omitzero"`
 	UserID    Snowflake            `json:"user_id,omitzero"`
+}
+
+type JoinSound struct {
+	GuildID Snowflake `json:"guild_id"`
+	SoundID Snowflake `json:"sound_id"`
+}
+
+type JoinSoundInput struct {
+	GuildID Snowflake `json:"guild_id"`
+	SoundID Snowflake `json:"sound_id"`
 }
 
 type JoinSourceType int64
@@ -4891,9 +4966,13 @@ type OperatorPassCurrency string
 const (
 	OperatorPassCurrencyUsd OperatorPassCurrency = "USD"
 	OperatorPassCurrencyEur OperatorPassCurrency = "EUR"
+	OperatorPassCurrencyAud OperatorPassCurrency = "AUD"
 	OperatorPassCurrencyBrl OperatorPassCurrency = "BRL"
+	OperatorPassCurrencyCad OperatorPassCurrency = "CAD"
 	OperatorPassCurrencyDkk OperatorPassCurrency = "DKK"
+	OperatorPassCurrencyGbp OperatorPassCurrency = "GBP"
 	OperatorPassCurrencyInr OperatorPassCurrency = "INR"
+	OperatorPassCurrencyIsk OperatorPassCurrency = "ISK"
 	OperatorPassCurrencyNok OperatorPassCurrency = "NOK"
 	OperatorPassCurrencyPln OperatorPassCurrency = "PLN"
 	OperatorPassCurrencySek OperatorPassCurrency = "SEK"
@@ -5454,7 +5533,9 @@ const (
 	PermissionRequestToSpeak           Permissions = 4294967296
 	PermissionUseExternalStickers      Permissions = 137438953472
 	PermissionModerateMembers          Permissions = 1099511627776
+	PermissionUseSoundboard            Permissions = 4398046511104
 	PermissionCreateExpressions        Permissions = 8796093022208
+	PermissionUseExternalSounds        Permissions = 35184372088832
 	PermissionSendPolls                Permissions = 562949953421312
 	PermissionPinMessages              Permissions = 2251799813685248
 	PermissionBypassSlowmode           Permissions = 4503599627370496
@@ -5463,6 +5544,52 @@ const (
 	PermissionModerateStage            Permissions = 36028797018963968
 	PermissionSeeVotesOnAnonymousPolls Permissions = 72057594037927936
 )
+
+var permissionNames = []permissionName{
+	{1, "CREATE_INSTANT_INVITE"},
+	{2, "KICK_MEMBERS"},
+	{4, "BAN_MEMBERS"},
+	{8, "ADMINISTRATOR"},
+	{16, "MANAGE_CHANNELS"},
+	{32, "MANAGE_GUILD"},
+	{64, "ADD_REACTIONS"},
+	{128, "VIEW_AUDIT_LOG"},
+	{256, "PRIORITY_SPEAKER"},
+	{512, "STREAM"},
+	{1024, "VIEW_CHANNEL"},
+	{2048, "SEND_MESSAGES"},
+	{4096, "SEND_TTS_MESSAGES"},
+	{8192, "MANAGE_MESSAGES"},
+	{16384, "EMBED_LINKS"},
+	{32768, "ATTACH_FILES"},
+	{65536, "READ_MESSAGE_HISTORY"},
+	{131072, "MENTION_EVERYONE"},
+	{262144, "USE_EXTERNAL_EMOJIS"},
+	{1048576, "CONNECT"},
+	{2097152, "SPEAK"},
+	{4194304, "MUTE_MEMBERS"},
+	{8388608, "DEAFEN_MEMBERS"},
+	{16777216, "MOVE_MEMBERS"},
+	{33554432, "USE_VAD"},
+	{67108864, "CHANGE_NICKNAME"},
+	{134217728, "MANAGE_NICKNAMES"},
+	{268435456, "MANAGE_ROLES"},
+	{536870912, "MANAGE_WEBHOOKS"},
+	{1073741824, "MANAGE_EXPRESSIONS"},
+	{4294967296, "REQUEST_TO_SPEAK"},
+	{137438953472, "USE_EXTERNAL_STICKERS"},
+	{1099511627776, "MODERATE_MEMBERS"},
+	{4398046511104, "USE_SOUNDBOARD"},
+	{8796093022208, "CREATE_EXPRESSIONS"},
+	{35184372088832, "USE_EXTERNAL_SOUNDS"},
+	{562949953421312, "SEND_POLLS"},
+	{2251799813685248, "PIN_MESSAGES"},
+	{4503599627370496, "BYPASS_SLOWMODE"},
+	{9007199254740992, "UPDATE_RTC_REGION"},
+	{18014398509481984, "VIEW_CHANNEL_MEMBERS"},
+	{36028797018963968, "MODERATE_STAGE"},
+	{72057594037927936, "SEE_VOTES_ON_ANONYMOUS_POLLS"},
+}
 
 type PlayIntegrityAgeSubmitRequest struct {
 	ClientData     string `json:"client_data"`
@@ -6469,6 +6596,23 @@ type SlackWebhookRequestAttachmentField struct {
 	Value *string `json:"value,omitzero"`
 }
 
+type SoundboardSoundResponse struct {
+	Available bool                 `json:"available"`
+	EmojiID   Snowflake            `json:"emoji_id,omitzero"`
+	EmojiName string               `json:"emoji_name,omitzero"`
+	GuildID   Snowflake            `json:"guild_id,omitzero"`
+	Name      string               `json:"name"`
+	SoundID   Snowflake            `json:"sound_id"`
+	User      *UserPartialResponse `json:"user,omitzero"`
+	UserID    Snowflake            `json:"user_id,omitzero"`
+	Volume    float64              `json:"volume"`
+}
+
+type SoundboardSoundSendRequest struct {
+	SoundID       Snowflake           `json:"sound_id"`
+	SourceGuildID Nullable[Snowflake] `json:"source_guild_id,omitzero"`
+}
+
 type SsoCompleteRequest struct {
 	ClientBinding Nullable[string] `json:"client_binding,omitzero"`
 	Code          string           `json:"code"`
@@ -6491,8 +6635,9 @@ type SsoCompleteResponse struct {
 }
 
 type SsoStartRequest struct {
-	RedirectTo  Nullable[string] `json:"redirect_to,omitzero"`
-	RedirectURI Nullable[string] `json:"redirect_uri,omitzero"`
+	RedirectTo          Nullable[string] `json:"redirect_to,omitzero"`
+	RedirectURI         Nullable[string] `json:"redirect_uri,omitzero"`
+	RegistrationURLCode Nullable[string] `json:"registration_url_code,omitzero"`
 }
 
 type SsoStartResponse struct {
@@ -7127,6 +7272,10 @@ const (
 	TokenRequestGrantTypeRefreshToken      TokenRequestGrantType = "refresh_token"
 )
 
+type TokenSendWarningAssignmentResponse struct {
+	Enabled bool `json:"enabled"`
+}
+
 type TokenTypeHint string
 
 // Values of TokenTypeHint.
@@ -7181,11 +7330,14 @@ type UpdatePremiumPerksDisabledRequest struct {
 type UpdateVoiceNodeRequest struct {
 	Draining            *bool             `json:"draining,omitzero"`
 	Endpoint            *string           `json:"endpoint,omitzero"`
+	Evacuate            *bool             `json:"evacuate,omitzero"`
 	Latitude            Nullable[float64] `json:"latitude,omitzero"`
 	Longitude           Nullable[float64] `json:"longitude,omitzero"`
 	PublicIpv4          *string           `json:"public_ipv4,omitzero"`
 	PublicIpv6          *string           `json:"public_ipv6,omitzero"`
 	SoftConnectionLimit Nullable[int]     `json:"soft_connection_limit,omitzero"`
+	StopGraceMs         *int64            `json:"stop_grace_ms,omitzero"`
+	Stopping            *bool             `json:"stopping,omitzero"`
 }
 
 type UrlResponse struct {
@@ -7220,6 +7372,7 @@ type UserGuildSettingsResponse struct {
 	ChannelOverrides     map[string]UserGuildSettingsResponseChannelOverride `json:"channel_overrides,omitzero"`
 	GuildID              Snowflake                                           `json:"guild_id,omitzero"`
 	HideMutedChannels    bool                                                `json:"hide_muted_channels"`
+	JoinSound            *JoinSound                                          `json:"join_sound,omitzero"`
 	MessageNotifications UserNotificationSettings                            `json:"message_notifications"`
 	MobilePush           bool                                                `json:"mobile_push"`
 	MuteConfig           *ThreadMemberResponseMuteConfig                     `json:"mute_config,omitzero"`
@@ -7242,6 +7395,7 @@ type UserGuildSettingsResponseChannelOverride struct {
 type UserGuildSettingsUpdateRequest struct {
 	ChannelOverrides     Nullable[map[string]UserGuildSettingsUpdateRequestChannelOverride] `json:"channel_overrides,omitzero"`
 	HideMutedChannels    *bool                                                              `json:"hide_muted_channels,omitzero"`
+	JoinSound            Nullable[JoinSoundInput]                                           `json:"join_sound,omitzero"`
 	MessageNotifications *UserNotificationSettingsInput                                     `json:"message_notifications,omitzero"`
 	MobilePush           *bool                                                              `json:"mobile_push,omitzero"`
 	MuteConfig           Nullable[UserGuildSettingsUpdateRequestChannelOverrideMuteConfig]  `json:"mute_config,omitzero"`
@@ -7374,6 +7528,7 @@ type UserPrivateResponse struct {
 	OperatorPassSince                string                                         `json:"operator_pass_since,omitzero"`
 	PasswordLastChangedAt            string                                         `json:"password_last_changed_at,omitzero"`
 	PendingBulkMessageDeletion       *UserPrivateResponsePendingBulkMessageDeletion `json:"pending_bulk_message_deletion,omitzero"`
+	PendingDeletionAt                string                                         `json:"pending_deletion_at,omitzero"`
 	PremiumBadgeHidden               bool                                           `json:"premium_badge_hidden"`
 	PremiumBadgeMasked               bool                                           `json:"premium_badge_masked"`
 	PremiumBadgeSequenceHidden       bool                                           `json:"premium_badge_sequence_hidden"`
@@ -7622,6 +7777,7 @@ type UserUpdateResponse struct {
 	OperatorPassSince                string                                         `json:"operator_pass_since,omitzero"`
 	PasswordLastChangedAt            string                                         `json:"password_last_changed_at,omitzero"`
 	PendingBulkMessageDeletion       *UserPrivateResponsePendingBulkMessageDeletion `json:"pending_bulk_message_deletion,omitzero"`
+	PendingDeletionAt                string                                         `json:"pending_deletion_at,omitzero"`
 	PremiumBadgeHidden               bool                                           `json:"premium_badge_hidden"`
 	PremiumBadgeMasked               bool                                           `json:"premium_badge_masked"`
 	PremiumBadgeSequenceHidden       bool                                           `json:"premium_badge_sequence_hidden"`
@@ -7717,6 +7873,131 @@ type VoiceActivitySharingUpdateRequest struct {
 	ShareVoiceActivity bool `json:"share_voice_activity"`
 }
 
+type VoiceDavePublicKeyMatchRequest struct {
+	KeyVersion int    `json:"key_version"`
+	PublicKey  string `json:"public_key"`
+}
+
+type VoiceDavePublicKeyMatchResponse struct {
+	IsMatch bool `json:"is_match"`
+}
+
+type VoiceDavePublicKeyUploadRequest struct {
+	KeyVersion int    `json:"key_version"`
+	PublicKey  string `json:"public_key"`
+	Signature  string `json:"signature"`
+}
+
+type VoiceFluxerVoiceOutcomeReportQoe struct {
+	AvOffsetP50Ms          Nullable[float64] `json:"av_offset_p50_ms"`
+	AvOutOfSyncRatio       Nullable[float64] `json:"av_out_of_sync_ratio"`
+	ConcealmentRatio       Nullable[float64] `json:"concealment_ratio"`
+	FreezesPerMinute       Nullable[float64] `json:"freezes_per_minute"`
+	HarmonicFps            Nullable[float64] `json:"harmonic_fps"`
+	InterruptionsPerMinute Nullable[float64] `json:"interruptions_per_minute"`
+	MouthToEarP50Ms        Nullable[float64] `json:"mouth_to_ear_p50_ms"`
+	MouthToEarP95Ms        Nullable[float64] `json:"mouth_to_ear_p95_ms"`
+}
+
+type VoiceFluxerVoiceOutcomeReportRequest struct {
+	AppVersion        string                                                          `json:"app_version"`
+	ConnectionID      string                                                          `json:"connection_id"`
+	DesktopVersion    Nullable[string]                                                `json:"desktop_version"`
+	Engine            VoiceFluxerVoiceOutcomeReportRequestEngine                      `json:"engine"`
+	HostExit          Nullable[VoiceFluxerVoiceOutcomeReportRequestHostExit]          `json:"host_exit"`
+	NativeStop        Nullable[VoiceFluxerVoiceOutcomeReportRequestNativeStop]        `json:"native_stop"`
+	NativeUnavailable Nullable[VoiceFluxerVoiceOutcomeReportRequestNativeUnavailable] `json:"native_unavailable"`
+	Os                FluxerVoiceClientOs                                             `json:"os"`
+	Outcome           VoiceFluxerVoiceOutcomeReportRequestOutcome                     `json:"outcome"`
+	Qoe               Nullable[VoiceFluxerVoiceOutcomeReportQoe]                      `json:"qoe,omitzero"`
+}
+
+type VoiceFluxerVoiceOutcomeReportRequestEngine string
+
+// Values of VoiceFluxerVoiceOutcomeReportRequestEngine.
+const (
+	VoiceFluxerVoiceOutcomeReportRequestEngineNative VoiceFluxerVoiceOutcomeReportRequestEngine = "native"
+	VoiceFluxerVoiceOutcomeReportRequestEngineWeb    VoiceFluxerVoiceOutcomeReportRequestEngine = "web"
+)
+
+type VoiceFluxerVoiceOutcomeReportRequestHostExit string
+
+// Values of VoiceFluxerVoiceOutcomeReportRequestHostExit.
+const (
+	VoiceFluxerVoiceOutcomeReportRequestHostExitClean      VoiceFluxerVoiceOutcomeReportRequestHostExit = "clean"
+	VoiceFluxerVoiceOutcomeReportRequestHostExitUncaught   VoiceFluxerVoiceOutcomeReportRequestHostExit = "uncaught"
+	VoiceFluxerVoiceOutcomeReportRequestHostExitLoadFailed VoiceFluxerVoiceOutcomeReportRequestHostExit = "load_failed"
+	VoiceFluxerVoiceOutcomeReportRequestHostExitAbnormal   VoiceFluxerVoiceOutcomeReportRequestHostExit = "abnormal"
+)
+
+type VoiceFluxerVoiceOutcomeReportRequestNativeStop string
+
+// Values of VoiceFluxerVoiceOutcomeReportRequestNativeStop.
+const (
+	VoiceFluxerVoiceOutcomeReportRequestNativeStopPortClosed      VoiceFluxerVoiceOutcomeReportRequestNativeStop = "port_closed"
+	VoiceFluxerVoiceOutcomeReportRequestNativeStopHostExited      VoiceFluxerVoiceOutcomeReportRequestNativeStop = "host_exited"
+	VoiceFluxerVoiceOutcomeReportRequestNativeStopHostFailed      VoiceFluxerVoiceOutcomeReportRequestNativeStop = "host_failed"
+	VoiceFluxerVoiceOutcomeReportRequestNativeStopMessageError    VoiceFluxerVoiceOutcomeReportRequestNativeStop = "message_error"
+	VoiceFluxerVoiceOutcomeReportRequestNativeStopConnectRejected VoiceFluxerVoiceOutcomeReportRequestNativeStop = "connect_rejected"
+	VoiceFluxerVoiceOutcomeReportRequestNativeStopHostUnavailable VoiceFluxerVoiceOutcomeReportRequestNativeStop = "host_unavailable"
+	VoiceFluxerVoiceOutcomeReportRequestNativeStopEventOverflow   VoiceFluxerVoiceOutcomeReportRequestNativeStop = "event_overflow"
+	VoiceFluxerVoiceOutcomeReportRequestNativeStopCommandOverflow VoiceFluxerVoiceOutcomeReportRequestNativeStop = "command_overflow"
+)
+
+type VoiceFluxerVoiceOutcomeReportRequestNativeUnavailable string
+
+// Values of VoiceFluxerVoiceOutcomeReportRequestNativeUnavailable.
+const (
+	VoiceFluxerVoiceOutcomeReportRequestNativeUnavailableOldShell            VoiceFluxerVoiceOutcomeReportRequestNativeUnavailable = "old_shell"
+	VoiceFluxerVoiceOutcomeReportRequestNativeUnavailableProbeFailed         VoiceFluxerVoiceOutcomeReportRequestNativeUnavailable = "probe_failed"
+	VoiceFluxerVoiceOutcomeReportRequestNativeUnavailableNotGranted          VoiceFluxerVoiceOutcomeReportRequestNativeUnavailable = "not_granted"
+	VoiceFluxerVoiceOutcomeReportRequestNativeUnavailableHostRefused         VoiceFluxerVoiceOutcomeReportRequestNativeUnavailable = "host_refused"
+	VoiceFluxerVoiceOutcomeReportRequestNativeUnavailableHostTimeout         VoiceFluxerVoiceOutcomeReportRequestNativeUnavailable = "host_timeout"
+	VoiceFluxerVoiceOutcomeReportRequestNativeUnavailableHostFailed          VoiceFluxerVoiceOutcomeReportRequestNativeUnavailable = "host_failed"
+	VoiceFluxerVoiceOutcomeReportRequestNativeUnavailableCapabilitiesInvalid VoiceFluxerVoiceOutcomeReportRequestNativeUnavailable = "capabilities_invalid"
+	VoiceFluxerVoiceOutcomeReportRequestNativeUnavailableDaveUnavailable     VoiceFluxerVoiceOutcomeReportRequestNativeUnavailable = "dave_unavailable"
+	VoiceFluxerVoiceOutcomeReportRequestNativeUnavailableEngineStopped       VoiceFluxerVoiceOutcomeReportRequestNativeUnavailable = "engine_stopped"
+)
+
+type VoiceFluxerVoiceOutcomeReportRequestOutcome string
+
+// Values of VoiceFluxerVoiceOutcomeReportRequestOutcome.
+const (
+	VoiceFluxerVoiceOutcomeReportRequestOutcomeEnded              VoiceFluxerVoiceOutcomeReportRequestOutcome = "ended"
+	VoiceFluxerVoiceOutcomeReportRequestOutcomeMediaUnreachable   VoiceFluxerVoiceOutcomeReportRequestOutcome = "media_unreachable"
+	VoiceFluxerVoiceOutcomeReportRequestOutcomeCspBlocked         VoiceFluxerVoiceOutcomeReportRequestOutcome = "csp_blocked"
+	VoiceFluxerVoiceOutcomeReportRequestOutcomeDaveControl        VoiceFluxerVoiceOutcomeReportRequestOutcome = "dave_control"
+	VoiceFluxerVoiceOutcomeReportRequestOutcomeRemoved            VoiceFluxerVoiceOutcomeReportRequestOutcome = "removed"
+	VoiceFluxerVoiceOutcomeReportRequestOutcomeOverLimit          VoiceFluxerVoiceOutcomeReportRequestOutcome = "over_limit"
+	VoiceFluxerVoiceOutcomeReportRequestOutcomeTokenRejected      VoiceFluxerVoiceOutcomeReportRequestOutcome = "token_rejected"
+	VoiceFluxerVoiceOutcomeReportRequestOutcomeServerShutdown     VoiceFluxerVoiceOutcomeReportRequestOutcome = "server_shutdown"
+	VoiceFluxerVoiceOutcomeReportRequestOutcomeChunkLoadFailed    VoiceFluxerVoiceOutcomeReportRequestOutcome = "chunk_load_failed"
+	VoiceFluxerVoiceOutcomeReportRequestOutcomeTransportLost      VoiceFluxerVoiceOutcomeReportRequestOutcome = "transport_lost"
+	VoiceFluxerVoiceOutcomeReportRequestOutcomeChannelFull        VoiceFluxerVoiceOutcomeReportRequestOutcome = "channel_full"
+	VoiceFluxerVoiceOutcomeReportRequestOutcomeEngineUnavailable  VoiceFluxerVoiceOutcomeReportRequestOutcome = "engine_unavailable"
+	VoiceFluxerVoiceOutcomeReportRequestOutcomeVoiceEngineStopped VoiceFluxerVoiceOutcomeReportRequestOutcome = "voice_engine_stopped"
+	VoiceFluxerVoiceOutcomeReportRequestOutcomeSessionExpired     VoiceFluxerVoiceOutcomeReportRequestOutcome = "session_expired"
+	VoiceFluxerVoiceOutcomeReportRequestOutcomeMediaStalled       VoiceFluxerVoiceOutcomeReportRequestOutcome = "media_stalled"
+)
+
+type VoiceFluxerVoiceServerCheckRequest struct {
+	ConnectionID string `json:"connection_id"`
+	Endpoint     string `json:"endpoint"`
+}
+
+type VoiceFluxerVoiceServerCheckResponse struct {
+	Status VoiceFluxerVoiceServerCheckStatus `json:"status"`
+}
+
+type VoiceFluxerVoiceServerCheckStatus string
+
+// Values of VoiceFluxerVoiceServerCheckStatus.
+const (
+	VoiceFluxerVoiceServerCheckStatusUp      VoiceFluxerVoiceServerCheckStatus = "up"
+	VoiceFluxerVoiceServerCheckStatusDown    VoiceFluxerVoiceServerCheckStatus = "down"
+	VoiceFluxerVoiceServerCheckStatusUnknown VoiceFluxerVoiceServerCheckStatus = "unknown"
+)
+
 type VoiceJoinPreviewRequest struct {
 	CpuCount      *int             `json:"cpu_count,omitzero"`
 	MemoryBytes   *int64           `json:"memory_bytes,omitzero"`
@@ -7728,6 +8009,7 @@ type VoiceJoinPreviewRequest struct {
 
 type VoiceJoinPreviewResponse struct {
 	APICodeVersion      int                            `json:"api_code_version"`
+	EventsURL           string                         `json:"events_url,omitzero"`
 	ExpiresAt           string                         `json:"expires_at"`
 	Hostname            string                         `json:"hostname,omitzero"`
 	Latitude            *float64                       `json:"latitude,omitzero"`
@@ -7761,20 +8043,30 @@ const (
 )
 
 type VoiceJoinRequest struct {
-	APIKey              string   `json:"api_key"`
-	APISecret           string   `json:"api_secret"`
-	Endpoint            string   `json:"endpoint"`
-	Latitude            *float64 `json:"latitude,omitzero"`
-	Longitude           *float64 `json:"longitude,omitzero"`
-	PublicIpv4          *string  `json:"public_ipv4,omitzero"`
-	PublicIpv6          *string  `json:"public_ipv6,omitzero"`
-	RegionID            *string  `json:"region_id,omitzero"`
-	ServerID            *string  `json:"server_id,omitzero"`
-	SoftConnectionLimit *int     `json:"soft_connection_limit,omitzero"`
+	APIKey              string                   `json:"api_key"`
+	APISecret           string                   `json:"api_secret"`
+	Backend             *VoiceJoinRequestBackend `json:"backend,omitzero"`
+	Endpoint            string                   `json:"endpoint"`
+	Latitude            *float64                 `json:"latitude,omitzero"`
+	Longitude           *float64                 `json:"longitude,omitzero"`
+	PublicIpv4          *string                  `json:"public_ipv4,omitzero"`
+	PublicIpv6          *string                  `json:"public_ipv6,omitzero"`
+	RegionID            *string                  `json:"region_id,omitzero"`
+	ServerID            *string                  `json:"server_id,omitzero"`
+	SoftConnectionLimit *int                     `json:"soft_connection_limit,omitzero"`
 }
+
+type VoiceJoinRequestBackend string
+
+// Values of VoiceJoinRequestBackend.
+const (
+	VoiceJoinRequestBackendLivekit     VoiceJoinRequestBackend = "livekit"
+	VoiceJoinRequestBackendFluxerVoice VoiceJoinRequestBackend = "fluxer_voice"
+)
 
 type VoiceJoinResponse struct {
 	Endpoint    string            `json:"endpoint"`
+	EventsURL   string            `json:"events_url,omitzero"`
 	NodeURL     string            `json:"node_url"`
 	RegionID    string            `json:"region_id"`
 	ServerID    string            `json:"server_id"`
@@ -7804,25 +8096,17 @@ type VoiceP2pAssignmentResponse struct {
 }
 
 type VoiceServerHealthResponse struct {
-	CheckedAt string                          `json:"checked_at,omitzero"`
-	Error     string                          `json:"error,omitzero"`
-	Status    VoiceServerHealthResponseStatus `json:"status"`
+	CheckedAt string                            `json:"checked_at,omitzero"`
+	Error     string                            `json:"error,omitzero"`
+	Status    VoiceFluxerVoiceServerCheckStatus `json:"status"`
 }
-
-type VoiceServerHealthResponseStatus string
-
-// Values of VoiceServerHealthResponseStatus.
-const (
-	VoiceServerHealthResponseStatusUp      VoiceServerHealthResponseStatus = "up"
-	VoiceServerHealthResponseStatusDown    VoiceServerHealthResponseStatus = "down"
-	VoiceServerHealthResponseStatusUnknown VoiceServerHealthResponseStatus = "unknown"
-)
 
 type VoiceStateResponse struct {
 	ChannelID               Snowflake            `json:"channel_id,omitzero"`
 	ConnectionID            string               `json:"connection_id,omitzero"`
 	Deaf                    bool                 `json:"deaf"`
 	E2eeCapable             bool                 `json:"e2ee_capable,omitzero"`
+	FluxerVoice             bool                 `json:"fluxer_voice,omitzero"`
 	GuildID                 Snowflake            `json:"guild_id,omitzero"`
 	IsMobile                bool                 `json:"is_mobile,omitzero"`
 	Member                  *GuildMemberResponse `json:"member,omitzero"`
@@ -7843,6 +8127,7 @@ type VoiceStateResponse struct {
 type VoiceStateUpdateSelfRequest struct {
 	ChannelID               Snowflake           `json:"channel_id"`
 	RequestToSpeakTimestamp Nullable[time.Time] `json:"request_to_speak_timestamp,omitzero"`
+	Silent                  *bool               `json:"silent,omitzero"`
 	Suppress                *bool               `json:"suppress,omitzero"`
 }
 

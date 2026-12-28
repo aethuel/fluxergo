@@ -1,89 +1,137 @@
-## API errors
+What matters when your bot runs all day: many things at once, limits, broken connections and memory.
 
-```go
-_, err := client.Send(ctx, channelID, "Hello")
-var apiErr *fluxer.APIError
-if errors.As(err, &apiErr) {
-	log.Println(apiErr.Status, apiErr.Code) // e.g. 403 MISSING_PERMISSIONS
-}
-```
+## Several things at the same time
 
-If a value is wrong, `apiErr.Fields` names the field and the reason.
+Handlers begin in the order of the events. One that waits, for example for an answer, does not hold up the others. So several of them can run at the same time.
 
-## Handlers run in parallel
-
-Events of the **same** server arrive one after another in the right order. **Different** servers run at the same time. If handlers share a variable, protect it:
+If they share a variable, protect it with a `sync.Mutex`. This counts messages:
 
 ```go
 var (
 	mu     sync.Mutex
 	counts = map[fluxer.Snowflake]int{}
 )
-client.On(fluxer.Events.MessageCreate, func(m *fluxer.Message) {
+
+client.On(fluxer.Events.MessageCreate, func(message *fluxer.Message) {
 	mu.Lock()
 	defer mu.Unlock()
-	counts[m.Author.ID]++
+	counts[message.Author.ID]++
 })
 ```
 
-Simpler but slower: `fluxer.New(token, fluxer.WithWorkers(1))` runs everything one after another.
+> **Unlike in JavaScript, two handlers can really run at the same moment.** Without the mutex, Go stops the program when both write to the map.
 
-If a handler takes long, start the work with `go` so that other events of the same server don't have to wait. This matters most for `ShardDisconnect` and `Error`: the connection may wait until these handlers are done.
+### When the order matters
 
-## Connection and rate limits
-
-- If Fluxer cannot be reached when the bot starts, it keeps trying: at once, then after 1, 2, 4 seconds and so on, at most a minute apart. The log says `instance not reachable`. `Login` only returns an error when trying again would not help, such as a wrong token. A mistyped address can look just like a server that is down, so check the log if the bot does not come online.
-- If the connection drops, the bot is usually back within a few tenths of a second and receives what it missed.
-- The client waits before it hits a rate limit. A call can therefore take a while, for example up to a minute when creating many channels in a row. Limit this with `context.WithTimeout`; if the time is not enough, the error comes immediately.
-- Every channel, server and webhook has its own limit, so a busy channel does not slow down the others. On top of that there are 50 requests per second in total. If your server allows more: `fluxer.WithGlobalRateLimit(1200)`, or `-1` for no limit at all.
-- Some limits only concern one message, one channel or a certain content, for example editing a published message (3 times, then once every 20 minutes) or mentioning everyone in a large server. Only the refused call waits then, everything else goes on. Such waits can take hours, so set a deadline here; the error also contains the server's answer (`apiErr.Code`, `apiErr.RetryAfter`).
-- If you restart the bot very often in a row, the server makes it wait briefly.
-
-## Your own HTTP client
-
-Do you need a proxy or your own certificate? Pass an `http.Client`, fluxergo uses it for API calls, for the live connection and for the connection to the voice server:
+If your bot copies messages into a database, for example, one event should be done before the next one begins. `Sequential` does that for each server on its own:
 
 ```go
-proxy, _ := url.Parse("http://proxy.example.org:3128")
-fluxer.New(token, fluxer.WithHTTPClient(&http.Client{
-	Transport: &http.Transport{Proxy: http.ProxyURL(proxy)},
-}))
+client := fluxer.NewClient(fluxer.ClientOptions{Sequential: true})
 ```
 
-If your `Transport` is your own type, for example for logging, it must not wrap `res.Body` when `res.StatusCode` is 101 (`http.StatusSwitchingProtocols`). Otherwise the live connection never comes up and the log says `response body is not a io.ReadWriteCloser`.
+`Workers: 1` goes further: everything strictly one after another, on all servers together. `Workers: 10` allows ten handlers at the same time.
 
-Sound and video themselves are sent directly to the voice server (WebRTC, usually UDP). No HTTP client can carry them, so a firewall has to let them through.
+Messages to the same channel always go out in the order of the calls, whatever you choose.
 
-## Saving memory
+## Rate limits
 
-By default, servers, channels and roles are cached. You can always use less:
+Fluxer allows only so many requests. fluxergo counts along and waits **before** it hits a limit, so you do not have to do anything. A call can therefore take a while, for example up to a minute when creating many channels in a row.
+
+- All in all there are 50 requests per second for each bot.
+- Every channel, server and webhook has its own limit on top of that. So a busy channel does not slow down the others.
+- Some limits concern only one message, such as editing a published announcement: 3 times, then once every 20 minutes. Only this call waits then.
+
+If you want to know when the bot has to wait:
 
 ```go
-fluxer.New(token, fluxer.WithCache(fluxer.CacheNone))
+client.REST.On(rest.Events.RateLimited, func(info *rest.RateLimitData) {
+	log.Println("has to wait", info.RetryAfter)
+})
 ```
 
-| Cache | Memory for 1000 servers (30 channels, 20 roles each) |
-| ----- | ---------------------------------------------------- |
-| `CacheNone` | 0.3 MB |
-| `CacheGuilds` | 1.1 MB |
-| `DefaultCache` | 22 MB |
+If you do not want to wait that long, pass a `ctx` with a limit, see [Errors](Errors#a-limit-for-waiting). If the time would not be enough, the error comes immediately.
 
-Add members and voice states with `fluxer.CacheMembers` and `fluxer.CacheVoiceStates`. Without a cache, `Guilds.Get`, `m.Guild()` and `PermissionsIn` return nothing, `Fetch` still works.
+## When the connection breaks
 
-Events nobody listens to cost almost nothing: fluxergo does not even decode them. So only register what you need.
+You do not have to do anything here, either. The bot is usually back within a few tenths of a second and receives what it has missed.
 
-## A lot of servers (sharding)
+If Fluxer cannot be reached when the bot starts, it keeps trying: at once, then after 1, 2, 4 seconds and so on, at most a minute apart.
 
-From about 2500 servers, Fluxer requires several connections. fluxergo then splits up **on its own**. If you spread the bot across several machines, set the split yourself:
+> **The bot does not come online?** Look at the log. If it says `instance not reachable`, the address may simply be mistyped, which looks just like a server that is down.
+
+## How is it doing?
 
 ```go
-fluxer.New(token, fluxer.WithShards(4, 0, 1)) // 4 in total, this process takes 0 and 1
+client.On(fluxer.Events.MessageCreate, func(message *fluxer.Message) {
+	if message.Content != "!status" {
+		return
+	}
+	message.Reply(ctx, fmt.Sprintf("Ping: %v\nOnline for: %v\nServers: %d",
+		client.Ping(), client.Uptime().Round(time.Second), client.Guilds.Cache.Size()))
+})
 ```
 
-## Measured
+`client.IsReady()` and `client.Status()` say whether it is connected right now.
 
-On the development machine (8 threads), one connection: about 500,000 events per second up to the handler.
+## Ending the bot
 
-## What fluxergo cannot do
+`Login` returns when its `ctx` ends, or when somebody calls `client.Destroy()`. It waits until the handlers that are still running are done:
 
-Direct calls without a voice server (the building blocks are there, see [Voice](Voice-and-Video#also-useful)) and compression of the gateway connection (zstd; it would save bandwidth but cost CPU time and memory).
+```go
+client.On(fluxer.Events.MessageCreate, func(message *fluxer.Message) {
+	if message.Content == "!stop" && message.Author.ID == userID {
+		message.Reply(ctx, "Goodbye!")
+		client.Destroy()
+	}
+})
+```
+
+## Running it as a service
+
+On a Linux server, systemd starts the bot when the computer starts, and again if it crashes. Build it with `go build -o my-bot` and create `/etc/systemd/system/my-bot.service`:
+
+```ini
+[Unit]
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/opt/my-bot/my-bot
+WorkingDirectory=/opt/my-bot
+EnvironmentFile=/opt/my-bot/.env
+Restart=always
+DynamicUser=yes
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Then turn it on with `systemctl enable --now my-bot`. `journalctl -u my-bot -f` shows the log.
+
+## Memory
+
+| What the bot keeps | Memory for 1000 servers (30 channels, 20 roles each) |
+| ------------------ | ---------------------------------------------------- |
+| nothing (`fluxer.CacheNothing`) | 0.3 MB |
+| everything it has seen, the default | 22 MB, plus members and messages as they come |
+
+Events nobody listens to cost almost nothing: fluxergo does not even decode them. So only register what you need. [Client options](Client-Options#what-the-bot-remembers) say how to keep less.
+
+### How fast is it?
+
+Measured on a desktop computer (Ryzen 9800X3D) with Fluxer on the same machine, and with fluxer.com over a normal internet connection:
+
+| | Own instance | fluxer.com |
+| --- | --- | --- |
+| Logging in until ready | 0.1 s | 0.25 s |
+| Sending a message | 13 ms | 72 ms |
+| From sending until the event arrives | 12 ms | 58 ms |
+| Joining a voice channel | up to 1 s | up to 1.1 s |
+
+fluxergo itself handles about 250,000 messages per second on one core, from the raw data to your handler. So what limits a bot is almost always the network and the [rate limits](#rate-limits).
+
+**In Fluxer's documentation:** [rate limits](https://docs.fluxer.com/topics/rate-limits/).
+
+---
+
+Next: [Large bots](Large-Bots)

@@ -3,9 +3,7 @@ package fluxer
 
 import (
 	"context"
-	"errors"
 	"log/slog"
-	"net/http"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -14,124 +12,171 @@ import (
 )
 
 // DefaultInstance is the address where the official instance serves its discovery.
-const DefaultInstance = "https://api.fluxer.app"
+const DefaultInstance = rest.DefaultInstance
 
-// Client is a bot. Create it with New.
+// ClientOptions change how a client works. All of them are optional.
+type ClientOptions struct {
+	// Instance is the address of a self-hosted instance, e.g. "https://chat.example.org". Without it, the official one is used.
+	Instance string
+	// Intents are the groups of events the bot wants, combined with |, see GatewayIntentBits. Without them everything arrives.
+	Intents Intents
+
+	// Presence is how the bot appears from the beginning.
+	Presence PresenceData
+	// AllowedMentions says whom a message notifies if it does not say so itself.
+	AllowedMentions *MessageMentionOptions
+	// EnforceNonce makes it safe to send messages again when the connection breaks, see MessageOptions.EnforceNonce.
+	EnforceNonce bool
+
+	// MakeCache limits what the client keeps in memory. KeepOverLimit says what stays anyway, and Sweepers remove old things from
+	// time to time.
+	MakeCache     CacheLimits
+	KeepOverLimit CacheFilters
+	Sweepers      SweeperOptions
+
+	// WaitGuildTimeout is how long ClientReady waits for all guilds, without it 15 seconds.
+	WaitGuildTimeout time.Duration
+
+	// REST changes how requests are sent, WS changes the live connection.
+	REST rest.Options
+	WS   WebSocketOptions
+
+	// Logger gets what happens in the background, without it slog.Default.
+	Logger *slog.Logger
+	// Workers is how many handlers may run at the same time, without it any number. With 1 they run strictly one after another.
+	Workers int
+	// Sequential lets the events of a guild wait until all handlers of the one before are done. Without it, handlers only begin in
+	// order, and one that waits for something does not hold up the others.
+	Sequential bool
+	// UserAccount logs in a user account instead of a bot, see SignIn. Whether this is allowed depends on the rules of the instance.
+	UserAccount bool
+}
+
+// WebSocketOptions change the live connection. A negative time means to wait forever.
+type WebSocketOptions struct {
+	// ShardCount is the number of connections the guilds are split across, and ShardIDs are those of this program. Without them, the
+	// client opens as many as the server requires.
+	ShardCount int
+	ShardIDs   []int
+
+	HelloTimeout time.Duration // for the first answer of the server, without it 20 seconds
+	ReadyTimeout time.Duration // until the server has finished the login, without it a minute
+	// NoCompression turns off the compression. The bot then receives about three times as much data.
+	NoCompression bool
+	// InitialGuild is for user accounts: a guild the person looks at right away. It then tells everything from the start, even
+	// if it is a large one.
+	InitialGuild Snowflake
+	// Flags are for user accounts: what else the gateway should tell, see GatewayIdentifyFlags.
+	Flags int
+
+	// UpdateSessionInfo gets where a connection was when Login ends, and RetrieveSessionInfo returns it at the next start. Then
+	// nothing gets lost during a restart that takes less than a minute: the events from in between still arrive.
+	UpdateSessionInfo   func(shardID int, info *SessionInfo)
+	RetrieveSessionInfo func(shardID int) (*SessionInfo, error)
+}
+
+// Client is a bot. Create it with NewClient.
 type Client struct {
 	// REST is the full API: every Fluxer operation as a method.
 	REST *rest.Client
+	// WS tells about the live connections.
+	WS *WebSocketManager
 
-	// Guilds, Channels and Users work like the managers in discord.js.
 	Guilds   *GuildManager
 	Channels *ChannelManager
 	Users    *UserManager
+	Sweepers *Sweepers
+	// Friends only works with ClientOptions.UserAccount.
+	Friends *FriendManager
+	// Shard is set if a ShardingManager has started this program, to talk to the others.
+	Shard *ShardClientUtil
 
-	token string
-	log   *slog.Logger
+	options ClientOptions
+	token   string
+	log     *slog.Logger
 
-	events emitter
-	cache  cache
-	book   userBook
+	events    emitter
+	cache     cache
+	calls     callBook
+	lanes     lanes
+	pace      pace // of commands that count for the whole account
+	presences presences
+	asked     sync.Map                  // nonces of Members.FetchAll
+	place     atomic.Pointer[[2]string] // where the bot runs, latitude and longitude
 
-	expressions expressions
-	lanes       lanes
-
-	shardCount int   // 0: automatic
-	shardIDs   []int // empty: all
-	shards     atomic.Pointer[[]*shard]
-	user       atomic.Pointer[User]
-	presence   atomic.Pointer[presence]
-	presenceMu sync.Mutex
-	running    sync.Mutex
-	down       map[Snowflake]bool // unavailable guilds, guarded by cache.mu
+	shards      atomic.Pointer[[]*shard]
+	self        atomic.Pointer[ClientUser]
+	application atomic.Pointer[ClientApplication]
+	readyAt     atomic.Pointer[time.Time]
+	session     atomic.Pointer[context.Context] // ends when the bot signs off
+	stop        atomic.Pointer[context.CancelFunc]
+	running     sync.Mutex
+	meeting     sync.Mutex         // one at a time finds out who the bot is
+	down        map[Snowflake]bool // unavailable guilds, guarded by cache.mu
 }
 
-type config struct {
-	instance    string
-	userAccount bool
-	http        *http.Client
-	global      int
-	log         *slog.Logger
-	workers     int
-	cache       Cache
-	shardCount  int
-	shardIDs    []int
-}
-
-// Option configures a client when it is created.
-type Option func(*config)
-
-// WithInstance selects a self-hosted instance, e.g. "http://chat.localhost:8080".
-func WithInstance(url string) Option { return func(c *config) { c.instance = url } }
-
-// WithHTTPClient replaces the HTTP client, for the API, the gateway and signing in to voice
-// servers (sound and video themselves are no HTTP).
-func WithHTTPClient(h *http.Client) Option { return func(c *config) { c.http = h } }
-
-// WithGlobalRateLimit sets the requests per second across all routes (default: 50, like the
-// server). A negative value disables the limit, e.g. for instances without limits.
-func WithGlobalRateLimit(perSecond int) Option { return func(c *config) { c.global = perSecond } }
-
-// WithLogger sets the logger (default: slog.Default).
-func WithLogger(l *slog.Logger) Option { return func(c *config) { c.log = l } }
-
-// WithWorkers limits how many handlers run at the same time (default: unlimited).
-// With 1, all handlers run strictly one after another.
-func WithWorkers(n int) Option { return func(c *config) { c.workers = max(n, 1) } }
-
-// WithCache sets what the client keeps in memory (default: DefaultCache).
-func WithCache(what Cache) Option { return func(c *config) { c.cache = what } }
-
-// WithShards splits the guilds across count connections; ids selects the shards of this process.
-// Without this option the client starts sharding on its own once the server requires it.
-func WithShards(count int, ids ...int) Option {
-	return func(c *config) { c.shardCount, c.shardIDs = count, ids }
-}
-
-// WithUserAccount logs in a user account instead of a bot; token is then the session
-// token. Whether this is allowed depends on the rules of the instance.
-func WithUserAccount() Option { return func(c *config) { c.userAccount = true } }
-
-// New creates a client. It does not connect yet.
-func New(token string, opts ...Option) *Client {
-	cfg := config{instance: DefaultInstance, log: slog.Default(), cache: DefaultCache}
-	for _, o := range opts {
-		o(&cfg)
+// NewClient creates a client. It connects with Login.
+func NewClient(options ...ClientOptions) *Client {
+	c := &Client{options: first(options)}
+	o := &c.options
+	if o.Instance == "" {
+		o.Instance = DefaultInstance
 	}
-	auth := rest.Bot(token)
-	if cfg.userAccount {
-		auth = rest.User(token)
+	if c.log = o.Logger; c.log == nil {
+		c.log = slog.Default()
 	}
-	c := &Client{
-		REST: rest.New(cfg.instance, auth), token: token, log: cfg.log,
-		shardCount: cfg.shardCount, shardIDs: cfg.shardIDs,
+	c.REST = rest.New(o.Instance, rest.Anonymous(), o.REST)
+	c.cache.init(c)
+	c.lanes.init(o)
+	c.WS = &WebSocketManager{c}
+	c.Guilds = &GuildManager{Cache[*Guild]{allGuilds{c}}, c}
+	c.Channels = &ChannelManager{Cache[*Channel]{allChannels{c}}, c}
+	c.Users = &UserManager{Cache[*User]{everybody{c}}, c}
+	c.Friends = &FriendManager{c}
+	c.Sweepers = &Sweepers{client: c}
+	c.Shard = newShardClientUtil(c)
+	if p := o.Presence; p.Status != "" || p.Activities != nil || p.AFK != nil || p.Mobile != nil {
+		_ = c.setPresence(context.Background(), p) // not connected yet, it is only remembered
 	}
-	c.REST.GlobalRateLimit = cfg.global
-	if cfg.http != nil {
-		c.REST.HTTP = cfg.http
-	}
-	c.cache.what = cfg.cache
-	c.lanes.init(cfg.workers)
-	c.Guilds, c.Channels, c.Users = &GuildManager{c}, &ChannelManager{c}, &UserManager{c}
 	return c
 }
 
-// User returns the bot's own user. It is nil before the Ready event.
-func (c *Client) User() *User { return c.user.Load() }
+// Options are the options the client was created with. After Login, WS.ShardCount is how many connections the whole bot has.
+func (c *Client) Options() ClientOptions {
+	o := c.options
+	if len(c.activeShards()) > 0 {
+		o.WS.ShardCount = c.shardTotal()
+	}
+	return o
+}
 
-// Latency is the average round trip of the latest heartbeats of all shards
-// (0 until one has been answered).
-func (c *Client) Latency() time.Duration {
-	var sum, n int64
-	for _, s := range c.activeShards() {
-		if l := s.latency.Load(); l > 0 {
-			sum, n = sum+l, n+1
-		}
+// User is the bot itself, nil before it is logged in.
+func (c *Client) User() *ClientUser { return c.self.Load() }
+
+// IsReady reports whether the bot is connected.
+func (c *Client) IsReady() bool { return c.Status() == Status.Ready }
+
+// ReadyAt is when the bot became ready, zero before.
+func (c *Client) ReadyAt() time.Time {
+	if t := c.readyAt.Load(); t != nil {
+		return *t
 	}
-	if n == 0 {
-		return 0
+	return time.Time{}
+}
+
+// Uptime is how long the bot has been ready.
+func (c *Client) Uptime() time.Duration {
+	if t := c.ReadyAt(); !t.IsZero() {
+		return time.Since(t)
 	}
-	return time.Duration(sum / n)
+	return 0
+}
+
+func (c *Client) life() context.Context {
+	if ctx := c.session.Load(); ctx != nil {
+		return *ctx
+	}
+	return context.Background()
 }
 
 func (c *Client) activeShards() []*shard {
@@ -141,8 +186,34 @@ func (c *Client) activeShards() []*shard {
 	return nil
 }
 
-// Happens when an object was built by hand instead of coming from the client.
-var errNoClient = errors.New("fluxer: object does not come from a client")
+func (c *Client) shardTotal() int {
+	if list := c.activeShards(); len(list) > 0 {
+		return list[0].count
+	}
+	return max(c.options.WS.ShardCount, 1)
+}
 
-// Reason sets the audit log reason: member.Kick(fluxer.Reason(ctx, "spam")).
-func Reason(ctx context.Context, reason string) context.Context { return rest.WithReason(ctx, reason) }
+func (c *Client) shardFor(guildID Snowflake) *shard {
+	for _, s := range c.activeShards() {
+		if s.count == 1 || ShardIDForGuildID(guildID, s.count) == s.id {
+			return s
+		}
+	}
+	return nil
+}
+
+func (c *Client) send(ctx context.Context, guildID Snowflake, op int, data any) error {
+	s := c.shardFor(guildID)
+	if s == nil {
+		return ErrNotConnected
+	}
+	return s.command(ctx, op, data)
+}
+
+// ShardIDForGuildID is which of count connections is responsible for a guild.
+func ShardIDForGuildID(guildID Snowflake, count int) int {
+	if count <= 1 {
+		return 0
+	}
+	return int(uint64(number([]byte(guildID))) >> 22 % uint64(count))
+}

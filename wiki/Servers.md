@@ -1,135 +1,143 @@
-In the API, Fluxer calls a server a **guild**.
+What people call a server is a **guild** in the API. This page shows how to find and change one, and how the bot's memory works.
 
-## Guilds
+## Finding a server
 
-```go
-g, ok := client.Guilds.Get(guildID)  // from the cache, no request
-all := client.Guilds.List()          // all servers of the bot
-g.Edit(ctx, fluxer.GuildEdit{Name: new("New name")})
-g.Leave(ctx)
-```
-
-In a handler you can also use `m.Guild()`. In direct messages it is `nil`.
-
-## Members
+In a handler, you usually have it already:
 
 ```go
-member, err := g.FetchMember(ctx, userID)
-member.SetNickname(ctx, "Newbie")
-member.AddRole(ctx, roleID)
-member.RemoveRole(ctx, roleID)
-member.Timeout(ctx, 10*time.Minute, "Please calm down")
-member.Kick(ctx)
-member.Ban(ctx, "Spam")
-g.Unban(ctx, userID)
-```
-
-For messages received on a server, `m.Member` is already there: `m.Member.AddRole(ctx, roleID)`.
-
-The bot needs the matching permission, and its role must be **above** the target's role. Otherwise you get the error `MISSING_PERMISSIONS`.
-
-**Reason in the audit log:** wrap `ctx` with `fluxer.Reason`:
-
-```go
-member.Kick(fluxer.Reason(ctx, "Advertising"))
-```
-
-## Audit log: who did what?
-
-```go
-log.Println("The latest kicks:")
-entries, err := g.FetchAuditLog(ctx, fluxer.AuditLogQuery{Type: fluxer.AuditMemberKick, Limit: 10})
-if err != nil {
-	log.Print(err)
-	return
-}
-for _, e := range entries {
-	if e.User != nil && e.Target != nil {
-		log.Println(e.User.Tag(), "kicked", e.Target.Tag(), "reason:", e.Reason)
+client.On(fluxer.Events.MessageCreate, func(message *fluxer.Message) {
+	guild := message.Guild()
+	if guild == nil {
+		return // a direct message
 	}
-}
-```
-
-All kinds start with `fluxer.Audit…`, e.g. `AuditMemberBanAdd`, `AuditChannelDelete`, `AuditMessageDelete`. Get older entries with `Before: entries[len(entries)-1].ID`.
-
-**Following along live** works as an event. It only contains the IDs:
-
-```go
-client.On(fluxer.Events.GuildAuditLogEntryCreate, func(e *fluxer.AuditLogEntry) {
-	log.Println(e.UserID, "did", e.ActionType, "to", e.TargetID)
+	message.Reply(ctx, fmt.Sprintf("%s has %d members.", guild.Name, guild.MemberCount))
 })
 ```
 
-For both, the bot needs permission to view the audit log.
-
-## Emojis and stickers
+Otherwise look it up by its ID, or go through all servers of the bot:
 
 ```go
-image, err := fluxer.LoadImage("party.png")
-if err != nil {
-	log.Print(err)
-	return
+guild := client.Guilds.Cache.Get(guildID)
+
+for _, guild := range client.Guilds.Cache.Values() {
+	log.Println(guild.Name, guild.MemberCount)
 }
-emoji, err := g.CreateEmoji(ctx, "party", image)
-if err != nil {
-	log.Print(err)
-	return
-}
-m.Reply(ctx, "New: "+emoji.String())
-emoji.SetName(ctx, "celebrate")
-emoji.Delete(ctx)
 ```
 
-Stickers work the same way with `g.CreateSticker(ctx, fluxer.StickerCreate{…})`, `sticker.Edit` and `sticker.Delete`. All at once: `g.FetchEmojis(ctx)`, `g.FetchStickers(ctx)`.
+## The cache, and how to fetch
 
-| Event | When |
-| ----- | ---- |
-| `GuildEmojiCreate`, `GuildStickerCreate` | created |
-| `GuildEmojiUpdate`, `GuildStickerUpdate` | changed, with `Old` and `New` |
-| `GuildEmojiDelete`, `GuildStickerDelete` | deleted |
+The bot remembers what it has seen. This memory is the **cache**. Almost everything has a manager with the same functions: `client.Guilds`, `client.Channels`, `client.Users`, `guild.Members`, `guild.Roles`, `guild.Channels`, `guild.Emojis` and so on.
 
-Register them **before** `Login`: fluxergo compares with the state at startup. **Who** did it is in the audit log.
-
-## Is someone allowed to do that?
+`Cache.Get` looks into the memory. That is fast, but returns `nil` if the bot does not know it:
 
 ```go
-client.On(fluxer.Events.MessageCreate, func(m *fluxer.Message) {
-	ch, err := m.Channel(ctx)
-	if err != nil || m.Member == nil {
-		return
-	}
-	perms, ok := client.PermissionsIn(ch, m.Member)
-	if ok && perms.Has(rest.PermissionBanMembers) {
-		m.Reply(ctx, "You may ban.")
-	}
+member := guild.Members.Cache.Get(userID)
+if member == nil {
+	log.Println("not seen yet")
+}
+```
+
+`Fetch` looks into the memory first and asks the server if it is not there:
+
+```go
+member, err := guild.Members.Fetch(ctx, userID)
+if fluxer.IsNotFound(err) {
+	log.Println("not on this server")
+	return
+}
+```
+
+`fluxer.FetchOptions{Force: true}` as the last argument always asks the server. `FetchAll` gets all of them:
+
+```go
+bans, err := guild.Bans.FetchAll(ctx)
+```
+
+### Collections
+
+`Cache` and all lists are collections, like in discord.js. They have functions to search, filter and sort:
+
+```go
+helpers := guild.Members.Cache.Filter(func(member *fluxer.GuildMember) bool {
+	return member.Roles.Cache.Some(func(role *fluxer.Role) bool { return role.Name == "Helper" })
+})
+log.Println(helpers.Size(), "helpers")
+
+names := helpers.Map(func(member *fluxer.GuildMember) string { return member.DisplayName() })
+log.Println(strings.Join(names, ", "))
+```
+
+There are also `Find`, `Every`, `First`, `Last`, `Random`, `Sort`, `Partition`, `Reduce` and more. Your editor shows all of them after the dot.
+
+## Changing a server
+
+```go
+guild.SetName(ctx, "New name")
+guild.SetIcon(ctx, "icon.png") // a file or an address
+```
+
+Several things at once go into `Edit`:
+
+```go
+guild.Edit(ctx, fluxer.GuildEditOptions{
+	Name:   new("New name"),
+	Icon:   new("icon.png"),
+	Reason: "a fresh look",
 })
 ```
 
-## Roles
+`new(…)` around a value means "set this". What you leave out stays as it is.
+
+## Invites
+
+Create an invite for a channel. Without any options, it is valid for a day:
 
 ```go
-role, err := g.CreateRole(ctx, fluxer.RoleCreate{
-	Name:        "Helper",
-	Color:       new(0x57F287),
-	Permissions: new(rest.PermissionKickMembers | rest.PermissionManageMessages),
+invite, err := channel.CreateInvite(ctx, fluxer.InviteCreateOptions{
+	MaxAge:  new(3600), // seconds, new(0) for forever
+	MaxUses: 5,
 })
-role.SetName(ctx, "Moderator")
-role.Delete(ctx)
-
-r, ok := g.Role(roleID) // from the cache
+if err != nil {
+	return
+}
+message.Reply(ctx, "Come in: "+invite.URL())
 ```
 
-## All members
+Look at an invite somebody has posted, or list all of a server:
 
 ```go
-members, err := g.FetchMembers(ctx)
+invite, err := client.FetchInvite(ctx, "abcdef")
+invites, err := guild.Invites.FetchAll(ctx)
+```
+
+To add **the bot** to a server, people need another link. You choose which permissions it asks for:
+
+```go
+link := client.GenerateInvite(fluxer.InviteGenerationOptions{
+	Permissions: fluxer.PermissionFlagsBits.SendMessages | fluxer.PermissionFlagsBits.ManageRoles,
+})
+```
+
+Servers with the feature `VANITY_URL` have a code of their own:
+
+```go
+vanity, err := guild.FetchVanityData(ctx)
 if err == nil {
-	log.Println(len(members), "members")
+	log.Println(vanity.Code, "was used", vanity.Uses, "times")
 }
+guild.SetVanityCode(ctx, "party")
 ```
 
-The server allows this only about every 30 seconds per guild. fluxergo then waits on its own. Set a deadline with `context.WithTimeout`: if the connection breaks in the middle, the rest of the answer may never arrive.
+## Leaving
+
+```go
+guild.Leave(ctx)
+```
+
+The owner can also give the server away with `guild.SetOwner(ctx, userID)` or delete it with `guild.Delete(ctx)`. User accounts have to give their password there.
+
+**In Fluxer's documentation:** [guilds](https://docs.fluxer.com/http-api/guilds/) and [invites](https://docs.fluxer.com/http-api/invites/).
 
 ---
 
-Next: [Polls](Polls)
+Next: [Channels](Channels)

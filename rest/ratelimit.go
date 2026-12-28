@@ -3,7 +3,6 @@ package rest
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
@@ -64,6 +63,9 @@ type opState struct {
 type bucketKey struct{ rule, major string }
 
 type limiter struct {
+	options *Options
+	waits   func(*RateLimitData) // tells the handlers
+
 	mu      sync.Mutex
 	ops     map[opKey]*opState
 	rules   map[string]*rule
@@ -81,18 +83,17 @@ type ticket struct {
 	alone int // slot number if nothing else was in flight at the start, otherwise 0
 }
 
-// acquire waits until the server will accept the request. Every ticket must go to release.
-func (l *limiter) acquire(ctx context.Context, op *Operation, major string, perSec int) (ticket, error) {
+// acquire waits until the server will accept the request. Every ticket must go to release. waited: others may already wait for this
+// request, see inOrder, so it must not wait for them.
+func (l *limiter) acquire(ctx context.Context, op *Operation, major string, waited bool) (ticket, error) {
 	key := opKey{op.Method, op.Route}
 	t := ticket{major: major}
+	info := &RateLimitData{Method: op.Method, Route: op.Route, MajorParameter: major}
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if l.ops == nil {
 		l.ops, l.rules, l.buckets = map[opKey]*opState{}, map[string]*rule{}, map[bucketKey]*bucket{}
-		if perSec == 0 {
-			perSec = globalPerSecond
-		}
-		if perSec > 0 {
+		if perSec := l.options.perSecond(); perSec > 0 {
 			l.global.rule = &rule{limit: perSec, every: time.Second / time.Duration(perSec)}
 		}
 	}
@@ -102,7 +103,7 @@ func (l *limiter) acquire(ctx context.Context, op *Operation, major string, perS
 	}
 	for {
 		if d := time.Until(t.op.paused); d > 0 {
-			if err := l.sleep(ctx, d); err != nil {
+			if err := l.pause(ctx, d, info); err != nil {
 				return t, err
 			}
 			continue
@@ -113,6 +114,9 @@ func (l *limiter) acquire(ctx context.Context, op *Operation, major string, perS
 		if t.op.probe == nil {
 			t.probe = make(chan struct{})
 			t.op.probe = t.probe
+			break
+		}
+		if waited {
 			break
 		}
 		known := t.op.probe
@@ -128,7 +132,8 @@ func (l *limiter) acquire(ctx context.Context, op *Operation, major string, perS
 	}
 	if t.op.rule != nil {
 		t.b = l.bucket(t.op.rule, major)
-		if err := l.take(ctx, t.b); err != nil {
+		info.Limit = t.op.rule.limit
+		if err := l.take(ctx, t.b, info); err != nil {
 			return t, err
 		}
 		if t.b.queued == 0 && t.b.flying == 1 {
@@ -136,7 +141,8 @@ func (l *limiter) acquire(ctx context.Context, op *Operation, major string, perS
 		}
 	}
 	if l.global.rule != nil && !exempt(op) {
-		if err := l.take(ctx, &l.global); err != nil {
+		info.Limit, info.Global = l.global.rule.limit, true
+		if err := l.take(ctx, &l.global, info); err != nil {
 			if t.b != nil {
 				t.b.empty = t.b.empty.Add(-t.b.rule.every)
 			}
@@ -155,18 +161,19 @@ func (l *limiter) bucket(r *rule, major string) *bucket {
 	k := bucketKey{r.id, major}
 	b := l.buckets[k]
 	if b == nil {
-		l.sweep(time.Now())
-		b = &bucket{rule: r}
+		now := time.Now()
+		l.sweep(now)
+		b = &bucket{rule: r, empty: now} // correct could not count from the year 1
 		l.buckets[k] = b
 	}
 	return b
 }
 
-func (l *limiter) take(ctx context.Context, b *bucket) error {
+func (l *limiter) take(ctx context.Context, b *bucket, info *RateLimitData) error {
 	d, seen := b.book(time.Now()), b.shift
 	b.queued++
 	for d > 0 {
-		if err := l.sleep(ctx, d); err != nil {
+		if err := l.pause(ctx, d, info); err != nil {
 			b.queued--
 			b.empty = b.empty.Add(-b.rule.every)
 			return err
@@ -179,19 +186,34 @@ func (l *limiter) take(ctx context.Context, b *bucket) error {
 	return nil
 }
 
-// sleep releases the lock meanwhile. If the ctx deadline is too short, it does not wait at all.
-func (l *limiter) sleep(ctx context.Context, d time.Duration) error {
-	if err := inTime(ctx, d); err != nil {
-		return err
-	}
+// The headers are rounded, so a request may have to wait this long without being over the limit.
+const rounding = 2 * time.Millisecond
+
+// pause releases the lock meanwhile.
+func (l *limiter) pause(ctx context.Context, d time.Duration, info *RateLimitData) error {
 	l.mu.Unlock()
 	defer l.mu.Lock()
+	if d > rounding {
+		info.RetryAfter = d + l.options.Offset
+		if err := l.check(ctx, info); err != nil {
+			return err
+		}
+		d = info.RetryAfter
+	}
 	return sleep(ctx, d)
 }
 
-func inTime(ctx context.Context, d time.Duration) error {
-	if end, ok := ctx.Deadline(); ok && time.Until(end) < d {
-		return fmt.Errorf("fluxer: rate limited, free again in %s: %w", d.Round(time.Millisecond), context.DeadlineExceeded)
+// check fails if a request must not or does not want to wait that long. Otherwise it tells the handlers, once per request.
+func (l *limiter) check(ctx context.Context, info *RateLimitData) error {
+	if end, ok := ctx.Deadline(); ok && time.Until(end) < info.RetryAfter {
+		return &RateLimitError{*info, context.DeadlineExceeded}
+	}
+	if l.options.RejectOnRateLimit != nil && l.options.RejectOnRateLimit(info) {
+		return &RateLimitError{RateLimitData: *info}
+	}
+	if !info.told {
+		info.told = true
+		l.waits(info)
 	}
 	return nil
 }
@@ -284,8 +306,8 @@ type queue struct {
 	size int
 }
 
-// Some limits concern a single object, such as a published message, or depend on the content.
-// Refused requests with the same key line up so that only one at a time asks again.
+// lineUp waits until nobody else with the same key is busy, first come, first served. Besides inOrder it is for limits that concern
+// a single object, such as a published message, or depend on the content: then only one refused request at a time asks again.
 func (l *limiter) lineUp(ctx context.Context, key string) (leave func(), err error) {
 	l.mu.Lock()
 	q := l.queues[key]

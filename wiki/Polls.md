@@ -1,46 +1,83 @@
-## Sending
+A poll is part of a message: a question with up to 10 answers.
+
+## Creating a poll
 
 ```go
-// question, duration in hours, answers
-poll := fluxer.NewPoll("Pizza?", 24, "yes", "no")
-poll.AllowMultiselect = true // allow several answers
-poll.Anonymous = true        // nobody sees who chose what
-
-m, err := ch.SendMessage(ctx, fluxer.MessageSend{Poll: poll})
-m.EndPoll(ctx) // end early
+channel.Send(ctx, fluxer.MessageOptions{Poll: &fluxer.PollData{
+	Question: fluxer.PollQuestionMedia{Text: "Pizza?"},
+	Answers: []fluxer.PollAnswerData{
+		{Text: "yes", Emoji: "🍕"},
+		{Text: "no"},
+	},
+	Duration: 24, // hours
+}})
 ```
 
-## Receiving
-
-The poll is part of the message, votes are separate events:
+It runs for 24 hours if you say nothing, and for 768 hours (32 days) at most. Two more settings:
 
 ```go
-client.On(fluxer.Events.MessageCreate, func(m *fluxer.Message) {
-	if m.Poll != nil {
-		log.Println("Poll:", m.Poll.Question.Text)
-	}
-})
+poll := &fluxer.PollData{
+	Question:         fluxer.PollQuestionMedia{Text: "Which toppings?"},
+	Answers:          []fluxer.PollAnswerData{{Text: "cheese"}, {Text: "mushrooms"}},
+	AllowMultiselect: true, // several answers
+	Anonymous:        true, // members do not see who chose what
+}
+channel.Send(ctx, fluxer.MessageOptions{Poll: poll})
+```
 
-client.On(fluxer.Events.MessagePollVoteAdd, func(v *fluxer.PollVote) {
-	log.Println(v.UserID, "chose answer", v.AnswerID)
+## Following the votes
+
+```go
+client.On(fluxer.Events.MessagePollVoteAdd, func(answer *fluxer.PollAnswer, userID fluxer.Snowflake) {
+	log.Println(userID, "chose", answer.Text)
 })
 ```
 
-There is also `MessagePollVoteRemove`. Answer IDs start at 1. For anonymous polls the server does not reveal the voter.
+If somebody takes back their vote, you get `MessagePollVoteRemove`. In anonymous polls, `userID` is empty. If the bot does not know the message, `answer.Partial()` is true and only `answer.ID` is there.
 
 ## Reading the result
 
 ```go
-msg, err := client.Message(ctx, channelID, messageID)
-if err == nil && msg.Poll != nil && msg.Poll.Results != nil {
-	for _, a := range msg.Poll.Results.AnswerCounts {
-		log.Println("Answer", a.ID, "has", a.Count, "votes")
+poll, err := message.Poll.Fetch(ctx)
+if err != nil {
+	return
+}
+for _, answer := range poll.Answers {
+	log.Println(answer.Text, "has", answer.VoteCount, "votes")
+}
+if poll.ResultsFinalized {
+	log.Println("it is over, all votes are counted")
+}
+```
+
+For polls the bot has seen, it counts along. `message.Poll.Answers` is then right without a request.
+
+Who has voted for an answer:
+
+```go
+for _, answer := range message.Poll.Answers {
+	voters, err := answer.Voters.Fetch(ctx) // up to 100, with All(ctx) everybody in a loop
+	if err != nil {
+		return
+	}
+	for _, voter := range voters {
+		log.Println(voter.DisplayName(), "chose", answer.Text)
 	}
 }
 ```
 
-Answers without votes are missing from the list. **Bots are not allowed to vote.**
+## Ending a poll early
+
+```go
+message.Poll.End(ctx)
+```
+
+This only works with the bot's own polls.
+
+> **Bots are not allowed to vote.** Fluxer refuses it with the error `BOTS_CANNOT_VOTE`.
+
+**In Fluxer's documentation:** [polls](https://docs.fluxer.com/http-api/polls/).
 
 ---
 
-Next: [Voice](Voice-and-Video)
+Next: [Webhooks](Webhooks)

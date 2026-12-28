@@ -27,7 +27,7 @@ type tunnel struct {
 	cause   atomic.Pointer[error]
 }
 
-// ownHTTPClient returns the client set with WithHTTPClient, nil when it is the default.
+// ownHTTPClient returns the HTTP client from the options, nil when it is the default.
 func ownHTTPClient(c *fluxer.Client) *http.Client {
 	if c.REST.HTTP == rest.New("", rest.Auth{}).HTTP {
 		return nil

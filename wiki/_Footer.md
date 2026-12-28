@@ -1,1 +1,1 @@
-fluxergo · Go library for Fluxer bots
+fluxergo · Go library for Fluxer
