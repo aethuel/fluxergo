@@ -93,6 +93,8 @@ type redisBroker struct {
 	events   map[string]bool // subscribed
 	stop     context.CancelFunc
 	done     chan struct{} // closed when the current round of listening has ended
+
+	turn sync.Mutex // one message after another, also with several listeners
 }
 
 func newBroker(client redis.UniversalClient, o RedisBrokerOptions) *redisBroker {
@@ -241,7 +243,15 @@ func (b *redisBroker) restart() {
 		if before != nil { // one after another, so that the order stays
 			<-before
 		}
-		b.listen(ctx, events)
+		if _, one := b.client.(*redis.Client); one {
+			b.listen(ctx, events)
+			return
+		}
+		var all sync.WaitGroup // in a cluster the events are on different servers, one question cannot ask for all
+		for _, event := range events {
+			all.Go(func() { b.listen(ctx, []string{event}) })
+		}
+		all.Wait()
 	}(slices.Sorted(maps.Keys(b.events)), b.done)
 }
 
@@ -288,6 +298,8 @@ func (b *redisBroker) handle(in incoming) {
 	b.mu.Lock()
 	list := b.handlers[in.event]
 	b.mu.Unlock()
+	b.turn.Lock()
+	defer b.turn.Unlock()
 	for _, fn := range list {
 		b.guard(func() { (*fn)(in) })
 	}
