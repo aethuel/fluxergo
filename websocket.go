@@ -104,7 +104,8 @@ func (m *WebSocketManager) Gateway() string {
 	return ""
 }
 
-// HandlePacket takes an event that another program has received, for example through the brokers module. Handlers and cache work as usual.
+// HandlePacket takes an event that another program has received, for example through the brokers module. Handlers and cache work as usual,
+// it does not wait for the handlers.
 // This program does not call Login then, it only needs the token for its requests: client.REST.SetAuth(rest.Bot(token)).
 func (m *WebSocketManager) HandlePacket(ctx context.Context, packet *RawPacket, shardID int) error {
 	c := m.client

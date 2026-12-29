@@ -179,7 +179,7 @@ client.On(fluxer.Events.MessageCreate, func(message *fluxer.Message) {
 
 broker.On("events", func(event *brokers.Message[*fluxer.RawPacket]) {
 	client.WS.HandlePacket(ctx, event.Data, 0)
-	event.Ack(ctx) // done
+	event.Ack(ctx) // handed over, the handlers may still be running
 })
 broker.Subscribe(ctx, "events")
 ```
