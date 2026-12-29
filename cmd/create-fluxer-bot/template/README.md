@@ -1,6 +1,6 @@
 # [NAME]
 
-A bot for [Fluxer](https://fluxer.app), made with [fluxergo](https://github.com/aethuel/fluxergo).
+A bot for [Fluxer](https://fluxer.com), made with [fluxergo](https://github.com/aethuel/fluxergo).
 
 1. Put the token of your bot into the file `.env`.
 2. Start it: `go run .`

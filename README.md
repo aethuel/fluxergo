@@ -1,6 +1,6 @@
 # fluxergo
 
-Go library for everything you can do with [Fluxer](https://fluxer.app): bots, your own apps, websites and tools for your instance. It works like discord.js 15: create a client, listen to events, log in. The names are the same, too.
+Go library for everything you can do with [Fluxer](https://fluxer.com): bots, your own apps, websites and tools for your instance. It works like discord.js 15: create a client, listen to events, log in. The names are the same, too.
 
 ```go
 client := fluxer.NewClient()
@@ -62,9 +62,9 @@ Early version: names may still change. In code the package is called `fluxer`.
 | Works with | Version |
 | ---------- | ------- |
 | Go | 1.27 or newer |
-| [Self-hosted Fluxer](https://github.com/fluxerapp/fluxer/releases) | tested on release 2026.1223 |
+| [Self-hosted Fluxer](https://github.com/fluxerapp/fluxer/releases) | tested on release 2026.1229 |
 | [fluxer.com](https://fluxer.com) | tested on 2026.1227 |
-| [Fluxer API](https://github.com/fluxerapp/fluxer/releases) | tested on version 2026.1228 |
+| [Fluxer API](https://github.com/fluxerapp/fluxer/releases) | tested on version 2026.1229 |
 
 Newer versions of Fluxer usually work, too. If something breaks, please [open an issue](https://github.com/aethuel/fluxergo/issues).
 

@@ -1,4 +1,4 @@
-fluxergo is a Go library for [Fluxer](https://fluxer.app): bots first, but also your own apps and tools for your instance. It works like [discord.js](https://discord.js.org), and the names are the same.
+fluxergo is a Go library for [Fluxer](https://fluxer.com): bots first, but also your own apps and tools for your instance. It works like [discord.js](https://discord.js.org), and the names are the same.
 
 This is all it takes to answer a message:
 
