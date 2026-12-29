@@ -60,9 +60,9 @@ type Client struct {
 }
 
 // DefaultInstance is the address where the official instance serves its discovery.
-const DefaultInstance = "https://api.fluxer.app"
+const DefaultInstance = "https://fluxer.com"
 
-// New creates a client for an instance, e.g. "https://api.fluxer.app".
+// New creates a client for an instance, e.g. "https://fluxer.com".
 func New(instance string, auth Auth, options ...Options) *Client {
 	c := &Client{instance: strings.TrimRight(instance, "/"), discover: make(chan struct{}, 1)}
 	if len(options) > 0 {

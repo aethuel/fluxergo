@@ -17,7 +17,7 @@ func main() {
 	defer stop()
 
 	client := fluxer.NewClient(fluxer.ClientOptions{
-		Instance: os.Getenv("FLUXER_INSTANCE"), // empty: fluxer.app
+		Instance: os.Getenv("FLUXER_INSTANCE"), // empty: fluxer.com
 	})
 	registerEvents(ctx, client)
 
