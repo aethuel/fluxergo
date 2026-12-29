@@ -42,9 +42,11 @@ session, err := auth.SignIn(ctx, auth.Credentials{
 	},
 }, auth.Options{Instance: "https://chat.example.org"})
 if errors.Is(err, auth.ErrBrowserNeeded) {
-	log.Print("this account needs a passkey, or the instance wants a captcha")
+	log.Print("this account needs a passkey")
 }
 ```
+
+If the instance wants a captcha, `SignIn` solves it by itself. Fluxer's captcha is no picture puzzle but a sum for the computer, usually done in less than a second. This applies to every request, for example when you open a group conversation. How to turn it off is on the page about [client options](Client-Options#captchas).
 
 If nobody is there to type the code, for example on a server, your program can work it out itself. The secret is the text Fluxer shows next to the QR code when you set up the authenticator app:
 

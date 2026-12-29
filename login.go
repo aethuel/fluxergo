@@ -278,7 +278,7 @@ type VoiceUpdate struct {
 	SelfStream   bool                     `json:"self_stream"`
 	Viewing      []string                 `json:"viewer_stream_keys,omitzero"` // streams currently being watched
 	P2P          bool                     `json:"p2p,omitzero"`                // a direct connection without a voice server is fine
-	FluxerVoice  bool                     `json:"fluxer_voice,omitzero"`       // the app can handle Fluxer's new voice server, never for bots
+	FluxerVoice  bool                     `json:"fluxer_voice,omitzero"`       // the app can handle Fluxer's new voice server
 	Mobile       bool                     `json:"is_mobile,omitzero"`          // the others see a phone
 
 	// Latitude and Longitude help Fluxer to pick a near voice server if the channel leaves that open, for example "52.52" and

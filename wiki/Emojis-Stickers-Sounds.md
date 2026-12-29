@@ -78,7 +78,7 @@ sound, err := guild.SoundboardSounds.Create(ctx, fluxer.GuildSoundboardSoundCrea
 	EmojiName: "🦆",
 })
 if errors.Is(err, fluxer.ErrNoSoundboard) {
-	log.Print("this instance has no soundboard")
+	log.Print("no soundboard here")
 	return
 }
 ```
@@ -118,7 +118,7 @@ client.On(fluxer.Events.VoiceChannelEffectSend, func(effect *fluxer.VoiceChannel
 ```
 
 > [!NOTE]
-> At the end of 2026, the soundboard was still off on fluxer.com. On your own instance, it depends on the setting `soundboard_enabled`. Everybody in the channel hears the sounds then, but Fluxer's app only shows people a button for it together with the [new voice server](Voice-and-Video#fluxers-new-voice-server).
+> Fluxer is still testing the soundboard, and it was off on fluxer.com at the end of 2026. Since version 2026.1229, it belongs to the [new voice server](Voice-and-Video#fluxers-new-voice-server): only some servers have it (`guild.Soundboard` is true there), and sounds can only be played in calls on that server. In all other calls, `SendSoundboardSound` returns `ErrNoSoundboard`. With older versions, it works in every call if the instance has it turned on.
 
 ## Events
 

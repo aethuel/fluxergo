@@ -38,8 +38,8 @@ func first[T any](list []T) (v T) {
 var (
 	// ErrCodeNeeded: the account is protected by a second factor, SignIn needs Credentials.Code.
 	ErrCodeNeeded = errors.New("fluxer: the account needs a code from an authenticator app")
-	// ErrBrowserNeeded: this account or instance does not allow it with a password alone, for example because it wants a passkey or a
-	// captcha. SignInWithBrowser works.
+	// ErrBrowserNeeded: this account or instance does not allow it with a password alone, for example because it wants a passkey.
+	// SignInWithBrowser works.
 	ErrBrowserNeeded = errors.New("fluxer: this account can only sign in through the browser")
 	// ErrDenied: the person has declined in the browser.
 	ErrDenied = errors.New("fluxer: sign-in declined")
@@ -56,7 +56,7 @@ type Credentials struct {
 	Code func(ctx context.Context) (string, error)
 }
 
-// SignIn signs a user in with a password. It returns the session token for rest.User or ClientOptions.UserAccount, keep it secret.
+// SignIn signs a user in with a password and solves a captcha by itself. It returns the session token for rest.User or ClientOptions.UserAccount, keep it secret.
 // After several wrong attempts the account is locked for a while: the error is a rest.RateLimitError with the time.
 func SignIn(ctx context.Context, who Credentials, options ...Options) (token string, err error) {
 	c := first(options).client(rest.Anonymous())
@@ -68,7 +68,9 @@ func SignIn(ctx context.Context, who Credentials, options ...Options) (token str
 	}
 	in, err := c.LoginUser(ctx, body)
 	switch {
-	case rest.IsCode(err, rest.CodeCaptchaRequired, rest.CodeSSORequired):
+	case err != nil && ctx.Err() != nil:
+		return "", err
+	case rest.IsCode(err, rest.CodeCaptchaRequired, rest.CodeInvalidCaptcha, rest.CodeSSORequired):
 		return "", errors.Join(ErrBrowserNeeded, err)
 	case err != nil:
 		return "", err

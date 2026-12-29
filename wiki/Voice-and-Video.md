@@ -161,12 +161,12 @@ Good to know: the Fluxer instance hands out the key. So the voice server cannot 
 
 ## Fluxer's new voice server
 
-Today, Fluxer uses LiveKit for voice, and so does this module. Fluxer is working on a voice server of its own, which will replace it.
+Today, Fluxer uses LiveKit for voice almost everywhere, and so does this module. Fluxer is testing a voice server of its own, which will replace it.
 
 > [!IMPORTANT]
-> **Bots cannot join calls on the new voice server.** Fluxer refuses them there, and fluxergo cannot change that. `JoinVoiceChannel` then returns an error. On self-hosted instances, LiveKit is still the default.
+> **This module cannot join calls on the new voice server yet**, neither for bots nor for user accounts. `JoinVoiceChannel` then returns a `*fluxer.GatewayError` with the code `VOICE_E2EE_REQUIRED` and `FluxerVoice` set to true. On self-hosted instances, LiveKit is still the default.
 
-This module does not support the new server yet, neither for bots nor for user accounts.
+Fluxer lets bots in since version 2026.1229 (older versions refuse every bot), but the new server speaks another protocol: QUIC instead of WebRTC, and everything is end-to-end encrypted. Support for it is planned.
 
 **In Fluxer's documentation:** [voice](https://docs.fluxer.com/voice/).
 

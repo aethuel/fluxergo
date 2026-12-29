@@ -588,7 +588,7 @@ type VoiceRegion struct {
 
 func (r *VoiceRegion) key() Snowflake { return Snowflake(r.ID) }
 
-// FetchVoiceRegions fetches the regions this voice channel can run in.
+// FetchVoiceRegions fetches the regions this voice channel can run in. Only user accounts can do that, bots have to know the ID.
 func (ch *Channel) FetchVoiceRegions(ctx context.Context) (Collection[*VoiceRegion], error) {
 	return ch.client.list[VoiceRegion](ctx, rest.Ops.ListRTCRegions, nil, ch.ID)
 }

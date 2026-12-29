@@ -285,6 +285,9 @@ func (g *Guild) keepNumbers(old *Guild) {
 	if g.StageCounts == nil {
 		g.StageCounts = old.StageCounts
 	}
+	if !g.soundboard {
+		g.Soundboard = old.Soundboard
+	}
 }
 
 // change replaces a guild by a changed copy.

@@ -1,23 +1,23 @@
 All events a client can listen to, with what a handler for them looks like. How to use them is on the page about [events](Events), and what Fluxer itself sends is in [its documentation](https://docs.fluxer.com/gateway/events/).
 
-"Tested" means: a test received the event from a real instance and compared every field. For the others, the shape comes from the Fluxer source code. The intents only matter if you use them, see [Client Options](Client-Options#intents).
+"Tested" means: a test received the event while connected to a real instance and compared every field. A few rare events needed an instance that was adapted for the test. For the others, the shape comes from the Fluxer source code. The intents only matter if you use them, see [Client Options](Client-Options#intents).
 
 | Event | Handler | When | Gateway name | Intent | Tested |
 | ----- | ------- | ---- | ------------ | ------ | ------ |
 | `ClientReady` | `func(client *Client)` | connected and all guilds loaded, once per login | – |  | yes |
-| `Invalidated` | `func()` | the token does not work any more | – |  | – |
+| `Invalidated` | `func()` | the token does not work any more | – |  | yes |
 | `Error` | `func(err error)` | errors in the background, e.g. an unreadable event | – |  | – |
-| `Warn` | `func(text string)` |  | – |  | – |
+| `Warn` | `func(text string)` | something does not work right now, e.g. the instance cannot be reached at the start | – |  | yes |
 | `Debug` | `func(text string)` |  | – |  | – |
 | `CacheSweep` | `func(text string)` | see Sweepers | – |  | – |
 | `GuildCreate` | `func(guild *Guild)` | the bot joined a guild, not on startup | `GUILD_CREATE` | `Guilds` | yes |
 | `GuildUpdate` | `func(old, now *Guild)` |  | `GUILD_UPDATE` | `Guilds` | yes |
 | `GuildDelete` | `func(guild *Guild)` | the bot is no longer in the guild | `GUILD_DELETE` | `Guilds` | yes |
-| `GuildAvailable` | `func(guild *Guild)` | back after an outage | – | `Guilds` | – |
-| `GuildUnavailable` | `func(guild *Guild)` | an outage | – | `Guilds` | – |
+| `GuildAvailable` | `func(guild *Guild)` | back after an outage | – | `Guilds` | yes |
+| `GuildUnavailable` | `func(guild *Guild)` | an outage | – | `Guilds` | yes |
 | `GuildMemberAdd` | `func(member *GuildMember)` |  | `GUILD_MEMBER_ADD` | `GuildMembers` | yes |
 | `GuildMemberUpdate` | `func(old, now *GuildMember)` | nickname, roles and so on. A new name of the account is UserUpdate | `GUILD_MEMBER_UPDATE` | `GuildMembers` | yes |
-| `GuildMemberAvailable` | `func(member *GuildMember)` | a member the client did not know, because something about them has changed | – | `GuildMembers` | – |
+| `GuildMemberAvailable` | `func(member *GuildMember)` | a member the client did not know, because something about them has changed | – | `GuildMembers` | yes |
 | `GuildMemberRemove` | `func(member *GuildMember)` |  | `GUILD_MEMBER_REMOVE` | `GuildMembers` | yes |
 | `GuildMembersChunk` | `func(members Collection[*GuildMember], guild *Guild, chunk *GuildMembersChunk)` | see Members.FetchAll | `GUILD_MEMBERS_CHUNK` |  | yes |
 | `GuildBanAdd` | `func(ban *GuildBan)` |  | `GUILD_BAN_ADD` | `GuildModeration` | yes |
@@ -31,11 +31,11 @@ All events a client can listen to, with what a handler for them looks like. How 
 | `GuildStickerCreate` | `func(sticker *Sticker)` |  | – | `GuildExpressions` | yes |
 | `GuildStickerUpdate` | `func(old, now *Sticker)` |  | – | `GuildExpressions` | yes |
 | `GuildStickerDelete` | `func(sticker *Sticker)` |  | – | `GuildExpressions` | yes |
-| `GuildSoundboardSoundCreate` | `func(sound *SoundboardSound)` |  | `GUILD_SOUNDBOARD_SOUND_CREATE` | `GuildExpressions` | – |
-| `GuildSoundboardSoundUpdate` | `func(old, now *SoundboardSound)` |  | `GUILD_SOUNDBOARD_SOUND_UPDATE` | `GuildExpressions` | – |
-| `GuildSoundboardSoundDelete` | `func(sound *SoundboardSound)` |  | `GUILD_SOUNDBOARD_SOUND_DELETE` | `GuildExpressions` | – |
-| `GuildSoundboardSoundsUpdate` | `func(sounds Collection[*SoundboardSound], guild *Guild)` | several at once, because more or fewer are available | `GUILD_SOUNDBOARD_SOUNDS_UPDATE` | `GuildExpressions` | – |
-| `SoundboardSounds` | `func(sounds Collection[*SoundboardSound], guild *Guild)` | the answer to Guilds.FetchSoundboardSounds | `SOUNDBOARD_SOUNDS` |  | – |
+| `GuildSoundboardSoundCreate` | `func(sound *SoundboardSound)` |  | `GUILD_SOUNDBOARD_SOUND_CREATE` | `GuildExpressions` | yes |
+| `GuildSoundboardSoundUpdate` | `func(old, now *SoundboardSound)` |  | `GUILD_SOUNDBOARD_SOUND_UPDATE` | `GuildExpressions` | yes |
+| `GuildSoundboardSoundDelete` | `func(sound *SoundboardSound)` |  | `GUILD_SOUNDBOARD_SOUND_DELETE` | `GuildExpressions` | yes |
+| `GuildSoundboardSoundsUpdate` | `func(sounds Collection[*SoundboardSound], guild *Guild)` | several at once, because more or fewer are available | `GUILD_SOUNDBOARD_SOUNDS_UPDATE` | `GuildExpressions` | yes |
+| `SoundboardSounds` | `func(sounds Collection[*SoundboardSound], guild *Guild)` | the answer to Guilds.FetchSoundboardSounds | `SOUNDBOARD_SOUNDS` |  | yes |
 | `GuildAuditLogEntryCreate` | `func(entry *GuildAuditLogsEntry, guild *Guild)` |  | `GUILD_AUDIT_LOG_ENTRY_CREATE` | `GuildModeration` | yes |
 | `InviteCreate` | `func(invite *Invite)` |  | `INVITE_CREATE` | `GuildInvites` | yes |
 | `InviteDelete` | `func(invite *Invite)` |  | `INVITE_DELETE` | `GuildInvites` | yes |
@@ -63,14 +63,14 @@ All events a client can listen to, with what a handler for them looks like. How 
 | `TypingStart` | `func(typing *Typing)` |  | `TYPING_START` | `DirectMessageTyping`, `GuildMessageTyping` | yes |
 | `VoiceStateUpdate` | `func(old, now *VoiceState)` |  | `VOICE_STATE_UPDATE` | `GuildVoiceStates` | yes |
 | `VoiceServerUpdate` | `func(server *VoiceServer)` |  | `VOICE_SERVER_UPDATE` |  | yes |
-| `VoiceChannelEffectSend` | `func(effect *VoiceChannelEffect)` | somebody plays a sound in the channel the bot is in | `VOICE_CHANNEL_EFFECT_SEND` | `GuildVoiceStates` | – |
+| `VoiceChannelEffectSend` | `func(effect *VoiceChannelEffect)` | somebody plays a sound in the channel the bot is in | `VOICE_CHANNEL_EFFECT_SEND` | `GuildVoiceStates` | yes |
 | `StageInstanceCreate` | `func(stage *StageInstance)` |  | `STAGE_INSTANCE_CREATE` | `Guilds` | yes |
 | `StageInstanceUpdate` | `func(old, now *StageInstance)` |  | `STAGE_INSTANCE_UPDATE` | `Guilds` | yes |
 | `StageInstanceDelete` | `func(stage *StageInstance)` |  | `STAGE_INSTANCE_DELETE` | `Guilds` | yes |
 | `UserUpdate` | `func(old, now *User)` | somebody changed their name or avatar | – | `GuildMembers` | yes |
 | `PresenceUpdate` | `func(old, now *Presence)` |  | `PRESENCE_UPDATE` | `GuildPresences` | yes |
 | `GatewayRateLimited` | `func(limit *GatewayRateLimit)` | a gateway command was sent too often | `RATE_LIMITED` |  | yes |
-| `GuildHealthUpdate` | `func(health *GuildHealth)` |  | `GUILD_HEALTH_UPDATE` | `Guilds` | – |
+| `GuildHealthUpdate` | `func(health *GuildHealth)` |  | `GUILD_HEALTH_UPDATE` | `Guilds` | yes |
 | `GuildRoleUpdateBulk` | `func(old, now []*Role)` | several at once, after GuildRoleUpdate for each of them | `GUILD_ROLE_UPDATE_BULK` | `Guilds` | yes |
 | `ChannelUpdateBulk` | `func(old, now []*Channel)` | same here | `CHANNEL_UPDATE_BULK` | `Guilds` | yes |
 | `GuildEmojisUpdate` | `func(emojis *GuildEmojis)` | the full list on every change | `GUILD_EMOJIS_UPDATE` | `GuildExpressions` | yes |
@@ -87,7 +87,7 @@ All events a client can listen to, with what a handler for them looks like. How 
 | `GuildMemberListUpdate` | `func(list *GuildMemberList)` |  | `GUILD_MEMBER_LIST_UPDATE` |  | yes |
 | `ThreadMemberListUpdate` | `func(list *ThreadMemberList)` |  | `THREAD_MEMBER_LIST_UPDATE` |  | yes |
 | `GuildSync` | `func(guild *Guild)` | full state of a guild | `GUILD_SYNC` |  | yes |
-| `AccountReady` | `func(state *AccountState)` | what an app needs at the start, before ClientReady and after every new session | – |  | – |
+| `AccountReady` | `func(state *AccountState)` | what an app needs at the start, before ClientReady and after every new session | – |  | yes |
 | `AccountUpdate` | `func(account *Account)` |  | `USER_UPDATE` |  | yes |
 | `ChannelRecipientAdd` | `func(channel *Channel, user *User)` |  | `CHANNEL_RECIPIENT_ADD` |  | yes |
 | `ChannelRecipientRemove` | `func(channel *Channel, user *User)` |  | `CHANNEL_RECIPIENT_REMOVE` |  | yes |
@@ -96,13 +96,13 @@ All events a client can listen to, with what a handler for them looks like. How 
 | `CallUpdate` | `func(call *Call)` |  | `CALL_UPDATE` |  | yes |
 | `CallDelete` | `func(call *CallDelete)` |  | `CALL_DELETE` |  | yes |
 | `PassiveUpdates` | `func(updates *PassiveUpdates)` |  | `PASSIVE_UPDATES` |  | yes |
-| `StreamCreate` | `func(stream *Stream)` | this and the next three: sharing a screen on Fluxer's new voice server | `STREAM_CREATE` |  | – |
-| `StreamUpdate` | `func(stream *Stream)` |  | `STREAM_UPDATE` |  | – |
-| `StreamDelete` | `func(stream *StreamDelete)` |  | `STREAM_DELETE` |  | – |
-| `StreamServerUpdate` | `func(server *StreamServer)` |  | `STREAM_SERVER_UPDATE` |  | – |
+| `StreamCreate` | `func(stream *Stream)` | this and the next three: sharing a screen on Fluxer's new voice server | `STREAM_CREATE` |  | yes |
+| `StreamUpdate` | `func(stream *Stream)` |  | `STREAM_UPDATE` |  | yes |
+| `StreamDelete` | `func(stream *StreamDelete)` |  | `STREAM_DELETE` |  | yes |
+| `StreamServerUpdate` | `func(server *StreamServer)` |  | `STREAM_SERVER_UPDATE` |  | yes |
 | `MessageReactionAddMany` | `func(reactions *ReactionAddMany)` |  | `MESSAGE_REACTION_ADD_MANY` |  | yes |
-| `MessagePollVoteAddMany` | `func(votes *PollVoteMany)` |  | `MESSAGE_POLL_VOTE_ADD_MANY` |  | – |
-| `MessagePollVoteRemoveMany` | `func(votes *PollVoteMany)` |  | `MESSAGE_POLL_VOTE_REMOVE_MANY` |  | – |
+| `MessagePollVoteAddMany` | `func(votes *PollVoteMany)` |  | `MESSAGE_POLL_VOTE_ADD_MANY` |  | yes |
+| `MessagePollVoteRemoveMany` | `func(votes *PollVoteMany)` |  | `MESSAGE_POLL_VOTE_REMOVE_MANY` |  | yes |
 | `MessagePollOwnVotesUpdate` | `func(votes *PollOwnVotes)` |  | `MESSAGE_POLL_OWN_VOTES_UPDATE` |  | yes |
 | `ChannelPinsAck` | `func(ack *ChannelPinsAck)` |  | `CHANNEL_PINS_ACK` |  | yes |
 | `RelationshipAdd` | `func(friend *Friend)` |  | `RELATIONSHIP_ADD` |  | yes |
@@ -117,7 +117,7 @@ All events a client can listen to, with what a handler for them looks like. How 
 | `UserPinnedDMsUpdate` | `func(channelIDs []Snowflake)` |  | `USER_PINNED_DMS_UPDATE` |  | yes |
 | `UserConnectionsUpdate` | `func(connections *UserConnections)` |  | `USER_CONNECTIONS_UPDATE` |  | yes |
 | `SessionsReplace` | `func(sessions []Session)` |  | `SESSIONS_REPLACE` |  | yes |
-| `AuthSessionChange` | `func(change *AuthSessionChange)` |  | `AUTH_SESSION_CHANGE` |  | – |
+| `AuthSessionChange` | `func(change *AuthSessionChange)` | a new password replaced the login. Fluxer closes its connections before, so do not count on this | `AUTH_SESSION_CHANGE` |  | yes |
 | `OperatorPassUpdate` | `func(passes *OperatorPasses)` |  | `OPERATOR_PASS_UPDATE` |  | – |
 | `WebAuthnCredentialsUpdate` | `func(passkeys []WebAuthnCredential)` |  | `WEBAUTHN_CREDENTIALS_UPDATE` |  | yes |
 | `FavoriteMemeCreate` | `func(meme *FavoriteMeme)` |  | `FAVORITE_MEME_CREATE` |  | yes |
@@ -127,7 +127,7 @@ All events a client can listen to, with what a handler for them looks like. How 
 | `FavoriteItemUpdate` | `func(item *FavoriteItem)` |  | `FAVORITE_ITEM_UPDATE` |  | yes |
 | `FavoriteItemsUpdate` | `func(items *FavoriteItems)` |  | `FAVORITE_ITEMS_UPDATE` |  | yes |
 | `FavoriteItemDelete` | `func(items *FavoriteItemDelete)` |  | `FAVORITE_ITEM_DELETE` |  | yes |
-| `FavoritesStateUpdate` | `func(state *FavoritesState)` |  | `FAVORITES_STATE_UPDATE` |  | – |
+| `FavoritesStateUpdate` | `func(state *FavoritesState)` |  | `FAVORITES_STATE_UPDATE` |  | yes |
 
 About the live connections, with `client.WS.On(fluxer.WebSocketShardEvents.…)`:
 

@@ -2584,7 +2584,7 @@ func (c *Client) CreateUserGiftLinks(ctx context.Context, body *CreateGiftLinksR
 
 var opCreateVoiceFluxerVoiceOutcomeReport = Operation{ID: "create_voice_fluxer_voice_outcome_report", Method: "POST", Route: "/voice/fluxer-voice/outcome-reports"}
 
-// CreateVoiceFluxerVoiceOutcomeReport: POST /voice/fluxer-voice/outcome-reports · Auth: User
+// CreateVoiceFluxerVoiceOutcomeReport: POST /voice/fluxer-voice/outcome-reports · Auth: Bot, User
 func (c *Client) CreateVoiceFluxerVoiceOutcomeReport(ctx context.Context, body *VoiceFluxerVoiceOutcomeReportRequest) error {
 	var p Path
 	p.Lit("/voice/fluxer-voice/outcome-reports")
@@ -2593,7 +2593,7 @@ func (c *Client) CreateVoiceFluxerVoiceOutcomeReport(ctx context.Context, body *
 
 var opCreateVoiceFluxerVoiceServerCheck = Operation{ID: "create_voice_fluxer_voice_server_check", Method: "POST", Route: "/voice/fluxer-voice/server-checks"}
 
-// CreateVoiceFluxerVoiceServerCheck: POST /voice/fluxer-voice/server-checks · Auth: User
+// CreateVoiceFluxerVoiceServerCheck: POST /voice/fluxer-voice/server-checks · Auth: Bot, User
 func (c *Client) CreateVoiceFluxerVoiceServerCheck(ctx context.Context, body *VoiceFluxerVoiceServerCheckRequest) (*VoiceFluxerVoiceServerCheckResponse, error) {
 	var p Path
 	p.Lit("/voice/fluxer-voice/server-checks")

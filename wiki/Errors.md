@@ -71,6 +71,7 @@ if errors.As(err, &apiErr) {
 | `SLOWMODE_RATE_LIMITED` | slow mode is on in this channel |
 | `RATE_LIMITED` | too many requests. Usually fluxergo waits by itself, see [Running a bot](Running-a-Bot#rate-limits) |
 | `UNAUTHORIZED` | the token is wrong |
+| `CAPTCHA_REQUIRED` | the instance wants a captcha, and fluxergo did not solve it, see [Client Options](Client-Options#captchas) |
 
 ## When the instance is older than fluxergo
 
@@ -96,7 +97,7 @@ if err == nil && !about.Features.Soundboard {
 If you use [`client.REST`](REST-API) directly, a function the instance does not know gives you `fluxer.IsNotFound(err)`. Events of new features simply never arrive.
 
 > [!WARNING]
-> An old instance ignores permissions it does not know. A role created with `UseSoundboard` is then created without it, and there is no error.
+> An old instance ignores permissions it does not know. A role created with `UseSoundboard` is then created without it, and there is no error. The same goes for an instance whose soundboard is off: there, a role keeps `UseSoundboard` and `UseExternalSounds` as they were, whatever you send.
 
 ## Errors from the network
 

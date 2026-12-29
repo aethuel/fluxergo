@@ -247,7 +247,7 @@ func (c *Client) Do(ctx context.Context, r *Request) error {
 	if err != nil {
 		return fmt.Errorf("fluxer: %s: %w", r.Op.ID, err)
 	}
-	x := &exchange{client: c, op: r.Op, path: path, major: major, prepare: func(req *http.Request) {
+	x := &exchange{client: c, op: r.Op, path: path, major: major, solves: !c.options.RejectOnCaptcha, prepare: func(req *http.Request) {
 		b.attach(req)
 		c.sign(req, r.Op, b.json)
 		req.Header["X-Fluxer-Features"] = features
@@ -280,6 +280,8 @@ type exchange struct {
 	prepare     func(*http.Request)
 	tries       int
 	leave       func() // the line for its address, see inOrder
+	solves      bool   // a Proxy leaves captchas to the programs behind it
+	captcha     string // the token for the next attempt
 }
 
 // run repeats the request after a rate limit and, where that is safe, after a short outage.
@@ -287,6 +289,7 @@ func (x *exchange) run(ctx context.Context, repeatable bool, rewind func(context
 	c := x.client
 	var last error
 	var leave func()
+	solved := 0
 	defer x.stepOut()
 	for attempt := 1; ; {
 		res, e, single, err := x.once(ctx)
@@ -303,6 +306,15 @@ func (x *exchange) run(ctx context.Context, repeatable bool, rewind func(context
 		}
 		if e == nil {
 			return res, nil
+		}
+		if challenge := captchaOf(e); x.solves && challenge != nil && solved < captchaTries && rewind(ctx) {
+			x.stepOut()
+			if err := x.solve(ctx, challenge); err != nil {
+				return nil, errors.Join(err, e)
+			}
+			solved++
+			last = nil
+			continue
 		}
 		last = e
 		limited := e.Status == http.StatusTooManyRequests // acquire waits, or lineUp below
@@ -396,6 +408,9 @@ func (x *exchange) once(ctx context.Context) (res *http.Response, e *Error, sing
 		req.Header[http.CanonicalHeaderKey(name)] = values
 	}
 	x.prepare(req)
+	if x.captcha != "" {
+		req.Header.Set("X-Captcha-Token", x.captcha)
+	}
 	res, err = c.send(req)
 	if err != nil {
 		c.limit.release(&t, nil, nil)

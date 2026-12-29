@@ -69,9 +69,11 @@ type Guild struct {
 	EmbedSplashWidth           int                                           `json:"embed_splash_width,omitzero"`
 	EmbedSplashHeight          int                                           `json:"embed_splash_height,omitzero"`
 	ThreadsActive              bool                                          `json:"threads_active,omitzero"`
-	Visiting                   bool                                          `json:"visiting,omitzero"` // the account only looks around
+	Soundboard                 bool                                          `json:"soundboard,omitzero"` // the guild has a soundboard, needs Fluxer 2026.1229 or newer. Guilds.Fetch does not tell
+	Visiting                   bool                                          `json:"visiting,omitzero"`   // the account only looks around
 
 	unavailable bool
+	soundboard  bool       // whether the server said anything about Soundboard
 	loaded      *guildData // only in GuildCreate, if the cache does not keep everything
 	client      *Client
 }

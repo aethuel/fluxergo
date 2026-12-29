@@ -214,7 +214,7 @@ type PassiveUpdates struct {
 }
 
 // Stream is a shared screen on Fluxer's new voice server. Bots cannot join that one. An app asks for it with the gateway commands
-// 18 to 22, see WebSocketShard.Send.
+// 18 to 22, see WebSocketManager.Send.
 type Stream struct {
 	Key          string      `json:"stream_key"` // guild:<guild>:<channel>:<user>, or call:<channel>:<user>
 	RTCServerID  Snowflake   `json:"rtc_server_id,omitzero"`

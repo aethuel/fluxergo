@@ -823,13 +823,16 @@ func (c *VoiceConnection) Rejoin(ctx context.Context, options ...JoinVoiceChanne
 		}
 	}
 	c.m.mu.Lock()
-	stays := c.m.state.Status == VoiceConnectionStatus.Ready && !c.broken
-	if stays {
+	stays, broken, round := c.m.state.Status == VoiceConnectionStatus.Ready, c.broken, c.round
+	if stays = stays && (!broken || ready && (c.mistaken || !c.absent)); stays {
 		before.ChannelID = c.channel
 		c.config = before
 	}
 	c.m.mu.Unlock()
-	if !stays {
+	switch {
+	case stays && broken: // thrown out by mistake while waiting
+		go c.comeBack(ErrDisconnected, round)
+	case !stays:
 		reason := VoiceConnectionDisconnectReason.WebSocketClose
 		switch {
 		case refused(err):

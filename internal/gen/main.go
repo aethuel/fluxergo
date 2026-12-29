@@ -704,13 +704,22 @@ func (g *gen) free(hint string) string {
 	return name
 }
 
+// enumKey tells enums apart. Numbers alone are not enough: 0 and 1 mean something else everywhere.
+func enumKey(s *Schema) string {
+	like := &Schema{Type: s.Type, Enum: s.Enum, Flags: s.Flags}
+	if s.Type != "string" {
+		like.EnumNames = s.EnumNames
+	}
+	return "enum" + shapeKey(like, false)
+}
+
 func (g *gen) enum(s *Schema, hint string) goType {
 	k, base := kString, "string"
 	if s.Type != "string" || len(s.Flags) > 0 {
 		k, base = kInt, "int64"
 	}
 	t := goType{"", k, true}
-	key := "enum" + shapeKey(&Schema{Type: s.Type, Enum: s.Enum, Flags: s.Flags}, false)
+	key := enumKey(s)
 	own := slices.Contains(slices.Collect(maps.Values(g.names)), hint) // named schema: a type of its own
 	if n, ok := g.shape[key]; ok && !own {
 		t.name = n

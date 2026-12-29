@@ -1204,21 +1204,6 @@ func (c *Client) GetAdminGuild(ctx context.Context, guildID rest.Snowflake) (*Lo
 	return &out, nil
 }
 
-var opGetAdminGuildFluxerVoiceReadiness = rest.Operation{ID: "get_admin_guild_fluxer_voice_readiness", Method: "GET", Route: "/admin/guilds/{guild_id}/fluxer-voice-readiness", Major: "guild_id"}
-
-// GetAdminGuildFluxerVoiceReadiness: GET /admin/guilds/{guild_id}/fluxer-voice-readiness · Auth: Admin
-func (c *Client) GetAdminGuildFluxerVoiceReadiness(ctx context.Context, guildID rest.Snowflake) (*GuildFluxerVoiceReadinessResponse, error) {
-	var p rest.Path
-	p.Lit("/admin/guilds/")
-	p.Arg(string(guildID))
-	p.Lit("/fluxer-voice-readiness")
-	var out GuildFluxerVoiceReadinessResponse
-	if err := c.Do(ctx, &rest.Request{Op: &opGetAdminGuildFluxerVoiceReadiness, Path: p.String(), Major: string(guildID), Out: &out}); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 var opGetAdminInstanceConfig = rest.Operation{ID: "get_admin_instance_config", Method: "GET", Route: "/admin/instance/config"}
 
 // GetAdminInstanceConfig: GET /admin/instance/config · Auth: Admin

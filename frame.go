@@ -166,6 +166,14 @@ func laneKey(f frame) uint64 {
 			channel = number(unquote(v))
 		case "id":
 			id = number(unquote(v))
+		case "stream_key": // guild:<guild>:<channel>:<user> or call:<channel>:<user>
+			parts := bytes.Split(unquote(v), []byte(":"))
+			switch {
+			case len(parts) == 4:
+				guild = number(parts[1])
+			case len(parts) == 3:
+				channel = number(parts[1])
+			}
 		}
 	})
 	switch {

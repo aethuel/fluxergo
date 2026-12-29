@@ -36,12 +36,16 @@ type guildPayload struct {
 
 func (p *guildPayload) read(c *Client, data []byte) error {
 	var props []byte
+	said := false
 	members(data, func(name, v []byte) {
-		if string(name) == "properties" {
+		switch string(name) {
+		case "properties":
 			props = v
+		case "soundboard":
+			said = true
 		}
 	})
-	p.guild = &Guild{}
+	p.guild = &Guild{soundboard: said}
 	err := jsonv2.Unmarshal(data, p.guild, c.REST.DecodeOptions())
 	if err == nil && props != nil {
 		err = jsonv2.Unmarshal(props, p.guild, c.REST.DecodeOptions())
@@ -500,19 +504,30 @@ func typingOf(c *Client, d *typingData) *Typing {
 
 // VoiceServer holds the credentials for the voice server (LiveKit).
 type VoiceServer struct {
-	GuildID       Snowflake   `json:"guild_id"`
-	ChannelID     Snowflake   `json:"channel_id"`
-	ConnectionID  string      `json:"connection_id"`
-	Endpoint      string      `json:"endpoint"`
-	Room          string      `json:"room"`
-	Token         string      `json:"token"`
-	Shard         RawJSON     `json:"shard"`        // large stages only
-	E2EEKey       string      `json:"e2ee_key"`     // set if the channel is encrypted
-	P2P           bool        `json:"p2p"`          // direct connection without a voice server
-	FluxerVoice   bool        `json:"fluxer_voice"` // Fluxer's new voice server, never for bots
-	RegionID      string      `json:"region_id"`    // only with FluxerVoice, the next one too
-	NativeDesktop bool        `json:"native_desktop"`
-	ICEServers    []ICEServer `json:"ice_servers"` // only with P2P
+	GuildID       Snowflake `json:"guild_id"`
+	ChannelID     Snowflake `json:"channel_id"`
+	ConnectionID  string    `json:"connection_id"`
+	Endpoint      string    `json:"endpoint"`
+	Room          string    `json:"room"`
+	Token         string    `json:"token"`
+	Shard         RawJSON   `json:"shard"`        // large stages only
+	E2EEKey       string    `json:"e2ee_key"`     // set if the channel is encrypted
+	P2P           bool      `json:"p2p"`          // direct connection without a voice server
+	FluxerVoice   bool      `json:"fluxer_voice"` // Fluxer's new voice server
+	RegionID      string    `json:"region_id"`    // only with FluxerVoice, the next one too
+	NativeDesktop bool      `json:"native_desktop"`
+	// MediaTransport is where the media connection can already be opened while signing in, see Fluxer's documentation. Only with
+	// FluxerVoice, and only if the server supports it.
+	MediaTransport *VoiceMediaTransport `json:"media_transport"`
+	ICEServers     []ICEServer          `json:"ice_servers"` // only with P2P
+}
+
+// VoiceMediaTransport is the QUIC address of Fluxer's new voice server.
+type VoiceMediaTransport struct {
+	Version           int     `json:"v"` // always 1, ignore others
+	Hostname          string  `json:"hostname"`
+	Port              int     `json:"quic_port"`
+	TLSAuthentication RawJSON `json:"quic_tls_authentication"`
 }
 
 // ICEServer helps two peers find each other directly (STUN or TURN).

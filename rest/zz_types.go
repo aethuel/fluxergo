@@ -803,12 +803,12 @@ const (
 type ChannelCreateRequest struct {
 	AvailableTags                 []ForumTagUpdateRequest                                  `json:"available_tags,omitzero"`
 	Bitrate                       Nullable[int]                                            `json:"bitrate,omitzero"`
-	ContentWarningLevel           *GuildMFALevel                                           `json:"content_warning_level,omitzero"`
+	ContentWarningLevel           *ContentWarningLevel                                     `json:"content_warning_level,omitzero"`
 	ContentWarningText            Nullable[string]                                         `json:"content_warning_text,omitzero"`
 	DefaultAutoArchiveDuration    Nullable[ChannelCreateRequestDefaultAutoArchiveDuration] `json:"default_auto_archive_duration,omitzero"`
 	DefaultForumLayout            Nullable[ForumLayout]                                    `json:"default_forum_layout,omitzero"`
 	DefaultReactionEmoji          Nullable[ChannelCreateRequestDefaultReactionEmoji]       `json:"default_reaction_emoji,omitzero"`
-	DefaultSortOrder              Nullable[GuildMFALevel]                                  `json:"default_sort_order,omitzero"`
+	DefaultSortOrder              Nullable[ChannelCreateRequestDefaultSortOrder]           `json:"default_sort_order,omitzero"`
 	DefaultTagSetting             Nullable[ThreadChannelResponseDefaultTagSetting]         `json:"default_tag_setting,omitzero"`
 	DefaultThreadRateLimitPerUser Nullable[int]                                            `json:"default_thread_rate_limit_per_user,omitzero"`
 	Flags                         *int                                                     `json:"flags,omitzero"`
@@ -840,11 +840,19 @@ type ChannelCreateRequestDefaultReactionEmoji struct {
 	EmojiName Nullable[string]    `json:"emoji_name,omitzero"`
 }
 
+type ChannelCreateRequestDefaultSortOrder int64
+
+// Values of ChannelCreateRequestDefaultSortOrder.
+const (
+	ChannelCreateRequestDefaultSortOrderLatestActivity ChannelCreateRequestDefaultSortOrder = 0
+	ChannelCreateRequestDefaultSortOrderCreationTime   ChannelCreateRequestDefaultSortOrder = 1
+)
+
 type ChannelCreateRequestPermissionOverwrite struct {
-	ID    Snowflake     `json:"id"`
-	Allow *Permissions  `json:"allow,omitzero"`
-	Deny  *Permissions  `json:"deny,omitzero"`
-	Type  GuildMFALevel `json:"type"`
+	ID    Snowflake            `json:"id"`
+	Allow *Permissions         `json:"allow,omitzero"`
+	Deny  *Permissions         `json:"deny,omitzero"`
+	Type  ChannelOverwriteType `json:"type"`
 }
 
 type ChannelCreateRequestType int64
@@ -1021,12 +1029,12 @@ type ChannelUpdateRequestBody struct {
 	AutoArchiveDuration           *ThreadAutoArchiveDuration                         `json:"auto_archive_duration,omitzero"`
 	AvailableTags                 []ForumTagUpdateRequest                            `json:"available_tags,omitzero"`
 	Bitrate                       Nullable[int]                                      `json:"bitrate,omitzero"`
-	ContentWarningLevel           *SensitiveMediaGuildFilterLevel                    `json:"content_warning_level,omitzero"`
+	ContentWarningLevel           *ContentWarningLevel                               `json:"content_warning_level,omitzero"`
 	ContentWarningText            Nullable[string]                                   `json:"content_warning_text,omitzero"`
 	DefaultAutoArchiveDuration    Nullable[ThreadAutoArchiveDuration]                `json:"default_auto_archive_duration,omitzero"`
 	DefaultForumLayout            Nullable[ForumLayout]                              `json:"default_forum_layout,omitzero"`
 	DefaultReactionEmoji          Nullable[ChannelCreateRequestDefaultReactionEmoji] `json:"default_reaction_emoji,omitzero"`
-	DefaultSortOrder              Nullable[SensitiveMediaGuildFilterLevel]           `json:"default_sort_order,omitzero"`
+	DefaultSortOrder              Nullable[ChannelCreateRequestDefaultSortOrder]     `json:"default_sort_order,omitzero"`
 	DefaultTagSetting             Nullable[ForumTagSetting]                          `json:"default_tag_setting,omitzero"`
 	DefaultThreadRateLimitPerUser Nullable[int]                                      `json:"default_thread_rate_limit_per_user,omitzero"`
 	Flags                         *int                                               `json:"flags,omitzero"`
@@ -1346,9 +1354,17 @@ type CurrentSubscriptionPriceResponse struct {
 }
 
 type CustomCallSoundRequest struct {
-	AnimationID   Nullable[int]                            `json:"animation_id,omitzero"`
-	AnimationType Nullable[SensitiveMediaGuildFilterLevel] `json:"animation_type,omitzero"`
+	AnimationID   Nullable[int]                                 `json:"animation_id,omitzero"`
+	AnimationType Nullable[CustomCallSoundRequestAnimationType] `json:"animation_type,omitzero"`
 }
+
+type CustomCallSoundRequestAnimationType int64
+
+// Values of CustomCallSoundRequestAnimationType.
+const (
+	CustomCallSoundRequestAnimationTypePremium CustomCallSoundRequestAnimationType = 0
+	CustomCallSoundRequestAnimationTypeBasic   CustomCallSoundRequestAnimationType = 1
+)
 
 type CustomStatusPayload struct {
 	EmojiID   Nullable[Snowflake] `json:"emoji_id,omitzero"`
@@ -2150,7 +2166,8 @@ type FavoritesStateResponse struct {
 }
 
 type FluxerVoiceAssignmentResponse struct {
-	Enabled bool `json:"enabled"`
+	Enabled    bool `json:"enabled"`
+	Soundboard bool `json:"soundboard"`
 }
 
 type FluxerVoiceClientOs string
@@ -3055,7 +3072,7 @@ type GuildResponse struct {
 	RulesChannelID              Snowflake                                `json:"rules_channel_id,omitzero"`
 	SelfAssignableRoleSections  []GuildSelfAssignableRoleSectionResponse `json:"self_assignable_role_sections"`
 	Splash                      string                                   `json:"splash,omitzero"`
-	SplashCardAlignment         GuildExplicitContentFilter               `json:"splash_card_alignment"`
+	SplashCardAlignment         GuildPartialResponseSplashCardAlignment  `json:"splash_card_alignment"`
 	SplashHeight                *int                                     `json:"splash_height,omitzero"`
 	SplashWidth                 *int                                     `json:"splash_width,omitzero"`
 	Stickers                    []GuildStickerResponse                   `json:"stickers,omitzero"`
@@ -3230,33 +3247,33 @@ type GuildTransferOwnershipWithVerificationRequest struct {
 }
 
 type GuildUpdateRequest struct {
-	AFKChannelID                Nullable[Snowflake]               `json:"afk_channel_id,omitzero"`
-	AFKTimeout                  *int                              `json:"afk_timeout,omitzero"`
-	Banner                      Nullable[string]                  `json:"banner,omitzero"`
-	ContentWarningLevel         *ContentWarningLevelInput         `json:"content_warning_level,omitzero"`
-	ContentWarningText          Nullable[string]                  `json:"content_warning_text,omitzero"`
-	DefaultMessageNotifications *DefaultMessageNotificationsInput `json:"default_message_notifications,omitzero"`
-	EmailCode                   *string                           `json:"email_code,omitzero"`
-	EmailCodeTicket             *string                           `json:"email_code_ticket,omitzero"`
-	EmbedSplash                 Nullable[string]                  `json:"embed_splash,omitzero"`
-	ExplicitContentFilter       *GuildExplicitContentFilterInput  `json:"explicit_content_filter,omitzero"`
-	Features                    []string                          `json:"features,omitzero"`
-	Icon                        Nullable[string]                  `json:"icon,omitzero"`
-	MessageHistoryCutoff        Nullable[time.Time]               `json:"message_history_cutoff,omitzero"`
-	MFACode                     *string                           `json:"mfa_code,omitzero"`
-	MFALevel                    *GuildMFALevelInput               `json:"mfa_level,omitzero"`
-	MFAMethod                   *EmailChangeApplyRequestMFAMethod `json:"mfa_method,omitzero"`
-	Name                        *string                           `json:"name,omitzero"`
-	NSFW                        *bool                             `json:"nsfw,omitzero"`
-	NSFWLevel                   *NSFWLevelInput                   `json:"nsfw_level,omitzero"`
-	Password                    *string                           `json:"password,omitzero"`
-	Splash                      Nullable[string]                  `json:"splash,omitzero"`
-	SplashCardAlignment         *GuildExplicitContentFilterInput  `json:"splash_card_alignment,omitzero"`
-	SystemChannelFlags          *SystemChannelFlags               `json:"system_channel_flags,omitzero"`
-	SystemChannelID             Nullable[Snowflake]               `json:"system_channel_id,omitzero"`
-	VerificationLevel           *GuildVerificationLevelInput      `json:"verification_level,omitzero"`
-	WebAuthnChallenge           *string                           `json:"webauthn_challenge,omitzero"`
-	WebAuthnResponse            *WebAuthnAuthenticationResponse   `json:"webauthn_response,omitzero"`
+	AFKChannelID                Nullable[Snowflake]                      `json:"afk_channel_id,omitzero"`
+	AFKTimeout                  *int                                     `json:"afk_timeout,omitzero"`
+	Banner                      Nullable[string]                         `json:"banner,omitzero"`
+	ContentWarningLevel         *ContentWarningLevelInput                `json:"content_warning_level,omitzero"`
+	ContentWarningText          Nullable[string]                         `json:"content_warning_text,omitzero"`
+	DefaultMessageNotifications *DefaultMessageNotificationsInput        `json:"default_message_notifications,omitzero"`
+	EmailCode                   *string                                  `json:"email_code,omitzero"`
+	EmailCodeTicket             *string                                  `json:"email_code_ticket,omitzero"`
+	EmbedSplash                 Nullable[string]                         `json:"embed_splash,omitzero"`
+	ExplicitContentFilter       *GuildExplicitContentFilterInput         `json:"explicit_content_filter,omitzero"`
+	Features                    []string                                 `json:"features,omitzero"`
+	Icon                        Nullable[string]                         `json:"icon,omitzero"`
+	MessageHistoryCutoff        Nullable[time.Time]                      `json:"message_history_cutoff,omitzero"`
+	MFACode                     *string                                  `json:"mfa_code,omitzero"`
+	MFALevel                    *GuildMFALevelInput                      `json:"mfa_level,omitzero"`
+	MFAMethod                   *EmailChangeApplyRequestMFAMethod        `json:"mfa_method,omitzero"`
+	Name                        *string                                  `json:"name,omitzero"`
+	NSFW                        *bool                                    `json:"nsfw,omitzero"`
+	NSFWLevel                   *NSFWLevelInput                          `json:"nsfw_level,omitzero"`
+	Password                    *string                                  `json:"password,omitzero"`
+	Splash                      Nullable[string]                         `json:"splash,omitzero"`
+	SplashCardAlignment         *GuildPartialResponseSplashCardAlignment `json:"splash_card_alignment,omitzero"`
+	SystemChannelFlags          *SystemChannelFlags                      `json:"system_channel_flags,omitzero"`
+	SystemChannelID             Nullable[Snowflake]                      `json:"system_channel_id,omitzero"`
+	VerificationLevel           *GuildVerificationLevelInput             `json:"verification_level,omitzero"`
+	WebAuthnChallenge           *string                                  `json:"webauthn_challenge,omitzero"`
+	WebAuthnResponse            *WebAuthnAuthenticationResponse          `json:"webauthn_response,omitzero"`
 }
 
 type GuildVanityURLResponse struct {
@@ -7888,6 +7905,12 @@ type VoiceDavePublicKeyUploadRequest struct {
 	Signature  string `json:"signature"`
 }
 
+type VoiceDirectTurn struct {
+	Secret   string   `json:"secret"`
+	StunURLs []string `json:"stun_urls,omitzero"`
+	URLs     []string `json:"urls"`
+}
+
 type VoiceFluxerVoiceOutcomeReportQoe struct {
 	AvOffsetP50Ms          Nullable[float64] `json:"av_offset_p50_ms"`
 	AvOutOfSyncRatio       Nullable[float64] `json:"av_out_of_sync_ratio"`
@@ -8009,6 +8032,7 @@ type VoiceJoinPreviewRequest struct {
 
 type VoiceJoinPreviewResponse struct {
 	APICodeVersion      int                            `json:"api_code_version"`
+	DirectTurn          *VoiceDirectTurn               `json:"direct_turn,omitzero"`
 	EventsURL           string                         `json:"events_url,omitzero"`
 	ExpiresAt           string                         `json:"expires_at"`
 	Hostname            string                         `json:"hostname,omitzero"`
@@ -8065,6 +8089,7 @@ const (
 )
 
 type VoiceJoinResponse struct {
+	DirectTurn  *VoiceDirectTurn  `json:"direct_turn,omitzero"`
 	Endpoint    string            `json:"endpoint"`
 	EventsURL   string            `json:"events_url,omitzero"`
 	NodeURL     string            `json:"node_url"`
@@ -8075,6 +8100,7 @@ type VoiceJoinResponse struct {
 }
 
 type VoiceNodeResponse struct {
+	DirectTurn          *VoiceDirectTurn          `json:"direct_turn,omitzero"`
 	Draining            bool                      `json:"draining"`
 	Endpoint            string                    `json:"endpoint"`
 	Features            []string                  `json:"features"`
@@ -8122,6 +8148,8 @@ type VoiceStateResponse struct {
 	UserID                  Snowflake            `json:"user_id"`
 	Version                 *int                 `json:"version,omitzero"`
 	ViewerStreamKeys        []string             `json:"viewer_stream_keys,omitzero"`
+	// Extra holds all fields the spec does not list individually.
+	Extra map[string]Raw `json:",embed"`
 }
 
 type VoiceStateUpdateSelfRequest struct {

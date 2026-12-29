@@ -2747,6 +2747,11 @@ type ExplainAdminVoiceOpsPlacementParams struct {
 type FluxerVoiceConfigResponse struct {
 	ConfigVersion         int                                    `json:"config_version"`
 	DesktopNative         FluxerVoiceConfigResponseDesktopNative `json:"desktop_native"`
+	DirectAttemptsMax     int                                    `json:"direct_attempts_max"`
+	DirectEnabled         bool                                   `json:"direct_enabled"`
+	DirectMesh            bool                                   `json:"direct_mesh"`
+	DirectProbeMs         int64                                  `json:"direct_probe_ms"`
+	DirectRelayOnly       bool                                   `json:"direct_relay_only"`
 	Enabled               bool                                   `json:"enabled"`
 	ExcludedGuildIDs      []string                               `json:"excluded_guild_ids"`
 	ExcludedUserIDs       []string                               `json:"excluded_user_ids"`
@@ -2759,6 +2764,7 @@ type FluxerVoiceConfigResponse struct {
 	ScopeGroupDM          bool                                   `json:"scope_group_dm"`
 	ScopeGuildVoice       bool                                   `json:"scope_guild_voice"`
 	ScopeGuildVoiceByUser bool                                   `json:"scope_guild_voice_by_user"`
+	ScopeP2p              bool                                   `json:"scope_p2p"`
 	SoundboardEnabled     bool                                   `json:"soundboard_enabled"`
 	StageLinkShare        float64                                `json:"stage_link_share"`
 	UserSalt              string                                 `json:"user_salt"`
@@ -2774,6 +2780,11 @@ type FluxerVoiceConfigResponseDesktopNative struct {
 
 type FluxerVoiceConfigUpdateRequest struct {
 	DesktopNative         *FluxerVoiceConfigUpdateRequestDesktopNative `json:"desktop_native,omitzero"`
+	DirectAttemptsMax     *int                                         `json:"direct_attempts_max,omitzero"`
+	DirectEnabled         *bool                                        `json:"direct_enabled,omitzero"`
+	DirectMesh            *bool                                        `json:"direct_mesh,omitzero"`
+	DirectProbeMs         *int64                                       `json:"direct_probe_ms,omitzero"`
+	DirectRelayOnly       *bool                                        `json:"direct_relay_only,omitzero"`
 	Enabled               *bool                                        `json:"enabled,omitzero"`
 	ExcludedGuildIDs      []string                                     `json:"excluded_guild_ids,omitzero"`
 	ExcludedUserIDs       []string                                     `json:"excluded_user_ids,omitzero"`
@@ -2786,6 +2797,7 @@ type FluxerVoiceConfigUpdateRequest struct {
 	ScopeGroupDM          *bool                                        `json:"scope_group_dm,omitzero"`
 	ScopeGuildVoice       *bool                                        `json:"scope_guild_voice,omitzero"`
 	ScopeGuildVoiceByUser *bool                                        `json:"scope_guild_voice_by_user,omitzero"`
+	ScopeP2p              *bool                                        `json:"scope_p2p,omitzero"`
 	SoundboardEnabled     *bool                                        `json:"soundboard_enabled,omitzero"`
 	StageLinkShare        *float64                                     `json:"stage_link_share,omitzero"`
 	UserSalt              *string                                      `json:"user_salt,omitzero"`
@@ -3021,12 +3033,6 @@ type GuildAuditLogEntryResponseOptions struct {
 	Temporary            bool     `json:"temporary,omitzero"`
 	Type                 *float64 `json:"type,omitzero"`
 	Uses                 *float64 `json:"uses,omitzero"`
-}
-
-type GuildFluxerVoiceReadinessResponse struct {
-	BotCountComplete bool `json:"bot_count_complete"`
-	BotMemberCount   int  `json:"bot_member_count"`
-	MemberCount      int  `json:"member_count"`
 }
 
 type GuildJoinGate string

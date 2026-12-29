@@ -31,6 +31,9 @@ type Options struct {
 	UserAgentAppendix string
 	// RejectOnRateLimit decides whether a request fails with a RateLimitError instead of waiting.
 	RejectOnRateLimit func(info *RateLimitData) bool
+	// RejectOnCaptcha returns the error of the server (CodeCaptchaRequired) instead of solving its captcha. That is a sum for the
+	// computer, nobody has to do anything. It takes up to half of the CPU cores, usually for less than a second.
+	RejectOnCaptcha bool
 }
 
 func (o *Options) timeout() time.Duration {

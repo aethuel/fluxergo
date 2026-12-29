@@ -29,7 +29,7 @@ var Events = struct {
 	ClientReady Event[func(client *Client)] // connected and all guilds loaded, once per login
 	Invalidated Event[func()]               // the token does not work any more
 	Error       Event[func(err error)]      // errors in the background, e.g. an unreadable event
-	Warn        Event[func(text string)]
+	Warn        Event[func(text string)]    // something does not work right now, e.g. the instance cannot be reached at the start
 	Debug       Event[func(text string)]
 	CacheSweep  Event[func(text string)] // see Sweepers
 
@@ -164,7 +164,7 @@ var Events = struct {
 	UserPinnedDMsUpdate       Event[func(channelIDs []Snowflake)]
 	UserConnectionsUpdate     Event[func(connections *UserConnections)]
 	SessionsReplace           Event[func(sessions []Session)]
-	AuthSessionChange         Event[func(change *AuthSessionChange)]
+	AuthSessionChange         Event[func(change *AuthSessionChange)] // a new password replaced the login. Fluxer closes its connections before, so do not count on this
 	OperatorPassUpdate        Event[func(passes *OperatorPasses)]
 	WebAuthnCredentialsUpdate Event[func(passkeys []WebAuthnCredential)]
 	FavoriteMemeCreate        Event[func(meme *FavoriteMeme)]
@@ -227,13 +227,16 @@ var Events = struct {
 	GuildRoleUpdate: eventRoleUpdate,
 	GuildRoleDelete: gives("GUILD_ROLE_DELETE", setOf(kindRoles), func(c *Client, d *roleGone) *Role { return c.role(d.GuildID, d.RoleID) },
 		func(c *Client, r *Role) { c.cache.removeRole(r.GuildID, r.ID) }),
-	GuildEmojiCreate:           eventEmojiCreate,
-	GuildEmojiUpdate:           eventEmojiUpdate,
-	GuildEmojiDelete:           eventEmojiDelete,
-	GuildStickerCreate:         eventStickerCreate,
-	GuildStickerUpdate:         eventStickerUpdate,
-	GuildStickerDelete:         eventStickerDelete,
-	GuildSoundboardSoundCreate: plain("GUILD_SOUNDBOARD_SOUND_CREATE", setOf(kindSounds), keepSound),
+	GuildEmojiCreate:   eventEmojiCreate,
+	GuildEmojiUpdate:   eventEmojiUpdate,
+	GuildEmojiDelete:   eventEmojiDelete,
+	GuildStickerCreate: eventStickerCreate,
+	GuildStickerUpdate: eventStickerUpdate,
+	GuildStickerDelete: eventStickerDelete,
+	GuildSoundboardSoundCreate: plain("GUILD_SOUNDBOARD_SOUND_CREATE", setOf(kindSounds, kindGuilds), func(c *Client, s *SoundboardSound) {
+		c.hasSoundboard(s.GuildID)
+		keepSound(c, s)
+	}),
 	GuildSoundboardSoundUpdate: changes("GUILD_SOUNDBOARD_SOUND_UPDATE", setOf(kindSounds), asIs[*SoundboardSound],
 		func(c *Client, s *SoundboardSound) *SoundboardSound { return c.cache.sound(s.GuildID, s.SoundID) }, keepSound),
 	GuildSoundboardSoundDelete: gives("GUILD_SOUNDBOARD_SOUND_DELETE", setOf(kindSounds), func(c *Client, s *SoundboardSound) *SoundboardSound {
@@ -243,7 +246,8 @@ var Events = struct {
 		s.partial = true
 		return s
 	}, func(c *Client, s *SoundboardSound) { c.cache.removeSound(s.GuildID, s.SoundID) }),
-	GuildSoundboardSoundsUpdate: define("GUILD_SOUNDBOARD_SOUNDS_UPDATE", setOf(kindSounds), func(c *Client, d *soundsData) func(func(Collection[*SoundboardSound], *Guild)) {
+	GuildSoundboardSoundsUpdate: define("GUILD_SOUNDBOARD_SOUNDS_UPDATE", setOf(kindSounds, kindGuilds), func(c *Client, d *soundsData) func(func(Collection[*SoundboardSound], *Guild)) {
+		c.hasSoundboard(d.GuildID)
 		c.cache.putSounds(d.GuildID, d.Sounds...)
 		return soundsOf(c, d)
 	}, soundsOf),
@@ -574,8 +578,16 @@ func roleBefore(c *Client, r *Role) *Role           { return c.cache.role(r.Guil
 func keepRole(c *Client, r *Role)                   { c.cache.putRoles(r.GuildID, r) }
 func channelBefore(c *Client, ch *Channel) *Channel { return c.cache.channel(ch.ID) }
 func keepChannel(c *Client, ch *Channel)            { c.cache.putChannels(ch) }
-func keepSound(c *Client, s *SoundboardSound)       { c.cache.putSounds(s.GuildID, s) }
-func dropChannel(c *Client, ch *Channel)            { c.cache.removeChannel(ch) }
+
+// hasSoundboard: Only guilds with a soundboard get events about sounds, and Fluxer does not always tell when it is turned on.
+func (c *Client) hasSoundboard(guild Snowflake) {
+	if g := c.cache.guild(guild); g != nil && !g.Soundboard {
+		c.cache.change(guild, func(g *Guild) { g.Soundboard = true })
+	}
+}
+
+func keepSound(c *Client, s *SoundboardSound) { c.cache.putSounds(s.GuildID, s) }
+func dropChannel(c *Client, ch *Channel)      { c.cache.removeChannel(ch) }
 
 // THREAD_DELETE only carries IDs, the rest comes from the cache.
 func channelGone(c *Client, ch *Channel) *Channel {

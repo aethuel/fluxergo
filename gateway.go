@@ -75,7 +75,7 @@ var (
 type GatewayError struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
-	// FluxerVoice: it is about Fluxer's new voice server, which bots cannot join.
+	// FluxerVoice: the call is on Fluxer's new voice server and the join did not say that it can handle that.
 	FluxerVoice bool `json:"fluxer_voice,omitzero"`
 }
 
@@ -484,8 +484,11 @@ func (s *shard) dispatch(ctx context.Context, l *link, f frame, buf *buffer) (ta
 	}
 	if raw := WebSocketShardEvents.Dispatch.event; c.events.listening(raw.info) {
 		packet := &RawPacket{Op: f.Op, T: string(f.Type), S: f.Seq, D: bytes.Clone(f.Data)}
-		if err := c.lanes.push(ctx, c, laneKey(f), task{run: func() { c.emit(raw, two(packet, s.id)) }}); err != nil {
-			return false, err
+		c.emitWatchers(raw, two(packet, s.id))
+		if c.events.handlers[raw.info.id].Any() {
+			if err := c.lanes.push(ctx, c, laneKey(f), task{run: func() { c.emitHandlers(raw, two(packet, s.id), c.lanes.handle) }}); err != nil {
+				return false, err
+			}
 		}
 	}
 	switch string(f.Type) {

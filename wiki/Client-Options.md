@@ -121,6 +121,26 @@ client := fluxer.NewClient(fluxer.ClientOptions{
 | `API` | send the requests to a proxy of your own, see [Large bots](Large-Bots#one-limit-for-all-programs) |
 | `Headers`, `UserAgentAppendix` | sent along with every request |
 | `RetryBackoff` | how long to wait before a request is repeated |
+| `RejectOnCaptcha` | an error instead of solving a captcha, see below |
+
+### Captchas
+
+Before some actions, an instance can ask for a [captcha](https://docs.fluxer.com/topics/captcha/), for example when an app signs in, opens a group conversation or creates another app. Nobody has to click on pictures: it is a sum the computer has to work out. fluxergo does that by itself and then sends the request again.
+
+It usually takes less than a second and uses at most half of the CPU cores, so your bot keeps running. If a captcha is too much work, fluxergo gives up after a minute at the latest. When `ctx` ends, it stops at once. If you do not want your program to do this work, get the error of the server instead:
+
+```go
+client := fluxer.NewClient(fluxer.ClientOptions{
+	REST: rest.Options{RejectOnCaptcha: true},
+})
+
+_, err := client.Channels.CreateGroup(ctx, "123", "456")
+if fluxer.IsCode(err, rest.CodeCaptchaRequired) {
+	log.Println("the instance wants a captcha")
+}
+```
+
+A request with a file from a stream that can only be read once cannot be sent again. It returns this error as well.
 
 ### Through a proxy
 

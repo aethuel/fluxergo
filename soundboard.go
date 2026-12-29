@@ -9,10 +9,10 @@ import (
 	"github.com/aethuel/fluxergo/rest"
 )
 
-// ErrNoSoundboard: the instance has turned its soundboard off, or is too old for one.
-var ErrNoSoundboard = errors.New("fluxer: the instance has no soundboard")
+// ErrNoSoundboard: the soundboard is off for the instance, the guild or the call, or the instance is too old for one.
+var ErrNoSoundboard = errors.New("fluxer: no soundboard here")
 
-// While it is off, none of its routes exist. A missing sound or guild has a code of its own.
+// Where it is off, its routes do not exist. A missing sound or guild has a code of its own.
 func soundboardOff(err error) error {
 	if IsCode(err, rest.CodeNotFound) {
 		return ErrNoSoundboard
@@ -215,7 +215,7 @@ type SendSoundboardSoundOptions struct {
 }
 
 // SendSoundboardSound plays a sound in this voice channel. The bot has to be in it, and be neither muted by others nor deaf. Bots are deaf
-// unless they join with SelfDeaf: new(false).
+// unless they join with SelfDeaf: new(false). Since Fluxer 2026.1229 it is ErrNoSoundboard in every call on LiveKit.
 func (ch *Channel) SendSoundboardSound[S *SoundboardSound | SendSoundboardSoundOptions](ctx context.Context, sound S) error {
 	var o SendSoundboardSoundOptions
 	switch s := any(sound).(type) {

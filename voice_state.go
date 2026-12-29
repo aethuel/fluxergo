@@ -31,6 +31,7 @@ type VoiceState struct {
 	FluxerVoice  bool     `json:"fluxer_voice,omitzero"`       // they are on Fluxer's new voice server
 	Viewing      []string `json:"viewer_stream_keys,omitzero"` // streams they are watching
 	Version      int      `json:"version,omitzero"`
+	Expired      bool     `json:"expired,omitzero"` // they never reached the voice server, so they are out again
 
 	voiceStateData
 	member *GuildMember
