@@ -10,6 +10,7 @@ const (
 	CodeBadRequest                                   = "BAD_REQUEST"
 	CodeBlueskyOauthAuthorizationFailed              = "BLUESKY_OAUTH_AUTHORIZATION_FAILED"
 	CodeBlueskyOauthNotEnabled                       = "BLUESKY_OAUTH_NOT_ENABLED"
+	CodeAccountDeletionUnavailable                   = "ACCOUNT_DELETION_UNAVAILABLE"
 	CodeAccountLimited                               = "ACCOUNT_LIMITED"
 	CodeAccountIdentityLocked                        = "ACCOUNT_IDENTITY_LOCKED"
 	CodeAccountSuspendedPermanently                  = "ACCOUNT_SUSPENDED_PERMANENTLY"
