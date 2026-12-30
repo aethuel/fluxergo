@@ -181,13 +181,15 @@ func (c *Client) editMessage(ctx context.Context, m *Message, o MessageOptions) 
 	}
 	body := o.body(c, early...)
 	body.Nonce = ""
-	if o.onlyRemoves() && (m.partial || m.keepsSomething(o)) { // without flags, Fluxer takes this for an empty message
+	if o.onlyRemoves() {
 		if m.partial {
 			if m, err = m.Fetch(ctx); err != nil {
 				return nil, err
 			}
 		}
-		body.Flags = &m.Flags
+		if m.keepsSomething(o) { // without flags, Fluxer takes this for an empty message
+			body.Flags = &m.Flags
+		}
 	}
 	return c.back(m.guildID())(c.ask[Message](ctx, &rest.Request{Op: rest.Ops.EditMessage, Args: []string{string(m.ChannelID), string(m.ID)}, Body: body, Files: files}))
 }

@@ -313,7 +313,7 @@ func (m *Message) SuppressEmbeds(ctx context.Context, suppress bool) (*Message, 
 	return m.client.back(m.guildID())(m.client.call[Message](ctx, rest.Ops.EditMessage, &rest.MessageUpdateRequest{Flags: &flags}, m.ChannelID, m.ID))
 }
 
-// RemoveAttachments removes all files. A message with nothing else cannot lose them.
+// RemoveAttachments removes all files. A message with nothing else cannot lose them: rest.CodeCannotSendEmptyMessage.
 func (m *Message) RemoveAttachments(ctx context.Context) (*Message, error) {
 	return m.Edit(ctx, MessageOptions{Attachments: []*Attachment{}})
 }
