@@ -64,7 +64,7 @@ Early version: names may still change. In code the package is called `fluxer`.
 | Go | 1.27 or newer |
 | [Self-hosted Fluxer](https://github.com/fluxerapp/fluxer/releases) | tested on release 2026.1229 |
 | [fluxer.com](https://fluxer.com) | tested on 2026.1227 |
-| [Fluxer API](https://github.com/fluxerapp/fluxer/releases) | tested on version 2026.1229 |
+| [Fluxer API](https://github.com/fluxerapp/fluxer/releases) | tested on version 2026.1230 |
 
 Newer versions of Fluxer usually work, too. If something breaks, please [open an issue](https://github.com/aethuel/fluxergo/issues).
 

@@ -91,6 +91,10 @@ This removes all files:
 message.RemoveAttachments(ctx)
 ```
 
+If the message has nothing else, you get the error `CANNOT_SEND_EMPTY_MESSAGE`. Delete the message instead.
+
+Since version 2026.1230, Fluxer deletes files at once when you replace or remove them. If you still need one, download it first.
+
 ## How large can a file be?
 
 That is up to the instance. On a self-hosted one, a bot can send up to 50 MB by default, on the official one 25 MB. If a file is too large, you get the error `FILE_SIZE_TOO_LARGE`:
