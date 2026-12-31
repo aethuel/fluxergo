@@ -34,6 +34,7 @@ func (c *VoiceConnection) connectDirect(v *fluxer.VoiceServer) error {
 		defer cancel()
 		return c.client.SendVoiceSignal(ctx, c.guild, m.channel, to, data)
 	}
+	m.failed = c.panicked
 	m.hears = c.Receiver.wants
 	m.arrives = func(p *peer, l line, t *webrtc.TrackRemote, whole func()) {
 		if l.isVideo() {

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"runtime/debug"
 	"slices"
 	"strings"
 	"sync"
@@ -236,6 +237,7 @@ func newConnection(client *fluxer.Client, options JoinVoiceChannelOptions) *Voic
 	c.m.final = &VoiceConnectionStatus.Destroyed
 	c.mic = &output{c: c, name: "fluxergo", mime: webrtc.MimeTypeOpus, source: livekit.TrackSource_MICROPHONE}
 	c.Receiver = newReceiver(c)
+	c.tracks.failed = c.panicked
 	return c
 }
 
@@ -318,6 +320,11 @@ func (c *VoiceConnection) fail(err error) {
 	for _, fn := range handlers {
 		c.m.tell(func() { (*fn)(err) })
 	}
+}
+
+func (c *VoiceConnection) panicked(r any) {
+	c.log().Error("voice: panic", "panic", r, "stack", string(debug.Stack()))
+	c.fail(fmt.Errorf("voice: panic: %v", r))
 }
 
 // become changes the state. m.mu must be held.

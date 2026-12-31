@@ -253,6 +253,13 @@ func fire[H any](c *Client, info *eventInfo, list []*listeners.Entry, call func(
 	}
 }
 
+// panicked reports a panic outside of handlers: in a filter, or because the server has sent something broken. What was being done is
+// left out.
+func (c *Client) panicked(where string, r any) {
+	c.log.Error("fluxer: panic", "in", where, "panic", r, "stack", string(debug.Stack()))
+	c.report(fmt.Errorf("fluxer: panic in %s: %v", where, r))
+}
+
 // A panic in a handler or in a filter must not take down the whole bot.
 func guard[H any](c *Client, info *eventInfo, call func(H), handler H) {
 	defer func() {

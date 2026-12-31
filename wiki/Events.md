@@ -219,7 +219,7 @@ client.On(fluxer.Events.Error, func(err error) {
 })
 ```
 
-A handler that crashes (`panic`) does not take down the bot. It is written to the log, and everything goes on. `Events.Warn` and `Events.Debug` tell you as text what the bot is doing.
+A handler that crashes (`panic`) does not take down the bot. It is written to the log, and everything goes on. A crash in a filter of `Sweepers` or `KeepOverLimit`, or because the server has sent something broken, also arrives here as an error, and the event is left out. `Events.Warn` and `Events.Debug` tell you as text what the bot is doing.
 
 ## Seeing everything Fluxer sends
 

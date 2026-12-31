@@ -469,6 +469,14 @@ func (s *shard) heartbeat(ctx context.Context, cancel context.CancelCauseFunc, l
 // taken means: buf now belongs to the task.
 func (s *shard) dispatch(ctx context.Context, l *link, f frame, buf *buffer) (taken bool, err error) {
 	c := s.c
+	defer func() {
+		if r := recover(); r != nil {
+			c.panicked(string(f.Type), r)
+			if string(f.Type) == "READY" { // nothing works without it
+				s.session, err = "", errNotReady
+			}
+		}
+	}()
 	if s.missing != nil { // first the guilds, then what has happened there
 		switch string(f.Type) {
 		case "READY", "RESUMED":
@@ -538,6 +546,15 @@ func (s *shard) release(ctx context.Context, l *link) error {
 }
 
 func (c *Client) runTask(t task) {
+	defer func() {
+		if r := recover(); r != nil {
+			where := "the background"
+			if t.ev != nil {
+				where = t.ev.name
+			}
+			c.panicked(where, r)
+		}
+	}()
 	if t.run != nil {
 		t.run()
 		return

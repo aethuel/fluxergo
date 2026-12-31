@@ -39,23 +39,23 @@ func (s *Sweepers) start() (stop func()) {
 		o.Threads = SweepOptions[*Channel]{Interval: time.Hour, Lifetime: 4 * time.Hour}
 	}
 	done := make(chan struct{})
-	every(done, o.Bans, nil, s.SweepBans)
-	every(done, o.Emojis, nil, s.SweepEmojis)
-	every(done, o.GuildMembers, nil, s.SweepGuildMembers)
-	every(done, o.Invites, ExpiredInviteSweepFilter, s.SweepInvites)
-	every(done, o.Messages, OutdatedMessageSweepFilter, s.SweepMessages)
-	every(done, o.Presences, nil, s.SweepPresences)
-	every(done, o.Reactions, nil, s.SweepReactions)
-	every(done, o.StageInstances, nil, s.SweepStageInstances)
-	every(done, o.Stickers, nil, s.SweepStickers)
-	every(done, o.ThreadMembers, nil, s.SweepThreadMembers)
-	every(done, o.Threads, ArchivedThreadSweepFilter, s.SweepThreads)
-	every(done, o.Users, nil, s.SweepUsers)
-	every(done, o.VoiceStates, nil, s.SweepVoiceStates)
+	every(s.client, done, o.Bans, nil, s.SweepBans)
+	every(s.client, done, o.Emojis, nil, s.SweepEmojis)
+	every(s.client, done, o.GuildMembers, nil, s.SweepGuildMembers)
+	every(s.client, done, o.Invites, ExpiredInviteSweepFilter, s.SweepInvites)
+	every(s.client, done, o.Messages, OutdatedMessageSweepFilter, s.SweepMessages)
+	every(s.client, done, o.Presences, nil, s.SweepPresences)
+	every(s.client, done, o.Reactions, nil, s.SweepReactions)
+	every(s.client, done, o.StageInstances, nil, s.SweepStageInstances)
+	every(s.client, done, o.Stickers, nil, s.SweepStickers)
+	every(s.client, done, o.ThreadMembers, nil, s.SweepThreadMembers)
+	every(s.client, done, o.Threads, ArchivedThreadSweepFilter, s.SweepThreads)
+	every(s.client, done, o.Users, nil, s.SweepUsers)
+	every(s.client, done, o.VoiceStates, nil, s.SweepVoiceStates)
 	return func() { close(done) }
 }
 
-func every[T any](done chan struct{}, o SweepOptions[T], byAge func(time.Duration) func(T) bool, sweep func(func(T) bool) int) {
+func every[T any](c *Client, done chan struct{}, o SweepOptions[T], byAge func(time.Duration) func(T) bool, sweep func(func(T) bool) int) {
 	filter := o.Filter
 	if filter == nil && byAge != nil && o.Lifetime > 0 {
 		filter = byAge(o.Lifetime)
@@ -63,13 +63,21 @@ func every[T any](done chan struct{}, o SweepOptions[T], byAge func(time.Duratio
 	if o.Interval <= 0 || filter == nil {
 		return
 	}
+	once := func() {
+		defer func() {
+			if r := recover(); r != nil {
+				c.panicked("a filter of Sweepers", r)
+			}
+		}()
+		sweep(filter)
+	}
 	go func() {
 		t := time.NewTicker(o.Interval)
 		defer t.Stop()
 		for {
 			select {
 			case <-t.C:
-				sweep(filter)
+				once()
 			case <-done:
 				return
 			}

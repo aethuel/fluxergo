@@ -133,9 +133,10 @@ type shared struct {
 
 // queue runs jobs one after another. It needs no goroutine while there is nothing to do.
 type queue struct {
-	qmu  sync.Mutex
-	jobs []func()
-	busy bool
+	qmu    sync.Mutex
+	jobs   []func()
+	busy   bool
+	failed func(panicked any) // without it, a panic in a job ends the program
 }
 
 func (q *queue) do(job func()) {
@@ -159,8 +160,20 @@ func (q *queue) run() {
 		job := q.jobs[0]
 		q.jobs = q.jobs[1:]
 		q.qmu.Unlock()
-		job()
+		q.try(job)
 	}
+}
+
+func (q *queue) try(job func()) {
+	defer func() {
+		if q.failed == nil {
+			return
+		}
+		if r := recover(); r != nil {
+			q.failed(r)
+		}
+	}()
+	job()
 }
 
 // wait runs a job and returns when it is done. Never call it from within a job.

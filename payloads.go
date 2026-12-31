@@ -109,6 +109,11 @@ func (c *Client) loadGuild(data []byte) {
 	if c.cache.guildless() && !c.keepsUsers() {
 		return
 	}
+	defer func() { // READY can contain many guilds, one that is broken must not cost the others
+		if r := recover(); r != nil {
+			c.panicked(Events.GuildCreate.Name(), r)
+		}
+	}()
 	if p, ok := decode[guildPayload](c, Events.GuildCreate.info, c.needed(data)); ok {
 		c.cache.load(p.guild, &p.data)
 	}
