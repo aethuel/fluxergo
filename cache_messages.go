@@ -52,7 +52,7 @@ func (b *messageBook) add(m *Message) {
 	s.trim(b.cache.limit(kindMessages), b.cache.client.options.KeepOverLimit.Messages)
 }
 
-// change replaces a message by what fn returns.
+// change replaces a message by what fn returns. fn runs under the lock and must not ask the rest of the cache, whose locks come first.
 func (b *messageBook) change(channel, id Snowflake, fn func(old *Message) *Message) (old, now *Message) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -233,6 +233,7 @@ func (m *Message) keepVotes(old *Message) {
 
 // voted keeps the numbers of a poll up to date and returns the answer an event is about.
 func (c *Client) voted(d *voteData, by int) *PollAnswer {
+	mine, user := d.UserID == c.cache.myID(), c.user(d.UserID)
 	_, now := c.cache.messages.change(d.ChannelID, d.MessageID, func(old *Message) *Message {
 		if old.PollData == nil {
 			return old
@@ -252,10 +253,10 @@ func (c *Client) voted(d *voteData, by int) *PollAnswer {
 			}
 			n := &r.AnswerCounts[i]
 			n.Count = max(n.Count+by, 0)
-			if d.UserID == c.cache.myID() {
+			if mine {
 				n.MeVoted = by > 0
 			}
-			m.voters = c.voters(old.voters, d, by)
+			m.voters = c.voters(old.voters, d, user, by)
 		}
 		m.wire()
 		return m
@@ -266,8 +267,8 @@ func (c *Client) voted(d *voteData, by int) *PollAnswer {
 	return now.answer(d.AnswerID)
 }
 
-func (c *Client) voters(old map[int][]*User, d *voteData, by int) map[int][]*User {
-	if d.UserID == "" || !c.cache.has(kindVoters) {
+func (c *Client) voters(old map[int][]*User, d *voteData, user *User, by int) map[int][]*User {
+	if user == nil || !c.cache.has(kindVoters) {
 		return old
 	}
 	out := maps.Clone(old)
@@ -276,7 +277,7 @@ func (c *Client) voters(old map[int][]*User, d *voteData, by int) map[int][]*Use
 	}
 	list := slices.DeleteFunc(slices.Clone(out[d.AnswerID]), func(u *User) bool { return u.ID == d.UserID })
 	if by > 0 {
-		list = append(list, c.user(d.UserID))
+		list = append(list, user)
 		if limit := c.cache.limit(kindVoters); limit > 0 && len(list) > limit {
 			list = list[len(list)-limit:]
 		}

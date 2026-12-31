@@ -252,19 +252,15 @@ func (c *Client) seen(u *User) *User {
 			return old
 		}
 	}
+	me, keep := c.cache.myID(), c.options.KeepOverLimit.Users // myID before the lock: that of the cache comes first
 	b.mu.Lock()
 	old = b.users.put(u)
-	b.users.trim(c.cache.limit(kindUsers), c.keepUser)
+	b.users.trim(c.cache.limit(kindUsers), func(u *User) bool { return u.ID == me || keep != nil && keep(u) })
 	b.mu.Unlock()
 	if old != nil && !old.sameAs(u) {
 		c.lanes.add(c, uint64(number([]byte(u.ID))), task{free: true, run: func() { c.emit(eventUserUpdate, two(old, u)) }})
 	}
 	return u
-}
-
-func (c *Client) keepUser(u *User) bool {
-	keep := c.options.KeepOverLimit.Users
-	return u.ID == c.cache.myID() || keep != nil && keep(u)
 }
 
 type everybody struct{ c *Client }
