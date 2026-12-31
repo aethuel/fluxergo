@@ -42,6 +42,9 @@ if fluxer.IsCode(err, rest.CodeUnknownMessage, rest.CodeUnknownChannel) {
 }
 ```
 
+> [!NOTE]
+> An ID that is missing or cannot be one is an error before anything is sent, for example `fluxer: remove_guild_member_role: user_id: "Peter" is no ID`. An ID consists only of digits. In no path may `.` or `..` stand alone between two slashes, because servers resolve them. Text from a chat you can check yourself first: `fluxer.Snowflake(text).Valid()`.
+
 ## Finding out what was wrong
 
 `errors.As` gives you everything Fluxer has said:

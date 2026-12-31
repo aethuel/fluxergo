@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -20,6 +21,11 @@ func (s *Snowflake) UnmarshalJSONFrom(d *jsontext.Decoder) error {
 	v, err := scalar(d)
 	*s = Snowflake(v)
 	return err
+}
+
+// Valid tells whether this can be an ID: only digits and nothing else. Whether it exists only Fluxer knows.
+func (s Snowflake) Valid() bool {
+	return s != "" && strings.Trim(string(s), "0123456789") == ""
 }
 
 // 2015-01-01 in milliseconds

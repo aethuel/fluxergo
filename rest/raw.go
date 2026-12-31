@@ -37,7 +37,7 @@ func (c *Client) Delete(ctx context.Context, path string, out any) error {
 func (c *Client) raw(ctx context.Context, method, path string, body, out any, files []File) error {
 	path = "/" + strings.TrimLeft(path, "/")
 	op, major := find(method, path)
-	return c.Do(ctx, &Request{Op: op, Path: path, Major: major, Body: body, Files: files, Out: out})
+	return c.Do(ctx, &Request{Op: op, Path: path, Major: major, own: true, Body: body, Files: files, Out: out})
 }
 
 type pattern struct {

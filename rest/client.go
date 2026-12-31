@@ -171,6 +171,7 @@ type Operation struct {
 	Method string
 	Route  string // with placeholders, e.g. /channels/{channel_id}
 	Major  string // the server counts this placeholder separately, e.g. channel_id
+	IDs    uint8  // which placeholders are a Snowflake, one bit for each, the lowest is the first
 }
 
 // Request is a single call of an operation.
@@ -182,6 +183,7 @@ type Request struct {
 
 	Path  string // instead of Args and Query: the finished path
 	Major string // same here: the value of Op.Major
+	own   bool   // Path comes from the program, a word in place of an ID may be a route this package does not know yet
 
 	Body  any  // sent as JSON
 	Form  bool // send Body as a form instead
@@ -224,6 +226,38 @@ func (r *Request) target() (path, major string, err error) {
 	return p.String(), major, nil
 }
 
+// check refuses what is no ID where Fluxer expects one, and . and .. everywhere. Servers resolve those two, escaped ones
+// too, so the request would reach something else.
+func (r *Request) check(path string) error {
+	if end := strings.IndexAny(path, "?#"); end >= 0 {
+		path = path[:end]
+	}
+	if !r.own {
+		route, ids := r.Op.Route, r.Op.IDs
+		for part := range strings.SplitSeq(path, "/") {
+			var name string
+			name, route, _ = strings.Cut(route, "/")
+			if !isPlaceholder(name) {
+				continue
+			}
+			if id, _ := url.PathUnescape(part); ids&1 != 0 && !Snowflake(id).Valid() {
+				return fmt.Errorf("fluxer: %s: %s: %q is no ID", r.Op.ID, strings.Trim(name, "{}"), id)
+			}
+			ids >>= 1
+		}
+	}
+	plain, err := url.PathUnescape(path)
+	if err != nil {
+		return fmt.Errorf("fluxer: %s: %w", r.Op.ID, err)
+	}
+	for part := range strings.SplitSeq(plain, "/") {
+		if part == "." || part == ".." {
+			return fmt.Errorf("fluxer: %s: %q cannot be part of a path", r.Op.ID, part)
+		}
+	}
+	return nil
+}
+
 const defaultRetries = 3
 
 // Whoever asks for more time than this is not just briefly overloaded.
@@ -241,6 +275,9 @@ func (c *Client) Do(ctx context.Context, r *Request) error {
 	}
 	path, major, err := r.target()
 	if err != nil {
+		return err
+	}
+	if err := r.check(path); err != nil {
 		return err
 	}
 	b, err := newBody(r)

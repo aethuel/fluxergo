@@ -898,6 +898,7 @@ type call struct {
 	testArgs          []string
 	path              string
 	major, majorName  string
+	ids               uint8
 	hasQuery, hasFile bool
 	body, result      string
 	form, empty, raw  bool
@@ -953,7 +954,7 @@ func (g *gen) call(op *Op) *call {
 	var path strings.Builder
 	path.WriteString("\tvar p " + g.sup + "Path\n")
 	rest := op.path
-	for _, m := range placeholder.FindAllStringSubmatch(op.path, -1) {
+	for n, m := range placeholder.FindAllStringSubmatch(op.path, -1) {
 		i := strings.Index(rest, m[0])
 		fmt.Fprintf(&path, "\tp.Lit(%q)\n", rest[:i])
 		rest = rest[i+len(m[0]):]
@@ -973,6 +974,9 @@ func (g *gen) call(op *Op) *call {
 			c.testArgs = append(c.testArgs, `"7"`)
 		default:
 			c.testArgs = append(c.testArgs, `"7"`)
+		}
+		if strings.HasSuffix(t.name, "Snowflake") {
+			c.ids |= 1 << n
 		}
 		fmt.Fprintf(&path, "\tp.Arg(%s)\n", expr)
 		if c.major == "" && majors[m[1]] {
@@ -1075,6 +1079,9 @@ func (g *gen) write(b *strings.Builder, c *call) {
 	major := ""
 	if c.majorName != "" {
 		major = fmt.Sprintf(", Major: %q", c.majorName)
+	}
+	if c.ids != 0 {
+		major += fmt.Sprintf(", IDs: %#b", c.ids)
 	}
 	fmt.Fprintf(b, "var op%s = %sOperation{ID: %q, Method: %q, Route: %q%s}\n\n", c.name, g.sup, op.ID, op.method, op.path, major)
 	fmt.Fprintf(b, "// %s: %s %s", c.name, op.method, op.path)

@@ -1489,7 +1489,7 @@ var allOps = []*Operation{
 	&opWithdrawPlutoniumPurchase,
 }
 
-var opAbortMultipartMessageAttachmentUploads = Operation{ID: "abort_multipart_message_attachment_uploads", Method: "POST", Route: "/channels/{channel_id}/attachments/abort", Major: "channel_id"}
+var opAbortMultipartMessageAttachmentUploads = Operation{ID: "abort_multipart_message_attachment_uploads", Method: "POST", Route: "/channels/{channel_id}/attachments/abort", Major: "channel_id", IDs: 0b1}
 
 // AbortMultipartMessageAttachmentUploads: POST /channels/{channel_id}/attachments/abort · Auth: Bot, User
 func (c *Client) AbortMultipartMessageAttachmentUploads(ctx context.Context, channelID Snowflake, body *AbortMultipartAttachmentUploadRequest) error {
@@ -1529,7 +1529,7 @@ func (c *Client) AcceptOperatorPassOffer(ctx context.Context, offerID string, bo
 	return &out, nil
 }
 
-var opAcceptOrUpdateFriendRequest = Operation{ID: "accept_or_update_friend_request", Method: "PUT", Route: "/users/@me/relationships/{user_id}"}
+var opAcceptOrUpdateFriendRequest = Operation{ID: "accept_or_update_friend_request", Method: "PUT", Route: "/users/@me/relationships/{user_id}", IDs: 0b1}
 
 // AcceptOrUpdateFriendRequest: PUT /users/@me/relationships/{user_id} · Auth: User
 func (c *Client) AcceptOrUpdateFriendRequest(ctx context.Context, userID Snowflake, body *RelationshipTypePutRequest) (*RelationshipResponse, error) {
@@ -1578,7 +1578,7 @@ func (c *Client) AckReadStates(ctx context.Context, body *ReadStateAckRequest) (
 	return &out, nil
 }
 
-var opAcknowledgeMessage = Operation{ID: "acknowledge_message", Method: "POST", Route: "/channels/{channel_id}/messages/{message_id}/ack", Major: "channel_id"}
+var opAcknowledgeMessage = Operation{ID: "acknowledge_message", Method: "POST", Route: "/channels/{channel_id}/messages/{message_id}/ack", Major: "channel_id", IDs: 0b11}
 
 // AcknowledgeMessage: POST /channels/{channel_id}/messages/{message_id}/ack · Auth: User
 func (c *Client) AcknowledgeMessage(ctx context.Context, channelID Snowflake, messageID Snowflake, body *MessageAckRequest) error {
@@ -1591,7 +1591,7 @@ func (c *Client) AcknowledgeMessage(ctx context.Context, channelID Snowflake, me
 	return c.Do(ctx, &Request{Op: &opAcknowledgeMessage, Path: p.String(), Major: string(channelID), Body: body})
 }
 
-var opAcknowledgePins = Operation{ID: "acknowledge_pins", Method: "POST", Route: "/channels/{channel_id}/pins/ack", Major: "channel_id"}
+var opAcknowledgePins = Operation{ID: "acknowledge_pins", Method: "POST", Route: "/channels/{channel_id}/pins/ack", Major: "channel_id", IDs: 0b1}
 
 // AcknowledgePins: POST /channels/{channel_id}/pins/ack · Auth: Bot, User
 func (c *Client) AcknowledgePins(ctx context.Context, channelID Snowflake) error {
@@ -1602,7 +1602,7 @@ func (c *Client) AcknowledgePins(ctx context.Context, channelID Snowflake) error
 	return c.Do(ctx, &Request{Op: &opAcknowledgePins, Path: p.String(), Major: string(channelID)})
 }
 
-var opAddCurrentGuildMemberRole = Operation{ID: "add_current_guild_member_role", Method: "PUT", Route: "/guilds/{guild_id}/members/@me/roles/{role_id}", Major: "guild_id"}
+var opAddCurrentGuildMemberRole = Operation{ID: "add_current_guild_member_role", Method: "PUT", Route: "/guilds/{guild_id}/members/@me/roles/{role_id}", Major: "guild_id", IDs: 0b11}
 
 // AddCurrentGuildMemberRole: PUT /guilds/{guild_id}/members/@me/roles/{role_id} · Auth: Bot, User
 func (c *Client) AddCurrentGuildMemberRole(ctx context.Context, guildID Snowflake, roleID Snowflake) error {
@@ -1614,7 +1614,7 @@ func (c *Client) AddCurrentGuildMemberRole(ctx context.Context, guildID Snowflak
 	return c.Do(ctx, &Request{Op: &opAddCurrentGuildMemberRole, Path: p.String(), Major: string(guildID)})
 }
 
-var opAddGroupDMRecipient = Operation{ID: "add_group_dm_recipient", Method: "PUT", Route: "/channels/{channel_id}/recipients/{user_id}", Major: "channel_id"}
+var opAddGroupDMRecipient = Operation{ID: "add_group_dm_recipient", Method: "PUT", Route: "/channels/{channel_id}/recipients/{user_id}", Major: "channel_id", IDs: 0b11}
 
 // AddGroupDMRecipient: PUT /channels/{channel_id}/recipients/{user_id} · Auth: Bot, User
 func (c *Client) AddGroupDMRecipient(ctx context.Context, channelID Snowflake, userID Snowflake) error {
@@ -1626,7 +1626,7 @@ func (c *Client) AddGroupDMRecipient(ctx context.Context, channelID Snowflake, u
 	return c.Do(ctx, &Request{Op: &opAddGroupDMRecipient, Path: p.String(), Major: string(channelID)})
 }
 
-var opAddGuildMemberRole = Operation{ID: "add_guild_member_role", Method: "PUT", Route: "/guilds/{guild_id}/members/{user_id}/roles/{role_id}", Major: "guild_id"}
+var opAddGuildMemberRole = Operation{ID: "add_guild_member_role", Method: "PUT", Route: "/guilds/{guild_id}/members/{user_id}/roles/{role_id}", Major: "guild_id", IDs: 0b111}
 
 // AddGuildMemberRole: PUT /guilds/{guild_id}/members/{user_id}/roles/{role_id} · Auth: Bot, User
 func (c *Client) AddGuildMemberRole(ctx context.Context, guildID Snowflake, userID Snowflake, roleID Snowflake) error {
@@ -1640,7 +1640,7 @@ func (c *Client) AddGuildMemberRole(ctx context.Context, guildID Snowflake, user
 	return c.Do(ctx, &Request{Op: &opAddGuildMemberRole, Path: p.String(), Major: string(guildID)})
 }
 
-var opAddReaction = Operation{ID: "add_reaction", Method: "PUT", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/@me", Major: "channel_id"}
+var opAddReaction = Operation{ID: "add_reaction", Method: "PUT", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/@me", Major: "channel_id", IDs: 0b11}
 
 // AddReaction: PUT /channels/{channel_id}/messages/{message_id}/reactions/{emoji}/@me · Auth: Bot, User
 func (c *Client) AddReaction(ctx context.Context, channelID Snowflake, messageID Snowflake, emoji string, params *AddReactionParams) error {
@@ -1658,7 +1658,7 @@ func (c *Client) AddReaction(ctx context.Context, channelID Snowflake, messageID
 	return c.Do(ctx, &Request{Op: &opAddReaction, Path: p.String(), Major: string(channelID)})
 }
 
-var opAddThreadMember = Operation{ID: "add_thread_member", Method: "PUT", Route: "/channels/{channel_id}/thread-members/{user_id}", Major: "channel_id"}
+var opAddThreadMember = Operation{ID: "add_thread_member", Method: "PUT", Route: "/channels/{channel_id}/thread-members/{user_id}", Major: "channel_id", IDs: 0b11}
 
 // AddThreadMember: PUT /channels/{channel_id}/thread-members/{user_id} · Auth: Bot, User
 func (c *Client) AddThreadMember(ctx context.Context, channelID Snowflake, userID Snowflake) error {
@@ -1683,7 +1683,7 @@ func (c *Client) ApplyEmailChange(ctx context.Context, body *EmailChangeApplyReq
 	return &out, nil
 }
 
-var opApplyForDiscovery = Operation{ID: "apply_for_discovery", Method: "POST", Route: "/guilds/{guild_id}/discovery", Major: "guild_id"}
+var opApplyForDiscovery = Operation{ID: "apply_for_discovery", Method: "POST", Route: "/guilds/{guild_id}/discovery", Major: "guild_id", IDs: 0b1}
 
 // ApplyForDiscovery: POST /guilds/{guild_id}/discovery · Auth: Bot, User
 func (c *Client) ApplyForDiscovery(ctx context.Context, guildID Snowflake, body *DiscoveryApplicationRequest) (*DiscoveryApplicationResponse, error) {
@@ -1748,7 +1748,7 @@ func (c *Client) AuthorizeOauthConnection(ctx context.Context, providerID string
 	return &out, nil
 }
 
-var opBanGuildMember = Operation{ID: "ban_guild_member", Method: "PUT", Route: "/guilds/{guild_id}/bans/{user_id}", Major: "guild_id"}
+var opBanGuildMember = Operation{ID: "ban_guild_member", Method: "PUT", Route: "/guilds/{guild_id}/bans/{user_id}", Major: "guild_id", IDs: 0b11}
 
 // BanGuildMember: PUT /guilds/{guild_id}/bans/{user_id} · Auth: Bot, User
 func (c *Client) BanGuildMember(ctx context.Context, guildID Snowflake, userID Snowflake, body *GuildBanCreateRequest) error {
@@ -1776,7 +1776,7 @@ func (c *Client) BootFavoriteItems(ctx context.Context, params *BootFavoriteItem
 	return &out, nil
 }
 
-var opBulkCreateGuildEmojis = Operation{ID: "bulk_create_guild_emojis", Method: "POST", Route: "/guilds/{guild_id}/emojis/bulk", Major: "guild_id"}
+var opBulkCreateGuildEmojis = Operation{ID: "bulk_create_guild_emojis", Method: "POST", Route: "/guilds/{guild_id}/emojis/bulk", Major: "guild_id", IDs: 0b1}
 
 // BulkCreateGuildEmojis: POST /guilds/{guild_id}/emojis/bulk · Auth: Bot, User
 func (c *Client) BulkCreateGuildEmojis(ctx context.Context, guildID Snowflake, body *GuildEmojiBulkCreateRequest) (*GuildEmojiBulkCreateResponse, error) {
@@ -1791,7 +1791,7 @@ func (c *Client) BulkCreateGuildEmojis(ctx context.Context, guildID Snowflake, b
 	return &out, nil
 }
 
-var opBulkCreateGuildStickers = Operation{ID: "bulk_create_guild_stickers", Method: "POST", Route: "/guilds/{guild_id}/stickers/bulk", Major: "guild_id"}
+var opBulkCreateGuildStickers = Operation{ID: "bulk_create_guild_stickers", Method: "POST", Route: "/guilds/{guild_id}/stickers/bulk", Major: "guild_id", IDs: 0b1}
 
 // BulkCreateGuildStickers: POST /guilds/{guild_id}/stickers/bulk · Auth: Bot, User
 func (c *Client) BulkCreateGuildStickers(ctx context.Context, guildID Snowflake, body *GuildStickerBulkCreateRequest) (*GuildStickerBulkCreateResponse, error) {
@@ -1806,7 +1806,7 @@ func (c *Client) BulkCreateGuildStickers(ctx context.Context, guildID Snowflake,
 	return &out, nil
 }
 
-var opBulkDeleteMessages = Operation{ID: "bulk_delete_messages", Method: "POST", Route: "/channels/{channel_id}/messages/bulk-delete", Major: "channel_id"}
+var opBulkDeleteMessages = Operation{ID: "bulk_delete_messages", Method: "POST", Route: "/channels/{channel_id}/messages/bulk-delete", Major: "channel_id", IDs: 0b1}
 
 // BulkDeleteMessages: POST /channels/{channel_id}/messages/bulk-delete · Auth: Bot, User
 func (c *Client) BulkDeleteMessages(ctx context.Context, channelID Snowflake, body *BulkDeleteMessagesRequest) error {
@@ -1826,7 +1826,7 @@ func (c *Client) BulkDeleteMyMessages(ctx context.Context, body *BulkDeleteSelfM
 	return c.Do(ctx, &Request{Op: &opBulkDeleteMyMessages, Path: p.String(), Body: body})
 }
 
-var opBulkDeleteMyMessagesInChannel = Operation{ID: "bulk_delete_my_messages_in_channel", Method: "POST", Route: "/channels/{channel_id}/messages/bulk-delete-mine", Major: "channel_id"}
+var opBulkDeleteMyMessagesInChannel = Operation{ID: "bulk_delete_my_messages_in_channel", Method: "POST", Route: "/channels/{channel_id}/messages/bulk-delete-mine", Major: "channel_id", IDs: 0b1}
 
 // BulkDeleteMyMessagesInChannel: POST /channels/{channel_id}/messages/bulk-delete-mine · Auth: Bot, User
 func (c *Client) BulkDeleteMyMessagesInChannel(ctx context.Context, channelID Snowflake, body *SudoVerification) error {
@@ -1837,7 +1837,7 @@ func (c *Client) BulkDeleteMyMessagesInChannel(ctx context.Context, channelID Sn
 	return c.Do(ctx, &Request{Op: &opBulkDeleteMyMessagesInChannel, Path: p.String(), Major: string(channelID), Body: body})
 }
 
-var opBulkDeleteMyMessagesInGuild = Operation{ID: "bulk_delete_my_messages_in_guild", Method: "POST", Route: "/users/@me/guilds/{guild_id}/messages/bulk-delete-mine", Major: "guild_id"}
+var opBulkDeleteMyMessagesInGuild = Operation{ID: "bulk_delete_my_messages_in_guild", Method: "POST", Route: "/users/@me/guilds/{guild_id}/messages/bulk-delete-mine", Major: "guild_id", IDs: 0b1}
 
 // BulkDeleteMyMessagesInGuild: POST /users/@me/guilds/{guild_id}/messages/bulk-delete-mine · Auth: Bot, User
 func (c *Client) BulkDeleteMyMessagesInGuild(ctx context.Context, guildID Snowflake, body *SudoVerification) error {
@@ -2034,7 +2034,7 @@ func (c *Client) ClaimGooglePlayPurchase(ctx context.Context, body *ClaimGoogleP
 	return &out, nil
 }
 
-var opClearChannelReadState = Operation{ID: "clear_channel_read_state", Method: "DELETE", Route: "/channels/{channel_id}/messages/ack", Major: "channel_id"}
+var opClearChannelReadState = Operation{ID: "clear_channel_read_state", Method: "DELETE", Route: "/channels/{channel_id}/messages/ack", Major: "channel_id", IDs: 0b1}
 
 // ClearChannelReadState: DELETE /channels/{channel_id}/messages/ack · Auth: Bot, User
 //
@@ -2047,7 +2047,7 @@ func (c *Client) ClearChannelReadState(ctx context.Context, channelID Snowflake)
 	return c.Do(ctx, &Request{Op: &opClearChannelReadState, Path: p.String(), Major: string(channelID)})
 }
 
-var opCloneGuildEmoji = Operation{ID: "clone_guild_emoji", Method: "POST", Route: "/guilds/{guild_id}/emojis/clone", Major: "guild_id"}
+var opCloneGuildEmoji = Operation{ID: "clone_guild_emoji", Method: "POST", Route: "/guilds/{guild_id}/emojis/clone", Major: "guild_id", IDs: 0b1}
 
 // CloneGuildEmoji: POST /guilds/{guild_id}/emojis/clone · Auth: Bot, User
 func (c *Client) CloneGuildEmoji(ctx context.Context, guildID Snowflake, body *GuildEmojiCloneRequest) (*GuildEmojiResponse, error) {
@@ -2062,7 +2062,7 @@ func (c *Client) CloneGuildEmoji(ctx context.Context, guildID Snowflake, body *G
 	return &out, nil
 }
 
-var opCloneGuildSticker = Operation{ID: "clone_guild_sticker", Method: "POST", Route: "/guilds/{guild_id}/stickers/clone", Major: "guild_id"}
+var opCloneGuildSticker = Operation{ID: "clone_guild_sticker", Method: "POST", Route: "/guilds/{guild_id}/stickers/clone", Major: "guild_id", IDs: 0b1}
 
 // CloneGuildSticker: POST /guilds/{guild_id}/stickers/clone · Auth: Bot, User
 func (c *Client) CloneGuildSticker(ctx context.Context, guildID Snowflake, body *GuildStickerCloneRequest) (*GuildStickerResponse, error) {
@@ -2090,7 +2090,7 @@ func (c *Client) CompleteHandoff(ctx context.Context, body *HandoffCompleteReque
 	return &out, nil
 }
 
-var opCompleteMultipartMessageAttachmentUploads = Operation{ID: "complete_multipart_message_attachment_uploads", Method: "POST", Route: "/channels/{channel_id}/attachments/complete", Major: "channel_id"}
+var opCompleteMultipartMessageAttachmentUploads = Operation{ID: "complete_multipart_message_attachment_uploads", Method: "POST", Route: "/channels/{channel_id}/attachments/complete", Major: "channel_id", IDs: 0b1}
 
 // CompleteMultipartMessageAttachmentUploads: POST /channels/{channel_id}/attachments/complete · Auth: Bot, User
 func (c *Client) CompleteMultipartMessageAttachmentUploads(ctx context.Context, channelID Snowflake, body *CompleteMultipartAttachmentUploadRequest) (*CompleteMultipartAttachmentUploadResponse, error) {
@@ -2207,7 +2207,7 @@ func (c *Client) CreateAttachmentToken(ctx context.Context, body *AttachmentAcce
 	return &out, nil
 }
 
-var opCreateChannelInvite = Operation{ID: "create_channel_invite", Method: "POST", Route: "/channels/{channel_id}/invites", Major: "channel_id"}
+var opCreateChannelInvite = Operation{ID: "create_channel_invite", Method: "POST", Route: "/channels/{channel_id}/invites", Major: "channel_id", IDs: 0b1}
 
 // CreateChannelInvite: POST /channels/{channel_id}/invites · Auth: Bot, User
 func (c *Client) CreateChannelInvite(ctx context.Context, channelID Snowflake, body *ChannelInviteCreateRequest) (*InviteMetadataResponse, error) {
@@ -2274,7 +2274,7 @@ func (c *Client) CreateDSAReport(ctx context.Context, body *DsaReportFlowRequest
 	return &out, nil
 }
 
-var opCreateForumTag = Operation{ID: "create_forum_tag", Method: "POST", Route: "/channels/{channel_id}/tags", Major: "channel_id"}
+var opCreateForumTag = Operation{ID: "create_forum_tag", Method: "POST", Route: "/channels/{channel_id}/tags", Major: "channel_id", IDs: 0b1}
 
 // CreateForumTag: POST /channels/{channel_id}/tags · Auth: Bot, User
 func (c *Client) CreateForumTag(ctx context.Context, channelID Snowflake, body *ForumTagRequest) (*ChannelResponse, error) {
@@ -2315,7 +2315,7 @@ func (c *Client) CreateGuild(ctx context.Context, body *GuildCreateRequest) (*Gu
 	return &out, nil
 }
 
-var opCreateGuildChannel = Operation{ID: "create_guild_channel", Method: "POST", Route: "/guilds/{guild_id}/channels", Major: "guild_id"}
+var opCreateGuildChannel = Operation{ID: "create_guild_channel", Method: "POST", Route: "/guilds/{guild_id}/channels", Major: "guild_id", IDs: 0b1}
 
 // CreateGuildChannel: POST /guilds/{guild_id}/channels · Auth: Bot, User
 func (c *Client) CreateGuildChannel(ctx context.Context, guildID Snowflake, body *ChannelCreateRequest) (*ChannelResponse, error) {
@@ -2330,7 +2330,7 @@ func (c *Client) CreateGuildChannel(ctx context.Context, guildID Snowflake, body
 	return &out, nil
 }
 
-var opCreateGuildEmoji = Operation{ID: "create_guild_emoji", Method: "POST", Route: "/guilds/{guild_id}/emojis", Major: "guild_id"}
+var opCreateGuildEmoji = Operation{ID: "create_guild_emoji", Method: "POST", Route: "/guilds/{guild_id}/emojis", Major: "guild_id", IDs: 0b1}
 
 // CreateGuildEmoji: POST /guilds/{guild_id}/emojis · Auth: Bot, User
 func (c *Client) CreateGuildEmoji(ctx context.Context, guildID Snowflake, body *GuildEmojiCreateRequest) (*GuildEmojiResponse, error) {
@@ -2345,7 +2345,7 @@ func (c *Client) CreateGuildEmoji(ctx context.Context, guildID Snowflake, body *
 	return &out, nil
 }
 
-var opCreateGuildRole = Operation{ID: "create_guild_role", Method: "POST", Route: "/guilds/{guild_id}/roles", Major: "guild_id"}
+var opCreateGuildRole = Operation{ID: "create_guild_role", Method: "POST", Route: "/guilds/{guild_id}/roles", Major: "guild_id", IDs: 0b1}
 
 // CreateGuildRole: POST /guilds/{guild_id}/roles · Auth: Bot, User
 func (c *Client) CreateGuildRole(ctx context.Context, guildID Snowflake, body *GuildRoleCreateRequest) (*GuildRoleResponse, error) {
@@ -2360,7 +2360,7 @@ func (c *Client) CreateGuildRole(ctx context.Context, guildID Snowflake, body *G
 	return &out, nil
 }
 
-var opCreateGuildSoundboardSound = Operation{ID: "create_guild_soundboard_sound", Method: "POST", Route: "/guilds/{guild_id}/soundboard-sounds", Major: "guild_id"}
+var opCreateGuildSoundboardSound = Operation{ID: "create_guild_soundboard_sound", Method: "POST", Route: "/guilds/{guild_id}/soundboard-sounds", Major: "guild_id", IDs: 0b1}
 
 // CreateGuildSoundboardSound: POST /guilds/{guild_id}/soundboard-sounds · Auth: Bot, User
 func (c *Client) CreateGuildSoundboardSound(ctx context.Context, guildID Snowflake, body *GuildSoundboardSoundCreateRequest) (*SoundboardSoundResponse, error) {
@@ -2375,7 +2375,7 @@ func (c *Client) CreateGuildSoundboardSound(ctx context.Context, guildID Snowfla
 	return &out, nil
 }
 
-var opCreateGuildSticker = Operation{ID: "create_guild_sticker", Method: "POST", Route: "/guilds/{guild_id}/stickers", Major: "guild_id"}
+var opCreateGuildSticker = Operation{ID: "create_guild_sticker", Method: "POST", Route: "/guilds/{guild_id}/stickers", Major: "guild_id", IDs: 0b1}
 
 // CreateGuildSticker: POST /guilds/{guild_id}/stickers · Auth: Bot, User
 func (c *Client) CreateGuildSticker(ctx context.Context, guildID Snowflake, body *GuildStickerCreateRequest) (*GuildStickerResponse, error) {
@@ -2390,7 +2390,7 @@ func (c *Client) CreateGuildSticker(ctx context.Context, guildID Snowflake, body
 	return &out, nil
 }
 
-var opCreateMemeFromMessage = Operation{ID: "create_meme_from_message", Method: "POST", Route: "/channels/{channel_id}/messages/{message_id}/memes", Major: "channel_id"}
+var opCreateMemeFromMessage = Operation{ID: "create_meme_from_message", Method: "POST", Route: "/channels/{channel_id}/messages/{message_id}/memes", Major: "channel_id", IDs: 0b11}
 
 // CreateMemeFromMessage: POST /channels/{channel_id}/messages/{message_id}/memes · Auth: User
 func (c *Client) CreateMemeFromMessage(ctx context.Context, channelID Snowflake, messageID Snowflake, body *CreateFavoriteMemeBody) (*FavoriteMemeResponse, error) {
@@ -2628,7 +2628,7 @@ func (c *Client) CreateVoiceP2pConnectionReports(ctx context.Context) error {
 	return c.Do(ctx, &Request{Op: &opCreateVoiceP2pConnectionReports, Path: p.String()})
 }
 
-var opCreateWebhook = Operation{ID: "create_webhook", Method: "POST", Route: "/channels/{channel_id}/webhooks", Major: "channel_id"}
+var opCreateWebhook = Operation{ID: "create_webhook", Method: "POST", Route: "/channels/{channel_id}/webhooks", Major: "channel_id", IDs: 0b1}
 
 // CreateWebhook: POST /channels/{channel_id}/webhooks · Auth: Bot, User
 func (c *Client) CreateWebhook(ctx context.Context, channelID Snowflake, body *WebhookCreateRequest) (*WebhookCreateResponse, error) {
@@ -2643,7 +2643,7 @@ func (c *Client) CreateWebhook(ctx context.Context, channelID Snowflake, body *W
 	return &out, nil
 }
 
-var opCrosspostMessage = Operation{ID: "crosspost_message", Method: "POST", Route: "/channels/{channel_id}/messages/{message_id}/crosspost", Major: "channel_id"}
+var opCrosspostMessage = Operation{ID: "crosspost_message", Method: "POST", Route: "/channels/{channel_id}/messages/{message_id}/crosspost", Major: "channel_id", IDs: 0b11}
 
 // CrosspostMessage: POST /channels/{channel_id}/messages/{message_id}/crosspost · Auth: Bot, User
 func (c *Client) CrosspostMessage(ctx context.Context, channelID Snowflake, messageID Snowflake) (*MessageResponse, error) {
@@ -2686,7 +2686,7 @@ func (c *Client) DeclineOperatorPassOffer(ctx context.Context, offerID string) (
 	return &out, nil
 }
 
-var opDeleteChannel = Operation{ID: "delete_channel", Method: "DELETE", Route: "/channels/{channel_id}", Major: "channel_id"}
+var opDeleteChannel = Operation{ID: "delete_channel", Method: "DELETE", Route: "/channels/{channel_id}", Major: "channel_id", IDs: 0b1}
 
 // DeleteChannel: DELETE /channels/{channel_id} · Auth: Bot, User
 func (c *Client) DeleteChannel(ctx context.Context, channelID Snowflake, body *SudoVerification, params *DeleteChannelParams) error {
@@ -2700,7 +2700,7 @@ func (c *Client) DeleteChannel(ctx context.Context, channelID Snowflake, body *S
 	return c.Do(ctx, &Request{Op: &opDeleteChannel, Path: p.String(), Major: string(channelID), Body: body})
 }
 
-var opDeleteChannelPermissionOverwrite = Operation{ID: "delete_channel_permission_overwrite", Method: "DELETE", Route: "/channels/{channel_id}/permissions/{overwrite_id}", Major: "channel_id"}
+var opDeleteChannelPermissionOverwrite = Operation{ID: "delete_channel_permission_overwrite", Method: "DELETE", Route: "/channels/{channel_id}/permissions/{overwrite_id}", Major: "channel_id", IDs: 0b11}
 
 // DeleteChannelPermissionOverwrite: DELETE /channels/{channel_id}/permissions/{overwrite_id} · Auth: Bot, User
 func (c *Client) DeleteChannelPermissionOverwrite(ctx context.Context, channelID Snowflake, overwriteID Snowflake) error {
@@ -2737,7 +2737,7 @@ func (c *Client) DeleteCurrentUserAccount(ctx context.Context, body *UserAccount
 	return &out, nil
 }
 
-var opDeleteEntranceSound = Operation{ID: "delete_entrance_sound", Method: "DELETE", Route: "/users/@me/entrance-sounds/{sound_id}"}
+var opDeleteEntranceSound = Operation{ID: "delete_entrance_sound", Method: "DELETE", Route: "/users/@me/entrance-sounds/{sound_id}", IDs: 0b1}
 
 // DeleteEntranceSound: DELETE /users/@me/entrance-sounds/{sound_id} · Auth: User
 func (c *Client) DeleteEntranceSound(ctx context.Context, soundID Snowflake) error {
@@ -2747,7 +2747,7 @@ func (c *Client) DeleteEntranceSound(ctx context.Context, soundID Snowflake) err
 	return c.Do(ctx, &Request{Op: &opDeleteEntranceSound, Path: p.String()})
 }
 
-var opDeleteFavoriteMeme = Operation{ID: "delete_favorite_meme", Method: "DELETE", Route: "/users/@me/memes/{meme_id}"}
+var opDeleteFavoriteMeme = Operation{ID: "delete_favorite_meme", Method: "DELETE", Route: "/users/@me/memes/{meme_id}", IDs: 0b1}
 
 // DeleteFavoriteMeme: DELETE /users/@me/memes/{meme_id} · Auth: User
 func (c *Client) DeleteFavoriteMeme(ctx context.Context, memeID Snowflake) error {
@@ -2757,7 +2757,7 @@ func (c *Client) DeleteFavoriteMeme(ctx context.Context, memeID Snowflake) error
 	return c.Do(ctx, &Request{Op: &opDeleteFavoriteMeme, Path: p.String()})
 }
 
-var opDeleteForumTag = Operation{ID: "delete_forum_tag", Method: "DELETE", Route: "/channels/{channel_id}/tags/{tag_id}", Major: "channel_id"}
+var opDeleteForumTag = Operation{ID: "delete_forum_tag", Method: "DELETE", Route: "/channels/{channel_id}/tags/{tag_id}", Major: "channel_id", IDs: 0b11}
 
 // DeleteForumTag: DELETE /channels/{channel_id}/tags/{tag_id} · Auth: Bot, User
 func (c *Client) DeleteForumTag(ctx context.Context, channelID Snowflake, tagID Snowflake) (*ChannelResponse, error) {
@@ -2773,7 +2773,7 @@ func (c *Client) DeleteForumTag(ctx context.Context, channelID Snowflake, tagID 
 	return &out, nil
 }
 
-var opDeleteGuild = Operation{ID: "delete_guild", Method: "POST", Route: "/guilds/{guild_id}/delete", Major: "guild_id"}
+var opDeleteGuild = Operation{ID: "delete_guild", Method: "POST", Route: "/guilds/{guild_id}/delete", Major: "guild_id", IDs: 0b1}
 
 // DeleteGuild: POST /guilds/{guild_id}/delete · Auth: Bot, User
 func (c *Client) DeleteGuild(ctx context.Context, guildID Snowflake, body *GuildDeleteRequest) error {
@@ -2784,7 +2784,7 @@ func (c *Client) DeleteGuild(ctx context.Context, guildID Snowflake, body *Guild
 	return c.Do(ctx, &Request{Op: &opDeleteGuild, Path: p.String(), Major: string(guildID), Body: body})
 }
 
-var opDeleteGuildEmoji = Operation{ID: "delete_guild_emoji", Method: "DELETE", Route: "/guilds/{guild_id}/emojis/{emoji_id}", Major: "guild_id"}
+var opDeleteGuildEmoji = Operation{ID: "delete_guild_emoji", Method: "DELETE", Route: "/guilds/{guild_id}/emojis/{emoji_id}", Major: "guild_id", IDs: 0b11}
 
 // DeleteGuildEmoji: DELETE /guilds/{guild_id}/emojis/{emoji_id} · Auth: Bot, User
 func (c *Client) DeleteGuildEmoji(ctx context.Context, guildID Snowflake, emojiID Snowflake, params *DeleteGuildEmojiParams) error {
@@ -2799,7 +2799,7 @@ func (c *Client) DeleteGuildEmoji(ctx context.Context, guildID Snowflake, emojiI
 	return c.Do(ctx, &Request{Op: &opDeleteGuildEmoji, Path: p.String(), Major: string(guildID)})
 }
 
-var opDeleteGuildRole = Operation{ID: "delete_guild_role", Method: "DELETE", Route: "/guilds/{guild_id}/roles/{role_id}", Major: "guild_id"}
+var opDeleteGuildRole = Operation{ID: "delete_guild_role", Method: "DELETE", Route: "/guilds/{guild_id}/roles/{role_id}", Major: "guild_id", IDs: 0b11}
 
 // DeleteGuildRole: DELETE /guilds/{guild_id}/roles/{role_id} · Auth: Bot, User
 func (c *Client) DeleteGuildRole(ctx context.Context, guildID Snowflake, roleID Snowflake) error {
@@ -2811,7 +2811,7 @@ func (c *Client) DeleteGuildRole(ctx context.Context, guildID Snowflake, roleID 
 	return c.Do(ctx, &Request{Op: &opDeleteGuildRole, Path: p.String(), Major: string(guildID)})
 }
 
-var opDeleteGuildSoundboardSound = Operation{ID: "delete_guild_soundboard_sound", Method: "DELETE", Route: "/guilds/{guild_id}/soundboard-sounds/{sound_id}", Major: "guild_id"}
+var opDeleteGuildSoundboardSound = Operation{ID: "delete_guild_soundboard_sound", Method: "DELETE", Route: "/guilds/{guild_id}/soundboard-sounds/{sound_id}", Major: "guild_id", IDs: 0b11}
 
 // DeleteGuildSoundboardSound: DELETE /guilds/{guild_id}/soundboard-sounds/{sound_id} · Auth: Bot, User
 func (c *Client) DeleteGuildSoundboardSound(ctx context.Context, guildID Snowflake, soundID Snowflake) error {
@@ -2823,7 +2823,7 @@ func (c *Client) DeleteGuildSoundboardSound(ctx context.Context, guildID Snowfla
 	return c.Do(ctx, &Request{Op: &opDeleteGuildSoundboardSound, Path: p.String(), Major: string(guildID)})
 }
 
-var opDeleteGuildSticker = Operation{ID: "delete_guild_sticker", Method: "DELETE", Route: "/guilds/{guild_id}/stickers/{sticker_id}", Major: "guild_id"}
+var opDeleteGuildSticker = Operation{ID: "delete_guild_sticker", Method: "DELETE", Route: "/guilds/{guild_id}/stickers/{sticker_id}", Major: "guild_id", IDs: 0b11}
 
 // DeleteGuildSticker: DELETE /guilds/{guild_id}/stickers/{sticker_id} · Auth: Bot, User
 func (c *Client) DeleteGuildSticker(ctx context.Context, guildID Snowflake, stickerID Snowflake, params *DeleteGuildStickerParams) error {
@@ -2848,7 +2848,7 @@ func (c *Client) DeleteInvite(ctx context.Context, inviteCode string) error {
 	return c.Do(ctx, &Request{Op: &opDeleteInvite, Path: p.String(), Major: inviteCode})
 }
 
-var opDeleteLegacySound = Operation{ID: "delete_legacy_sound", Method: "DELETE", Route: "/users/@me/legacy-sounds/{sound_id}"}
+var opDeleteLegacySound = Operation{ID: "delete_legacy_sound", Method: "DELETE", Route: "/users/@me/legacy-sounds/{sound_id}", IDs: 0b1}
 
 // DeleteLegacySound: DELETE /users/@me/legacy-sounds/{sound_id} · Auth: User
 func (c *Client) DeleteLegacySound(ctx context.Context, soundID Snowflake) error {
@@ -2858,7 +2858,7 @@ func (c *Client) DeleteLegacySound(ctx context.Context, soundID Snowflake) error
 	return c.Do(ctx, &Request{Op: &opDeleteLegacySound, Path: p.String()})
 }
 
-var opDeleteMention = Operation{ID: "delete_mention", Method: "DELETE", Route: "/users/@me/mentions/{message_id}"}
+var opDeleteMention = Operation{ID: "delete_mention", Method: "DELETE", Route: "/users/@me/mentions/{message_id}", IDs: 0b1}
 
 // DeleteMention: DELETE /users/@me/mentions/{message_id} · Auth: User
 func (c *Client) DeleteMention(ctx context.Context, messageID Snowflake) error {
@@ -2868,7 +2868,7 @@ func (c *Client) DeleteMention(ctx context.Context, messageID Snowflake) error {
 	return c.Do(ctx, &Request{Op: &opDeleteMention, Path: p.String()})
 }
 
-var opDeleteMessage = Operation{ID: "delete_message", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}", Major: "channel_id"}
+var opDeleteMessage = Operation{ID: "delete_message", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}", Major: "channel_id", IDs: 0b11}
 
 // DeleteMessage: DELETE /channels/{channel_id}/messages/{message_id} · Auth: Bot, User
 func (c *Client) DeleteMessage(ctx context.Context, channelID Snowflake, messageID Snowflake) error {
@@ -2880,7 +2880,7 @@ func (c *Client) DeleteMessage(ctx context.Context, channelID Snowflake, message
 	return c.Do(ctx, &Request{Op: &opDeleteMessage, Path: p.String(), Major: string(channelID)})
 }
 
-var opDeleteMessageAttachment = Operation{ID: "delete_message_attachment", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/attachments/{attachment_id}", Major: "channel_id"}
+var opDeleteMessageAttachment = Operation{ID: "delete_message_attachment", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/attachments/{attachment_id}", Major: "channel_id", IDs: 0b111}
 
 // DeleteMessageAttachment: DELETE /channels/{channel_id}/messages/{message_id}/attachments/{attachment_id} · Auth: Bot, User
 func (c *Client) DeleteMessageAttachment(ctx context.Context, channelID Snowflake, messageID Snowflake, attachmentID Snowflake) error {
@@ -2908,7 +2908,7 @@ func (c *Client) DeleteMobilePushDevice(ctx context.Context, deviceID string) (*
 	return &out, nil
 }
 
-var opDeleteOauthApplication = Operation{ID: "delete_oauth_application", Method: "DELETE", Route: "/oauth2/applications/{id}"}
+var opDeleteOauthApplication = Operation{ID: "delete_oauth_application", Method: "DELETE", Route: "/oauth2/applications/{id}", IDs: 0b1}
 
 // DeleteOauthApplication: DELETE /oauth2/applications/{id} · Auth: User
 func (c *Client) DeleteOauthApplication(ctx context.Context, id Snowflake, body *SudoVerification) error {
@@ -2918,7 +2918,7 @@ func (c *Client) DeleteOauthApplication(ctx context.Context, id Snowflake, body 
 	return c.Do(ctx, &Request{Op: &opDeleteOauthApplication, Path: p.String(), Body: body})
 }
 
-var opDeleteStageInstance = Operation{ID: "delete_stage_instance", Method: "DELETE", Route: "/stage-instances/{channel_id}", Major: "channel_id"}
+var opDeleteStageInstance = Operation{ID: "delete_stage_instance", Method: "DELETE", Route: "/stage-instances/{channel_id}", Major: "channel_id", IDs: 0b1}
 
 // DeleteStageInstance: DELETE /stage-instances/{channel_id} · Auth: Bot, User
 func (c *Client) DeleteStageInstance(ctx context.Context, channelID Snowflake, params *DeleteStageInstanceParams) error {
@@ -2957,7 +2957,7 @@ func (c *Client) DeleteUserGiftLink(ctx context.Context, code string) (*GiftCode
 	return &out, nil
 }
 
-var opDeleteUserOauth2Authorization = Operation{ID: "delete_user_oauth2_authorization", Method: "DELETE", Route: "/oauth2/@me/authorizations/{application_id}"}
+var opDeleteUserOauth2Authorization = Operation{ID: "delete_user_oauth2_authorization", Method: "DELETE", Route: "/oauth2/@me/authorizations/{application_id}", IDs: 0b1}
 
 // DeleteUserOauth2Authorization: DELETE /oauth2/@me/authorizations/{application_id} · Auth: User
 func (c *Client) DeleteUserOauth2Authorization(ctx context.Context, applicationID Snowflake) error {
@@ -2986,7 +2986,7 @@ func (c *Client) DeleteWebAuthnCredential(ctx context.Context, credentialID stri
 	return c.Do(ctx, &Request{Op: &opDeleteWebAuthnCredential, Path: p.String(), Body: body})
 }
 
-var opDeleteWebhook = Operation{ID: "delete_webhook", Method: "DELETE", Route: "/webhooks/{webhook_id}", Major: "webhook_id"}
+var opDeleteWebhook = Operation{ID: "delete_webhook", Method: "DELETE", Route: "/webhooks/{webhook_id}", Major: "webhook_id", IDs: 0b1}
 
 // DeleteWebhook: DELETE /webhooks/{webhook_id} · Auth: Bot, User
 func (c *Client) DeleteWebhook(ctx context.Context, webhookID Snowflake) error {
@@ -2996,7 +2996,7 @@ func (c *Client) DeleteWebhook(ctx context.Context, webhookID Snowflake) error {
 	return c.Do(ctx, &Request{Op: &opDeleteWebhook, Path: p.String(), Major: string(webhookID)})
 }
 
-var opDeleteWebhookMessage = Operation{ID: "delete_webhook_message", Method: "DELETE", Route: "/webhooks/{webhook_id}/{token}/messages/{message_id}", Major: "webhook_id"}
+var opDeleteWebhookMessage = Operation{ID: "delete_webhook_message", Method: "DELETE", Route: "/webhooks/{webhook_id}/{token}/messages/{message_id}", Major: "webhook_id", IDs: 0b101}
 
 // DeleteWebhookMessage: DELETE /webhooks/{webhook_id}/{token}/messages/{message_id}
 func (c *Client) DeleteWebhookMessage(ctx context.Context, webhookID Snowflake, token string, messageID Snowflake, params *DeleteWebhookMessageParams) error {
@@ -3013,7 +3013,7 @@ func (c *Client) DeleteWebhookMessage(ctx context.Context, webhookID Snowflake, 
 	return c.Do(ctx, &Request{Op: &opDeleteWebhookMessage, Path: p.String(), Major: string(webhookID)})
 }
 
-var opDeleteWebhookWithToken = Operation{ID: "delete_webhook_with_token", Method: "DELETE", Route: "/webhooks/{webhook_id}/{token}", Major: "webhook_id"}
+var opDeleteWebhookWithToken = Operation{ID: "delete_webhook_with_token", Method: "DELETE", Route: "/webhooks/{webhook_id}/{token}", Major: "webhook_id", IDs: 0b1}
 
 // DeleteWebhookWithToken: DELETE /webhooks/{webhook_id}/{token}
 func (c *Client) DeleteWebhookWithToken(ctx context.Context, webhookID Snowflake, token string) error {
@@ -3070,7 +3070,7 @@ func (c *Client) DownloadAdminSignedFile(ctx context.Context, filename string, p
 	return out, err
 }
 
-var opDownloadBillingDocument = Operation{ID: "download_billing_document", Method: "GET", Route: "/users/@me/billing/documents/{document_id}/pdf"}
+var opDownloadBillingDocument = Operation{ID: "download_billing_document", Method: "GET", Route: "/users/@me/billing/documents/{document_id}/pdf", IDs: 0b1}
 
 // DownloadBillingDocument: GET /users/@me/billing/documents/{document_id}/pdf · Auth: User
 // The caller must close the response.
@@ -3084,7 +3084,7 @@ func (c *Client) DownloadBillingDocument(ctx context.Context, documentID Snowfla
 	return out, err
 }
 
-var opDownloadDataHarvestArchive = Operation{ID: "download_data_harvest_archive", Method: "GET", Route: "/harvest-downloads/{harvest_id}"}
+var opDownloadDataHarvestArchive = Operation{ID: "download_data_harvest_archive", Method: "GET", Route: "/harvest-downloads/{harvest_id}", IDs: 0b1}
 
 // DownloadDataHarvestArchive: GET /harvest-downloads/{harvest_id}
 // The caller must close the response.
@@ -3100,7 +3100,7 @@ func (c *Client) DownloadDataHarvestArchive(ctx context.Context, harvestID Snowf
 	return out, err
 }
 
-var opEditDiscoveryApplication = Operation{ID: "edit_discovery_application", Method: "PATCH", Route: "/guilds/{guild_id}/discovery", Major: "guild_id"}
+var opEditDiscoveryApplication = Operation{ID: "edit_discovery_application", Method: "PATCH", Route: "/guilds/{guild_id}/discovery", Major: "guild_id", IDs: 0b1}
 
 // EditDiscoveryApplication: PATCH /guilds/{guild_id}/discovery · Auth: Bot, User
 func (c *Client) EditDiscoveryApplication(ctx context.Context, guildID Snowflake, body *DiscoveryApplicationPatchRequest) (*DiscoveryApplicationResponse, error) {
@@ -3115,7 +3115,7 @@ func (c *Client) EditDiscoveryApplication(ctx context.Context, guildID Snowflake
 	return &out, nil
 }
 
-var opEditMessage = Operation{ID: "edit_message", Method: "PATCH", Route: "/channels/{channel_id}/messages/{message_id}", Major: "channel_id"}
+var opEditMessage = Operation{ID: "edit_message", Method: "PATCH", Route: "/channels/{channel_id}/messages/{message_id}", Major: "channel_id", IDs: 0b11}
 
 // EditMessage: PATCH /channels/{channel_id}/messages/{message_id} · Auth: Bot, User
 func (c *Client) EditMessage(ctx context.Context, channelID Snowflake, messageID Snowflake, body *MessageUpdateRequest, files ...File) (*MessageResponse, error) {
@@ -3131,7 +3131,7 @@ func (c *Client) EditMessage(ctx context.Context, channelID Snowflake, messageID
 	return &out, nil
 }
 
-var opEditWebhookMessage = Operation{ID: "edit_webhook_message", Method: "PATCH", Route: "/webhooks/{webhook_id}/{token}/messages/{message_id}", Major: "webhook_id"}
+var opEditWebhookMessage = Operation{ID: "edit_webhook_message", Method: "PATCH", Route: "/webhooks/{webhook_id}/{token}/messages/{message_id}", Major: "webhook_id", IDs: 0b101}
 
 // EditWebhookMessage: PATCH /webhooks/{webhook_id}/{token}/messages/{message_id}
 func (c *Client) EditWebhookMessage(ctx context.Context, webhookID Snowflake, token string, messageID Snowflake, body *WebhookMessageEditRequest, params *EditWebhookMessageParams) (*MessageResponse, error) {
@@ -3165,7 +3165,7 @@ func (c *Client) EnableTOTPMFA(ctx context.Context, body *EnableMfaTotpRequest) 
 	return &out, nil
 }
 
-var opEndCall = Operation{ID: "end_call", Method: "POST", Route: "/channels/{channel_id}/call/end", Major: "channel_id"}
+var opEndCall = Operation{ID: "end_call", Method: "POST", Route: "/channels/{channel_id}/call/end", Major: "channel_id", IDs: 0b1}
 
 // EndCall: POST /channels/{channel_id}/call/end · Auth: User
 func (c *Client) EndCall(ctx context.Context, channelID Snowflake) error {
@@ -3176,7 +3176,7 @@ func (c *Client) EndCall(ctx context.Context, channelID Snowflake) error {
 	return c.Do(ctx, &Request{Op: &opEndCall, Path: p.String(), Major: string(channelID)})
 }
 
-var opEndPoll = Operation{ID: "end_poll", Method: "POST", Route: "/channels/{channel_id}/polls/{message_id}/expire", Major: "channel_id"}
+var opEndPoll = Operation{ID: "end_poll", Method: "POST", Route: "/channels/{channel_id}/polls/{message_id}/expire", Major: "channel_id", IDs: 0b11}
 
 // EndPoll: POST /channels/{channel_id}/polls/{message_id}/expire · Auth: Bot, User
 func (c *Client) EndPoll(ctx context.Context, channelID Snowflake, messageID Snowflake) (*MessageResponse, error) {
@@ -3219,7 +3219,7 @@ func (c *Client) ExchangeOauth2Token(ctx context.Context, body *TokenRequest) (*
 	return &out, nil
 }
 
-var opExecuteGithubWebhook = Operation{ID: "execute_github_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}/github", Major: "webhook_id"}
+var opExecuteGithubWebhook = Operation{ID: "execute_github_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}/github", Major: "webhook_id", IDs: 0b1}
 
 // ExecuteGithubWebhook: POST /webhooks/{webhook_id}/{token}/github
 func (c *Client) ExecuteGithubWebhook(ctx context.Context, webhookID Snowflake, token string, body *GitHubWebhook, params *ExecuteGithubWebhookParams) error {
@@ -3235,7 +3235,7 @@ func (c *Client) ExecuteGithubWebhook(ctx context.Context, webhookID Snowflake, 
 	return c.Do(ctx, &Request{Op: &opExecuteGithubWebhook, Path: p.String(), Major: string(webhookID), Body: body})
 }
 
-var opExecuteInstatusWebhook = Operation{ID: "execute_instatus_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}/instatus", Major: "webhook_id"}
+var opExecuteInstatusWebhook = Operation{ID: "execute_instatus_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}/instatus", Major: "webhook_id", IDs: 0b1}
 
 // ExecuteInstatusWebhook: POST /webhooks/{webhook_id}/{token}/instatus
 func (c *Client) ExecuteInstatusWebhook(ctx context.Context, webhookID Snowflake, token string, body *InstatusWebhook) error {
@@ -3248,7 +3248,7 @@ func (c *Client) ExecuteInstatusWebhook(ctx context.Context, webhookID Snowflake
 	return c.Do(ctx, &Request{Op: &opExecuteInstatusWebhook, Path: p.String(), Major: string(webhookID), Body: body})
 }
 
-var opExecuteLibredeskWebhook = Operation{ID: "execute_libredesk_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}/libredesk", Major: "webhook_id"}
+var opExecuteLibredeskWebhook = Operation{ID: "execute_libredesk_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}/libredesk", Major: "webhook_id", IDs: 0b1}
 
 // ExecuteLibredeskWebhook: POST /webhooks/{webhook_id}/{token}/libredesk
 func (c *Client) ExecuteLibredeskWebhook(ctx context.Context, webhookID Snowflake, token string, body *LibredeskWebhook, params *ExecuteLibredeskWebhookParams) error {
@@ -3264,7 +3264,7 @@ func (c *Client) ExecuteLibredeskWebhook(ctx context.Context, webhookID Snowflak
 	return c.Do(ctx, &Request{Op: &opExecuteLibredeskWebhook, Path: p.String(), Major: string(webhookID), Body: body})
 }
 
-var opExecuteSlackWebhook = Operation{ID: "execute_slack_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}/slack", Major: "webhook_id"}
+var opExecuteSlackWebhook = Operation{ID: "execute_slack_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}/slack", Major: "webhook_id", IDs: 0b1}
 
 // ExecuteSlackWebhook: POST /webhooks/{webhook_id}/{token}/slack
 func (c *Client) ExecuteSlackWebhook(ctx context.Context, webhookID Snowflake, token string, body *SlackWebhookRequest, params *ExecuteSlackWebhookParams) (string, error) {
@@ -3282,7 +3282,7 @@ func (c *Client) ExecuteSlackWebhook(ctx context.Context, webhookID Snowflake, t
 	return out, err
 }
 
-var opExecuteWebhook = Operation{ID: "execute_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}", Major: "webhook_id"}
+var opExecuteWebhook = Operation{ID: "execute_webhook", Method: "POST", Route: "/webhooks/{webhook_id}/{token}", Major: "webhook_id", IDs: 0b1}
 
 // ExecuteWebhook: POST /webhooks/{webhook_id}/{token}
 func (c *Client) ExecuteWebhook(ctx context.Context, webhookID Snowflake, token string, body *WebhookMessageRequest, params *ExecuteWebhookParams, files ...File) (*MessageResponse, error) {
@@ -3315,7 +3315,7 @@ func (c *Client) FavoriteItem(ctx context.Context, body *FavoriteItemRequest) (*
 	return &out, nil
 }
 
-var opFollowChannel = Operation{ID: "follow_channel", Method: "POST", Route: "/channels/{channel_id}/followers", Major: "channel_id"}
+var opFollowChannel = Operation{ID: "follow_channel", Method: "POST", Route: "/channels/{channel_id}/followers", Major: "channel_id", IDs: 0b1}
 
 // FollowChannel: POST /channels/{channel_id}/followers · Auth: Bot, User
 func (c *Client) FollowChannel(ctx context.Context, channelID Snowflake, body *ChannelFollowRequest) (*FollowedChannelResponse, error) {
@@ -3374,7 +3374,7 @@ func (c *Client) GetBackupCodesMFA(ctx context.Context, body *MfaBackupCodesRequ
 	return &out, nil
 }
 
-var opGetCallEligibility = Operation{ID: "get_call_eligibility", Method: "GET", Route: "/channels/{channel_id}/call", Major: "channel_id"}
+var opGetCallEligibility = Operation{ID: "get_call_eligibility", Method: "GET", Route: "/channels/{channel_id}/call", Major: "channel_id", IDs: 0b1}
 
 // GetCallEligibility: GET /channels/{channel_id}/call · Auth: User
 func (c *Client) GetCallEligibility(ctx context.Context, channelID Snowflake) (*CallEligibilityResponse, error) {
@@ -3389,7 +3389,7 @@ func (c *Client) GetCallEligibility(ctx context.Context, channelID Snowflake) (*
 	return &out, nil
 }
 
-var opGetChannel = Operation{ID: "get_channel", Method: "GET", Route: "/channels/{channel_id}", Major: "channel_id"}
+var opGetChannel = Operation{ID: "get_channel", Method: "GET", Route: "/channels/{channel_id}", Major: "channel_id", IDs: 0b1}
 
 // GetChannel: GET /channels/{channel_id} · Auth: Bot, User
 func (c *Client) GetChannel(ctx context.Context, channelID Snowflake) (*ChannelResponse, error) {
@@ -3403,7 +3403,7 @@ func (c *Client) GetChannel(ctx context.Context, channelID Snowflake) (*ChannelR
 	return &out, nil
 }
 
-var opGetChannelFollowerStats = Operation{ID: "get_channel_follower_stats", Method: "GET", Route: "/channels/{channel_id}/follower-stats", Major: "channel_id"}
+var opGetChannelFollowerStats = Operation{ID: "get_channel_follower_stats", Method: "GET", Route: "/channels/{channel_id}/follower-stats", Major: "channel_id", IDs: 0b1}
 
 // GetChannelFollowerStats: GET /channels/{channel_id}/follower-stats · Auth: Bot, User
 func (c *Client) GetChannelFollowerStats(ctx context.Context, channelID Snowflake) (*ChannelFollowerStatsResponse, error) {
@@ -3418,7 +3418,7 @@ func (c *Client) GetChannelFollowerStats(ctx context.Context, channelID Snowflak
 	return &out, nil
 }
 
-var opGetChannelPostData = Operation{ID: "get_channel_post_data", Method: "POST", Route: "/channels/{channel_id}/post-data", Major: "channel_id"}
+var opGetChannelPostData = Operation{ID: "get_channel_post_data", Method: "POST", Route: "/channels/{channel_id}/post-data", Major: "channel_id", IDs: 0b1}
 
 // GetChannelPostData: POST /channels/{channel_id}/post-data · Auth: Bot, User
 func (c *Client) GetChannelPostData(ctx context.Context, channelID Snowflake, body *ThreadPostDataRequest, params *GetChannelPostDataParams) (*ThreadPostDataResponse, error) {
@@ -3436,7 +3436,7 @@ func (c *Client) GetChannelPostData(ctx context.Context, channelID Snowflake, bo
 	return &out, nil
 }
 
-var opGetChannelSlowmodeState = Operation{ID: "get_channel_slowmode_state", Method: "GET", Route: "/channels/{channel_id}/slowmode", Major: "channel_id"}
+var opGetChannelSlowmodeState = Operation{ID: "get_channel_slowmode_state", Method: "GET", Route: "/channels/{channel_id}/slowmode", Major: "channel_id", IDs: 0b1}
 
 // GetChannelSlowmodeState: GET /channels/{channel_id}/slowmode · Auth: Bot, User
 func (c *Client) GetChannelSlowmodeState(ctx context.Context, channelID Snowflake) (*ChannelSlowmodeStateResponse, error) {
@@ -3464,7 +3464,7 @@ func (c *Client) GetClientGeolocation(ctx context.Context) (*GeolocationResponse
 	return &out, nil
 }
 
-var opGetCurrentGuildMember = Operation{ID: "get_current_guild_member", Method: "GET", Route: "/guilds/{guild_id}/members/@me", Major: "guild_id"}
+var opGetCurrentGuildMember = Operation{ID: "get_current_guild_member", Method: "GET", Route: "/guilds/{guild_id}/members/@me", Major: "guild_id", IDs: 0b1}
 
 // GetCurrentGuildMember: GET /guilds/{guild_id}/members/@me · Auth: Bot, User
 func (c *Client) GetCurrentGuildMember(ctx context.Context, guildID Snowflake) (*GuildMemberResponse, error) {
@@ -3544,7 +3544,7 @@ func (c *Client) GetCurrentUserSettings(ctx context.Context) (*UserSettingsRespo
 	return &out, nil
 }
 
-var opGetCurrentUserVoiceState = Operation{ID: "get_current_user_voice_state", Method: "GET", Route: "/guilds/{guild_id}/voice-states/@me", Major: "guild_id"}
+var opGetCurrentUserVoiceState = Operation{ID: "get_current_user_voice_state", Method: "GET", Route: "/guilds/{guild_id}/voice-states/@me", Major: "guild_id", IDs: 0b1}
 
 // GetCurrentUserVoiceState: GET /guilds/{guild_id}/voice-states/@me · Auth: Bot, User
 func (c *Client) GetCurrentUserVoiceState(ctx context.Context, guildID Snowflake) (*VoiceStateResponse, error) {
@@ -3559,7 +3559,7 @@ func (c *Client) GetCurrentUserVoiceState(ctx context.Context, guildID Snowflake
 	return &out, nil
 }
 
-var opGetDataHarvestDownloadURL = Operation{ID: "get_data_harvest_download_url", Method: "GET", Route: "/users/@me/harvest/{harvest_id}/download"}
+var opGetDataHarvestDownloadURL = Operation{ID: "get_data_harvest_download_url", Method: "GET", Route: "/users/@me/harvest/{harvest_id}/download", IDs: 0b1}
 
 // GetDataHarvestDownloadURL: GET /users/@me/harvest/{harvest_id}/download · Auth: User
 func (c *Client) GetDataHarvestDownloadURL(ctx context.Context, harvestID Snowflake) (*HarvestDownloadUrlResponse, error) {
@@ -3574,7 +3574,7 @@ func (c *Client) GetDataHarvestDownloadURL(ctx context.Context, harvestID Snowfl
 	return &out, nil
 }
 
-var opGetDataHarvestStatus = Operation{ID: "get_data_harvest_status", Method: "GET", Route: "/users/@me/harvest/{harvest_id}"}
+var opGetDataHarvestStatus = Operation{ID: "get_data_harvest_status", Method: "GET", Route: "/users/@me/harvest/{harvest_id}", IDs: 0b1}
 
 // GetDataHarvestStatus: GET /users/@me/harvest/{harvest_id} · Auth: User
 func (c *Client) GetDataHarvestStatus(ctx context.Context, harvestID Snowflake) (*HarvestStatusResponse, error) {
@@ -3588,7 +3588,7 @@ func (c *Client) GetDataHarvestStatus(ctx context.Context, harvestID Snowflake) 
 	return &out, nil
 }
 
-var opGetDiscoveryChannelPreview = Operation{ID: "get_discovery_channel_preview", Method: "GET", Route: "/discovery/guilds/{guild_id}/channels/{channel_id}", Major: "guild_id"}
+var opGetDiscoveryChannelPreview = Operation{ID: "get_discovery_channel_preview", Method: "GET", Route: "/discovery/guilds/{guild_id}/channels/{channel_id}", Major: "guild_id", IDs: 0b11}
 
 // GetDiscoveryChannelPreview: GET /discovery/guilds/{guild_id}/channels/{channel_id} · Auth: User
 func (c *Client) GetDiscoveryChannelPreview(ctx context.Context, guildID Snowflake, channelID Snowflake) (*DiscoveryChannelPreviewResponse, error) {
@@ -3604,7 +3604,7 @@ func (c *Client) GetDiscoveryChannelPreview(ctx context.Context, guildID Snowfla
 	return &out, nil
 }
 
-var opGetDiscoveryStatus = Operation{ID: "get_discovery_status", Method: "GET", Route: "/guilds/{guild_id}/discovery", Major: "guild_id"}
+var opGetDiscoveryStatus = Operation{ID: "get_discovery_status", Method: "GET", Route: "/guilds/{guild_id}/discovery", Major: "guild_id", IDs: 0b1}
 
 // GetDiscoveryStatus: GET /guilds/{guild_id}/discovery · Auth: Bot, User
 func (c *Client) GetDiscoveryStatus(ctx context.Context, guildID Snowflake) (*DiscoveryStatusResponse, error) {
@@ -3619,7 +3619,7 @@ func (c *Client) GetDiscoveryStatus(ctx context.Context, guildID Snowflake) (*Di
 	return &out, nil
 }
 
-var opGetEmojiMetadata = Operation{ID: "get_emoji_metadata", Method: "GET", Route: "/emojis/{emoji_id}/metadata"}
+var opGetEmojiMetadata = Operation{ID: "get_emoji_metadata", Method: "GET", Route: "/emojis/{emoji_id}/metadata", IDs: 0b1}
 
 // GetEmojiMetadata: GET /emojis/{emoji_id}/metadata · Auth: Bot, User
 func (c *Client) GetEmojiMetadata(ctx context.Context, emojiID Snowflake) (*GuildEmojiMetadataResponse, error) {
@@ -3634,7 +3634,7 @@ func (c *Client) GetEmojiMetadata(ctx context.Context, emojiID Snowflake) (*Guil
 	return &out, nil
 }
 
-var opGetEmojiSource = Operation{ID: "get_emoji_source", Method: "GET", Route: "/emojis/{emoji_id}/source"}
+var opGetEmojiSource = Operation{ID: "get_emoji_source", Method: "GET", Route: "/emojis/{emoji_id}/source", IDs: 0b1}
 
 // GetEmojiSource: GET /emojis/{emoji_id}/source · Auth: Bot, User
 func (c *Client) GetEmojiSource(ctx context.Context, emojiID Snowflake) (*GuildExpressionSourceGuildResponse, error) {
@@ -3662,7 +3662,7 @@ func (c *Client) GetExperiments(ctx context.Context) (*ExperimentAssignmentsResp
 	return &out, nil
 }
 
-var opGetFavoriteItem = Operation{ID: "get_favorite_item", Method: "GET", Route: "/users/@me/favorites/{item_id}"}
+var opGetFavoriteItem = Operation{ID: "get_favorite_item", Method: "GET", Route: "/users/@me/favorites/{item_id}", IDs: 0b1}
 
 // GetFavoriteItem: GET /users/@me/favorites/{item_id} · Auth: User
 func (c *Client) GetFavoriteItem(ctx context.Context, itemID Snowflake) (*AnyFavoriteItemResponse, error) {
@@ -3676,7 +3676,7 @@ func (c *Client) GetFavoriteItem(ctx context.Context, itemID Snowflake) (*AnyFav
 	return &out, nil
 }
 
-var opGetFavoriteMeme = Operation{ID: "get_favorite_meme", Method: "GET", Route: "/users/@me/memes/{meme_id}"}
+var opGetFavoriteMeme = Operation{ID: "get_favorite_meme", Method: "GET", Route: "/users/@me/memes/{meme_id}", IDs: 0b1}
 
 // GetFavoriteMeme: GET /users/@me/memes/{meme_id} · Auth: User
 func (c *Client) GetFavoriteMeme(ctx context.Context, memeID Snowflake) (*FavoriteMemeResponse, error) {
@@ -3793,7 +3793,7 @@ func (c *Client) GetGiftCode(ctx context.Context, code string) (*GiftCodeRespons
 	return &out, nil
 }
 
-var opGetGuild = Operation{ID: "get_guild", Method: "GET", Route: "/guilds/{guild_id}", Major: "guild_id"}
+var opGetGuild = Operation{ID: "get_guild", Method: "GET", Route: "/guilds/{guild_id}", Major: "guild_id", IDs: 0b1}
 
 // GetGuild: GET /guilds/{guild_id} · Auth: Bot, User, OAuth2
 func (c *Client) GetGuild(ctx context.Context, guildID Snowflake) (*GuildResponse, error) {
@@ -3807,7 +3807,7 @@ func (c *Client) GetGuild(ctx context.Context, guildID Snowflake) (*GuildRespons
 	return &out, nil
 }
 
-var opGetGuildBan = Operation{ID: "get_guild_ban", Method: "GET", Route: "/guilds/{guild_id}/bans/{user_id}", Major: "guild_id"}
+var opGetGuildBan = Operation{ID: "get_guild_ban", Method: "GET", Route: "/guilds/{guild_id}/bans/{user_id}", Major: "guild_id", IDs: 0b11}
 
 // GetGuildBan: GET /guilds/{guild_id}/bans/{user_id} · Auth: Bot, User
 func (c *Client) GetGuildBan(ctx context.Context, guildID Snowflake, userID Snowflake) (*GuildBanResponse, error) {
@@ -3823,7 +3823,7 @@ func (c *Client) GetGuildBan(ctx context.Context, guildID Snowflake, userID Snow
 	return &out, nil
 }
 
-var opGetGuildMember = Operation{ID: "get_guild_member", Method: "GET", Route: "/guilds/{guild_id}/members/{user_id}", Major: "guild_id"}
+var opGetGuildMember = Operation{ID: "get_guild_member", Method: "GET", Route: "/guilds/{guild_id}/members/{user_id}", Major: "guild_id", IDs: 0b11}
 
 // GetGuildMember: GET /guilds/{guild_id}/members/{user_id} · Auth: Bot, User
 func (c *Client) GetGuildMember(ctx context.Context, guildID Snowflake, userID Snowflake) (*GuildMemberResponse, error) {
@@ -3839,7 +3839,7 @@ func (c *Client) GetGuildMember(ctx context.Context, guildID Snowflake, userID S
 	return &out, nil
 }
 
-var opGetGuildRoleMemberCounts = Operation{ID: "get_guild_role_member_counts", Method: "GET", Route: "/guilds/{guild_id}/roles/member-counts", Major: "guild_id"}
+var opGetGuildRoleMemberCounts = Operation{ID: "get_guild_role_member_counts", Method: "GET", Route: "/guilds/{guild_id}/roles/member-counts", Major: "guild_id", IDs: 0b1}
 
 // GetGuildRoleMemberCounts: GET /guilds/{guild_id}/roles/member-counts · Auth: Bot, User
 func (c *Client) GetGuildRoleMemberCounts(ctx context.Context, guildID Snowflake) (map[string]int, error) {
@@ -3852,7 +3852,7 @@ func (c *Client) GetGuildRoleMemberCounts(ctx context.Context, guildID Snowflake
 	return out, err
 }
 
-var opGetGuildSoundboardSound = Operation{ID: "get_guild_soundboard_sound", Method: "GET", Route: "/guilds/{guild_id}/soundboard-sounds/{sound_id}", Major: "guild_id"}
+var opGetGuildSoundboardSound = Operation{ID: "get_guild_soundboard_sound", Method: "GET", Route: "/guilds/{guild_id}/soundboard-sounds/{sound_id}", Major: "guild_id", IDs: 0b11}
 
 // GetGuildSoundboardSound: GET /guilds/{guild_id}/soundboard-sounds/{sound_id} · Auth: Bot, User
 func (c *Client) GetGuildSoundboardSound(ctx context.Context, guildID Snowflake, soundID Snowflake) (*SoundboardSoundResponse, error) {
@@ -3868,7 +3868,7 @@ func (c *Client) GetGuildSoundboardSound(ctx context.Context, guildID Snowflake,
 	return &out, nil
 }
 
-var opGetGuildVanityURL = Operation{ID: "get_guild_vanity_url", Method: "GET", Route: "/guilds/{guild_id}/vanity-url", Major: "guild_id"}
+var opGetGuildVanityURL = Operation{ID: "get_guild_vanity_url", Method: "GET", Route: "/guilds/{guild_id}/vanity-url", Major: "guild_id", IDs: 0b1}
 
 // GetGuildVanityURL: GET /guilds/{guild_id}/vanity-url · Auth: Bot, User
 func (c *Client) GetGuildVanityURL(ctx context.Context, guildID Snowflake) (*GuildVanityURLResponse, error) {
@@ -3970,7 +3970,7 @@ func (c *Client) GetLatestDataHarvest(ctx context.Context) (*HarvestStatusRespon
 	return &out, nil
 }
 
-var opGetMessage = Operation{ID: "get_message", Method: "GET", Route: "/channels/{channel_id}/messages/{message_id}", Major: "channel_id"}
+var opGetMessage = Operation{ID: "get_message", Method: "GET", Route: "/channels/{channel_id}/messages/{message_id}", Major: "channel_id", IDs: 0b11}
 
 // GetMessage: GET /channels/{channel_id}/messages/{message_id} · Auth: Bot, User
 func (c *Client) GetMessage(ctx context.Context, channelID Snowflake, messageID Snowflake, params *GetMessageParams) (*MessageResponse, error) {
@@ -3989,7 +3989,7 @@ func (c *Client) GetMessage(ctx context.Context, channelID Snowflake, messageID 
 	return &out, nil
 }
 
-var opGetMessageCrosspostSource = Operation{ID: "get_message_crosspost_source", Method: "GET", Route: "/channels/{channel_id}/messages/{message_id}/crosspost-source", Major: "channel_id"}
+var opGetMessageCrosspostSource = Operation{ID: "get_message_crosspost_source", Method: "GET", Route: "/channels/{channel_id}/messages/{message_id}/crosspost-source", Major: "channel_id", IDs: 0b11}
 
 // GetMessageCrosspostSource: GET /channels/{channel_id}/messages/{message_id}/crosspost-source · Auth: Bot, User
 func (c *Client) GetMessageCrosspostSource(ctx context.Context, channelID Snowflake, messageID Snowflake) (*CrosspostSourceResponse, error) {
@@ -4006,7 +4006,7 @@ func (c *Client) GetMessageCrosspostSource(ctx context.Context, channelID Snowfl
 	return &out, nil
 }
 
-var opGetNoteOnUser = Operation{ID: "get_note_on_user", Method: "GET", Route: "/users/@me/notes/{target_id}"}
+var opGetNoteOnUser = Operation{ID: "get_note_on_user", Method: "GET", Route: "/users/@me/notes/{target_id}", IDs: 0b1}
 
 // GetNoteOnUser: GET /users/@me/notes/{target_id} · Auth: User
 func (c *Client) GetNoteOnUser(ctx context.Context, targetID Snowflake) (*UserNoteResponse, error) {
@@ -4033,7 +4033,7 @@ func (c *Client) GetOauth2Userinfo(ctx context.Context) (*OAuth2UserInfoResponse
 	return &out, nil
 }
 
-var opGetOauthApplication = Operation{ID: "get_oauth_application", Method: "GET", Route: "/oauth2/applications/{id}"}
+var opGetOauthApplication = Operation{ID: "get_oauth_application", Method: "GET", Route: "/oauth2/applications/{id}", IDs: 0b1}
 
 // GetOauthApplication: GET /oauth2/applications/{id} · Auth: User
 func (c *Client) GetOauthApplication(ctx context.Context, id Snowflake) (*ApplicationResponse, error) {
@@ -4204,7 +4204,7 @@ func (c *Client) GetPriceIDs(ctx context.Context, params *GetPriceIDsParams) (*P
 	return &out, nil
 }
 
-var opGetPublicApplication = Operation{ID: "get_public_application", Method: "GET", Route: "/oauth2/applications/{id}/public"}
+var opGetPublicApplication = Operation{ID: "get_public_application", Method: "GET", Route: "/oauth2/applications/{id}/public", IDs: 0b1}
 
 // GetPublicApplication: GET /oauth2/applications/{id}/public
 func (c *Client) GetPublicApplication(ctx context.Context, id Snowflake) (*ApplicationPublicResponse, error) {
@@ -4263,7 +4263,7 @@ func (c *Client) GetSelfServeRefundEligibility(ctx context.Context) (*SelfServeR
 	return &out, nil
 }
 
-var opGetSoundboardSoundGuild = Operation{ID: "get_soundboard_sound_guild", Method: "GET", Route: "/soundboard-sounds/{sound_id}/guild/{guild_id}", Major: "guild_id"}
+var opGetSoundboardSoundGuild = Operation{ID: "get_soundboard_sound_guild", Method: "GET", Route: "/soundboard-sounds/{sound_id}/guild/{guild_id}", Major: "guild_id", IDs: 0b11}
 
 // GetSoundboardSoundGuild: GET /soundboard-sounds/{sound_id}/guild/{guild_id} · Auth: Bot, User
 func (c *Client) GetSoundboardSoundGuild(ctx context.Context, soundID Snowflake, guildID Snowflake) (*GuildExpressionSourceGuildResponse, error) {
@@ -4292,7 +4292,7 @@ func (c *Client) GetSSOStatus(ctx context.Context) (*SsoStatusResponse, error) {
 	return &out, nil
 }
 
-var opGetStageInstance = Operation{ID: "get_stage_instance", Method: "GET", Route: "/stage-instances/{channel_id}", Major: "channel_id"}
+var opGetStageInstance = Operation{ID: "get_stage_instance", Method: "GET", Route: "/stage-instances/{channel_id}", Major: "channel_id", IDs: 0b1}
 
 // GetStageInstance: GET /stage-instances/{channel_id} · Auth: Bot, User
 func (c *Client) GetStageInstance(ctx context.Context, channelID Snowflake) (*StageInstanceResponse, error) {
@@ -4306,7 +4306,7 @@ func (c *Client) GetStageInstance(ctx context.Context, channelID Snowflake) (*St
 	return &out, nil
 }
 
-var opGetStickerMetadata = Operation{ID: "get_sticker_metadata", Method: "GET", Route: "/stickers/{sticker_id}/metadata"}
+var opGetStickerMetadata = Operation{ID: "get_sticker_metadata", Method: "GET", Route: "/stickers/{sticker_id}/metadata", IDs: 0b1}
 
 // GetStickerMetadata: GET /stickers/{sticker_id}/metadata · Auth: Bot, User
 func (c *Client) GetStickerMetadata(ctx context.Context, stickerID Snowflake) (*GuildStickerMetadataResponse, error) {
@@ -4321,7 +4321,7 @@ func (c *Client) GetStickerMetadata(ctx context.Context, stickerID Snowflake) (*
 	return &out, nil
 }
 
-var opGetStickerSource = Operation{ID: "get_sticker_source", Method: "GET", Route: "/stickers/{sticker_id}/source"}
+var opGetStickerSource = Operation{ID: "get_sticker_source", Method: "GET", Route: "/stickers/{sticker_id}/source", IDs: 0b1}
 
 // GetStickerSource: GET /stickers/{sticker_id}/source · Auth: Bot, User
 func (c *Client) GetStickerSource(ctx context.Context, stickerID Snowflake) (*GuildExpressionSourceGuildResponse, error) {
@@ -4394,7 +4394,7 @@ func (c *Client) GetTenorSearchSuggestions(ctx context.Context, params *GetTenor
 	return out, err
 }
 
-var opGetThreadMember = Operation{ID: "get_thread_member", Method: "GET", Route: "/channels/{channel_id}/thread-members/{user_id}", Major: "channel_id"}
+var opGetThreadMember = Operation{ID: "get_thread_member", Method: "GET", Route: "/channels/{channel_id}/thread-members/{user_id}", Major: "channel_id", IDs: 0b11}
 
 // GetThreadMember: GET /channels/{channel_id}/thread-members/{user_id} · Auth: Bot
 func (c *Client) GetThreadMember(ctx context.Context, channelID Snowflake, userID Snowflake, params *GetThreadMemberParams) (*ThreadMemberResponse, error) {
@@ -4455,7 +4455,7 @@ func (c *Client) GetTrendingTenor(ctx context.Context, params *GetTrendingTenorP
 	return out, err
 }
 
-var opGetUserByID = Operation{ID: "get_user_by_id", Method: "GET", Route: "/users/{user_id}"}
+var opGetUserByID = Operation{ID: "get_user_by_id", Method: "GET", Route: "/users/{user_id}", IDs: 0b1}
 
 // GetUserByID: GET /users/{user_id} · Auth: Bot, User
 func (c *Client) GetUserByID(ctx context.Context, userID Snowflake) (*UserPartialResponse, error) {
@@ -4469,7 +4469,7 @@ func (c *Client) GetUserByID(ctx context.Context, userID Snowflake) (*UserPartia
 	return &out, nil
 }
 
-var opGetUserProfile = Operation{ID: "get_user_profile", Method: "GET", Route: "/users/{target_id}/profile"}
+var opGetUserProfile = Operation{ID: "get_user_profile", Method: "GET", Route: "/users/{target_id}/profile", IDs: 0b1}
 
 // GetUserProfile: GET /users/{target_id}/profile · Auth: Bot, User
 func (c *Client) GetUserProfile(ctx context.Context, targetID Snowflake, params *GetUserProfileParams) (*UserProfileFullResponse, error) {
@@ -4489,7 +4489,7 @@ func (c *Client) GetUserProfile(ctx context.Context, targetID Snowflake, params 
 	return &out, nil
 }
 
-var opGetUserVoiceState = Operation{ID: "get_user_voice_state", Method: "GET", Route: "/guilds/{guild_id}/voice-states/{user_id}", Major: "guild_id"}
+var opGetUserVoiceState = Operation{ID: "get_user_voice_state", Method: "GET", Route: "/guilds/{guild_id}/voice-states/{user_id}", Major: "guild_id", IDs: 0b11}
 
 // GetUserVoiceState: GET /guilds/{guild_id}/voice-states/{user_id} · Auth: Bot, User
 func (c *Client) GetUserVoiceState(ctx context.Context, guildID Snowflake, userID Snowflake) (*VoiceStateResponse, error) {
@@ -4621,7 +4621,7 @@ func (c *Client) GetWebAuthnRegistrationOptions(ctx context.Context, body *SudoV
 	return &out, nil
 }
 
-var opGetWebhook = Operation{ID: "get_webhook", Method: "GET", Route: "/webhooks/{webhook_id}", Major: "webhook_id"}
+var opGetWebhook = Operation{ID: "get_webhook", Method: "GET", Route: "/webhooks/{webhook_id}", Major: "webhook_id", IDs: 0b1}
 
 // GetWebhook: GET /webhooks/{webhook_id} · Auth: Bot, User
 func (c *Client) GetWebhook(ctx context.Context, webhookID Snowflake) (*WebhookResponse, error) {
@@ -4635,7 +4635,7 @@ func (c *Client) GetWebhook(ctx context.Context, webhookID Snowflake) (*WebhookR
 	return &out, nil
 }
 
-var opGetWebhookMessage = Operation{ID: "get_webhook_message", Method: "GET", Route: "/webhooks/{webhook_id}/{token}/messages/{message_id}", Major: "webhook_id"}
+var opGetWebhookMessage = Operation{ID: "get_webhook_message", Method: "GET", Route: "/webhooks/{webhook_id}/{token}/messages/{message_id}", Major: "webhook_id", IDs: 0b101}
 
 // GetWebhookMessage: GET /webhooks/{webhook_id}/{token}/messages/{message_id}
 func (c *Client) GetWebhookMessage(ctx context.Context, webhookID Snowflake, token string, messageID Snowflake, params *GetWebhookMessageParams) (*MessageResponse, error) {
@@ -4656,7 +4656,7 @@ func (c *Client) GetWebhookMessage(ctx context.Context, webhookID Snowflake, tok
 	return &out, nil
 }
 
-var opGetWebhookWithToken = Operation{ID: "get_webhook_with_token", Method: "GET", Route: "/webhooks/{webhook_id}/{token}", Major: "webhook_id"}
+var opGetWebhookWithToken = Operation{ID: "get_webhook_with_token", Method: "GET", Route: "/webhooks/{webhook_id}/{token}", Major: "webhook_id", IDs: 0b1}
 
 // GetWebhookWithToken: GET /webhooks/{webhook_id}/{token}
 func (c *Client) GetWebhookWithToken(ctx context.Context, webhookID Snowflake, token string) (*WebhookTokenResponse, error) {
@@ -4698,7 +4698,7 @@ func (c *Client) IdentifyAccount(ctx context.Context, body *IdentifyRequest) (*I
 	return &out, nil
 }
 
-var opIndicateTyping = Operation{ID: "indicate_typing", Method: "POST", Route: "/channels/{channel_id}/typing", Major: "channel_id"}
+var opIndicateTyping = Operation{ID: "indicate_typing", Method: "POST", Route: "/channels/{channel_id}/typing", Major: "channel_id", IDs: 0b1}
 
 // IndicateTyping: POST /channels/{channel_id}/typing · Auth: Bot, User
 func (c *Client) IndicateTyping(ctx context.Context, channelID Snowflake) (*TypingCooldownResponse, error) {
@@ -4752,7 +4752,7 @@ func (c *Client) IntrospectOauth2Token(ctx context.Context, body *IntrospectRequ
 	return &out, nil
 }
 
-var opJoinDiscoveryGuild = Operation{ID: "join_discovery_guild", Method: "POST", Route: "/discovery/guilds/{guild_id}/join", Major: "guild_id"}
+var opJoinDiscoveryGuild = Operation{ID: "join_discovery_guild", Method: "POST", Route: "/discovery/guilds/{guild_id}/join", Major: "guild_id", IDs: 0b1}
 
 // JoinDiscoveryGuild: POST /discovery/guilds/{guild_id}/join · Auth: User
 func (c *Client) JoinDiscoveryGuild(ctx context.Context, guildID Snowflake) error {
@@ -4776,7 +4776,7 @@ func (c *Client) JoinOperatorPassLabs(ctx context.Context) (*OperatorPassLabsJoi
 	return &out, nil
 }
 
-var opJoinThread = Operation{ID: "join_thread", Method: "PUT", Route: "/channels/{channel_id}/thread-members/@me", Major: "channel_id"}
+var opJoinThread = Operation{ID: "join_thread", Method: "PUT", Route: "/channels/{channel_id}/thread-members/@me", Major: "channel_id", IDs: 0b1}
 
 // JoinThread: PUT /channels/{channel_id}/thread-members/@me · Auth: Bot, User
 func (c *Client) JoinThread(ctx context.Context, channelID Snowflake) error {
@@ -4787,7 +4787,7 @@ func (c *Client) JoinThread(ctx context.Context, channelID Snowflake) error {
 	return c.Do(ctx, &Request{Op: &opJoinThread, Path: p.String(), Major: string(channelID)})
 }
 
-var opJoinVisitedGuild = Operation{ID: "join_visited_guild", Method: "POST", Route: "/users/@me/guild-visits/{guild_id}/join", Major: "guild_id"}
+var opJoinVisitedGuild = Operation{ID: "join_visited_guild", Method: "POST", Route: "/users/@me/guild-visits/{guild_id}/join", Major: "guild_id", IDs: 0b1}
 
 // JoinVisitedGuild: POST /users/@me/guild-visits/{guild_id}/join · Auth: User
 func (c *Client) JoinVisitedGuild(ctx context.Context, guildID Snowflake) (*GuildResponse, error) {
@@ -4802,7 +4802,7 @@ func (c *Client) JoinVisitedGuild(ctx context.Context, guildID Snowflake) (*Guil
 	return &out, nil
 }
 
-var opLeaveGuild = Operation{ID: "leave_guild", Method: "DELETE", Route: "/users/@me/guilds/{guild_id}", Major: "guild_id"}
+var opLeaveGuild = Operation{ID: "leave_guild", Method: "DELETE", Route: "/users/@me/guilds/{guild_id}", Major: "guild_id", IDs: 0b1}
 
 // LeaveGuild: DELETE /users/@me/guilds/{guild_id} · Auth: Bot, User
 func (c *Client) LeaveGuild(ctx context.Context, guildID Snowflake, body *SudoVerification, params *LeaveGuildParams) error {
@@ -4815,7 +4815,7 @@ func (c *Client) LeaveGuild(ctx context.Context, guildID Snowflake, body *SudoVe
 	return c.Do(ctx, &Request{Op: &opLeaveGuild, Path: p.String(), Major: string(guildID), Body: body})
 }
 
-var opLeaveGuildVisit = Operation{ID: "leave_guild_visit", Method: "DELETE", Route: "/users/@me/guild-visits/{guild_id}", Major: "guild_id"}
+var opLeaveGuildVisit = Operation{ID: "leave_guild_visit", Method: "DELETE", Route: "/users/@me/guild-visits/{guild_id}", Major: "guild_id", IDs: 0b1}
 
 // LeaveGuildVisit: DELETE /users/@me/guild-visits/{guild_id} · Auth: User
 func (c *Client) LeaveGuildVisit(ctx context.Context, guildID Snowflake) error {
@@ -4825,7 +4825,7 @@ func (c *Client) LeaveGuildVisit(ctx context.Context, guildID Snowflake) error {
 	return c.Do(ctx, &Request{Op: &opLeaveGuildVisit, Path: p.String(), Major: string(guildID)})
 }
 
-var opLeaveThread = Operation{ID: "leave_thread", Method: "DELETE", Route: "/channels/{channel_id}/thread-members/@me", Major: "channel_id"}
+var opLeaveThread = Operation{ID: "leave_thread", Method: "DELETE", Route: "/channels/{channel_id}/thread-members/@me", Major: "channel_id", IDs: 0b1}
 
 // LeaveThread: DELETE /channels/{channel_id}/thread-members/@me · Auth: Bot, User
 func (c *Client) LeaveThread(ctx context.Context, channelID Snowflake) error {
@@ -4862,7 +4862,7 @@ func (c *Client) ListBillingDocuments(ctx context.Context, params *ListBillingDo
 	return out, err
 }
 
-var opListChannelInvites = Operation{ID: "list_channel_invites", Method: "GET", Route: "/channels/{channel_id}/invites", Major: "channel_id"}
+var opListChannelInvites = Operation{ID: "list_channel_invites", Method: "GET", Route: "/channels/{channel_id}/invites", Major: "channel_id", IDs: 0b1}
 
 // ListChannelInvites: GET /channels/{channel_id}/invites · Auth: Bot, User
 func (c *Client) ListChannelInvites(ctx context.Context, channelID Snowflake) ([]InviteMetadataResponse, error) {
@@ -4875,7 +4875,7 @@ func (c *Client) ListChannelInvites(ctx context.Context, channelID Snowflake) ([
 	return out, err
 }
 
-var opListChannelWebhooks = Operation{ID: "list_channel_webhooks", Method: "GET", Route: "/channels/{channel_id}/webhooks", Major: "channel_id"}
+var opListChannelWebhooks = Operation{ID: "list_channel_webhooks", Method: "GET", Route: "/channels/{channel_id}/webhooks", Major: "channel_id", IDs: 0b1}
 
 // ListChannelWebhooks: GET /channels/{channel_id}/webhooks · Auth: Bot, User
 func (c *Client) ListChannelWebhooks(ctx context.Context, channelID Snowflake) ([]WebhookResponse, error) {
@@ -4974,7 +4974,7 @@ func (c *Client) ListFavoriteMemes(ctx context.Context) ([]FavoriteMemeResponse,
 	return out, err
 }
 
-var opListGuildActiveThreads = Operation{ID: "list_guild_active_threads", Method: "GET", Route: "/guilds/{guild_id}/threads/active", Major: "guild_id"}
+var opListGuildActiveThreads = Operation{ID: "list_guild_active_threads", Method: "GET", Route: "/guilds/{guild_id}/threads/active", Major: "guild_id", IDs: 0b1}
 
 // ListGuildActiveThreads: GET /guilds/{guild_id}/threads/active · Auth: Bot
 func (c *Client) ListGuildActiveThreads(ctx context.Context, guildID Snowflake) (*ActiveThreadsResponse, error) {
@@ -4989,7 +4989,7 @@ func (c *Client) ListGuildActiveThreads(ctx context.Context, guildID Snowflake) 
 	return &out, nil
 }
 
-var opListGuildAuditLogs = Operation{ID: "list_guild_audit_logs", Method: "GET", Route: "/guilds/{guild_id}/audit-logs", Major: "guild_id"}
+var opListGuildAuditLogs = Operation{ID: "list_guild_audit_logs", Method: "GET", Route: "/guilds/{guild_id}/audit-logs", Major: "guild_id", IDs: 0b1}
 
 // ListGuildAuditLogs: GET /guilds/{guild_id}/audit-logs · Auth: Bot, User
 func (c *Client) ListGuildAuditLogs(ctx context.Context, guildID Snowflake, params *ListGuildAuditLogsParams) (*GuildAuditLogListResponse, error) {
@@ -5011,7 +5011,7 @@ func (c *Client) ListGuildAuditLogs(ctx context.Context, guildID Snowflake, para
 	return &out, nil
 }
 
-var opListGuildBans = Operation{ID: "list_guild_bans", Method: "GET", Route: "/guilds/{guild_id}/bans", Major: "guild_id"}
+var opListGuildBans = Operation{ID: "list_guild_bans", Method: "GET", Route: "/guilds/{guild_id}/bans", Major: "guild_id", IDs: 0b1}
 
 // ListGuildBans: GET /guilds/{guild_id}/bans · Auth: Bot, User
 func (c *Client) ListGuildBans(ctx context.Context, guildID Snowflake) ([]GuildBanResponse, error) {
@@ -5024,7 +5024,7 @@ func (c *Client) ListGuildBans(ctx context.Context, guildID Snowflake) ([]GuildB
 	return out, err
 }
 
-var opListGuildChannels = Operation{ID: "list_guild_channels", Method: "GET", Route: "/guilds/{guild_id}/channels", Major: "guild_id"}
+var opListGuildChannels = Operation{ID: "list_guild_channels", Method: "GET", Route: "/guilds/{guild_id}/channels", Major: "guild_id", IDs: 0b1}
 
 // ListGuildChannels: GET /guilds/{guild_id}/channels · Auth: Bot, User
 func (c *Client) ListGuildChannels(ctx context.Context, guildID Snowflake) ([]ChannelResponse, error) {
@@ -5037,7 +5037,7 @@ func (c *Client) ListGuildChannels(ctx context.Context, guildID Snowflake) ([]Ch
 	return out, err
 }
 
-var opListGuildEmojis = Operation{ID: "list_guild_emojis", Method: "GET", Route: "/guilds/{guild_id}/emojis", Major: "guild_id"}
+var opListGuildEmojis = Operation{ID: "list_guild_emojis", Method: "GET", Route: "/guilds/{guild_id}/emojis", Major: "guild_id", IDs: 0b1}
 
 // ListGuildEmojis: GET /guilds/{guild_id}/emojis · Auth: Bot, User
 func (c *Client) ListGuildEmojis(ctx context.Context, guildID Snowflake) ([]GuildEmojiWithUserResponse, error) {
@@ -5050,7 +5050,7 @@ func (c *Client) ListGuildEmojis(ctx context.Context, guildID Snowflake) ([]Guil
 	return out, err
 }
 
-var opListGuildInvites = Operation{ID: "list_guild_invites", Method: "GET", Route: "/guilds/{guild_id}/invites", Major: "guild_id"}
+var opListGuildInvites = Operation{ID: "list_guild_invites", Method: "GET", Route: "/guilds/{guild_id}/invites", Major: "guild_id", IDs: 0b1}
 
 // ListGuildInvites: GET /guilds/{guild_id}/invites · Auth: Bot, User
 func (c *Client) ListGuildInvites(ctx context.Context, guildID Snowflake) ([]InviteMetadataResponse, error) {
@@ -5063,7 +5063,7 @@ func (c *Client) ListGuildInvites(ctx context.Context, guildID Snowflake) ([]Inv
 	return out, err
 }
 
-var opListGuildMembers = Operation{ID: "list_guild_members", Method: "GET", Route: "/guilds/{guild_id}/members", Major: "guild_id"}
+var opListGuildMembers = Operation{ID: "list_guild_members", Method: "GET", Route: "/guilds/{guild_id}/members", Major: "guild_id", IDs: 0b1}
 
 // ListGuildMembers: GET /guilds/{guild_id}/members · Auth: Bot, User
 func (c *Client) ListGuildMembers(ctx context.Context, guildID Snowflake, params *ListGuildMembersParams) ([]GuildMemberResponse, error) {
@@ -5080,7 +5080,7 @@ func (c *Client) ListGuildMembers(ctx context.Context, guildID Snowflake, params
 	return out, err
 }
 
-var opListGuildRoles = Operation{ID: "list_guild_roles", Method: "GET", Route: "/guilds/{guild_id}/roles", Major: "guild_id"}
+var opListGuildRoles = Operation{ID: "list_guild_roles", Method: "GET", Route: "/guilds/{guild_id}/roles", Major: "guild_id", IDs: 0b1}
 
 // ListGuildRoles: GET /guilds/{guild_id}/roles · Auth: Bot, User, OAuth2
 func (c *Client) ListGuildRoles(ctx context.Context, guildID Snowflake) ([]GuildRoleResponse, error) {
@@ -5093,7 +5093,7 @@ func (c *Client) ListGuildRoles(ctx context.Context, guildID Snowflake) ([]Guild
 	return out, err
 }
 
-var opListGuildSoundboardSounds = Operation{ID: "list_guild_soundboard_sounds", Method: "GET", Route: "/guilds/{guild_id}/soundboard-sounds", Major: "guild_id"}
+var opListGuildSoundboardSounds = Operation{ID: "list_guild_soundboard_sounds", Method: "GET", Route: "/guilds/{guild_id}/soundboard-sounds", Major: "guild_id", IDs: 0b1}
 
 // ListGuildSoundboardSounds: GET /guilds/{guild_id}/soundboard-sounds · Auth: Bot, User
 func (c *Client) ListGuildSoundboardSounds(ctx context.Context, guildID Snowflake) (*GuildSoundboardSoundListResponse, error) {
@@ -5108,7 +5108,7 @@ func (c *Client) ListGuildSoundboardSounds(ctx context.Context, guildID Snowflak
 	return &out, nil
 }
 
-var opListGuildStickers = Operation{ID: "list_guild_stickers", Method: "GET", Route: "/guilds/{guild_id}/stickers", Major: "guild_id"}
+var opListGuildStickers = Operation{ID: "list_guild_stickers", Method: "GET", Route: "/guilds/{guild_id}/stickers", Major: "guild_id", IDs: 0b1}
 
 // ListGuildStickers: GET /guilds/{guild_id}/stickers · Auth: Bot, User
 func (c *Client) ListGuildStickers(ctx context.Context, guildID Snowflake) ([]GuildStickerWithUserResponse, error) {
@@ -5121,7 +5121,7 @@ func (c *Client) ListGuildStickers(ctx context.Context, guildID Snowflake) ([]Gu
 	return out, err
 }
 
-var opListGuildWebhooks = Operation{ID: "list_guild_webhooks", Method: "GET", Route: "/guilds/{guild_id}/webhooks", Major: "guild_id"}
+var opListGuildWebhooks = Operation{ID: "list_guild_webhooks", Method: "GET", Route: "/guilds/{guild_id}/webhooks", Major: "guild_id", IDs: 0b1}
 
 // ListGuildWebhooks: GET /guilds/{guild_id}/webhooks · Auth: Bot, User
 func (c *Client) ListGuildWebhooks(ctx context.Context, guildID Snowflake) ([]WebhookResponse, error) {
@@ -5170,7 +5170,7 @@ func (c *Client) ListInstanceBadges(ctx context.Context, params *ListInstanceBad
 	return &out, nil
 }
 
-var opListJoinedPrivateArchivedThreads = Operation{ID: "list_joined_private_archived_threads", Method: "GET", Route: "/channels/{channel_id}/users/@me/threads/archived/private", Major: "channel_id"}
+var opListJoinedPrivateArchivedThreads = Operation{ID: "list_joined_private_archived_threads", Method: "GET", Route: "/channels/{channel_id}/users/@me/threads/archived/private", Major: "channel_id", IDs: 0b1}
 
 // ListJoinedPrivateArchivedThreads: GET /channels/{channel_id}/users/@me/threads/archived/private · Auth: Bot, User
 func (c *Client) ListJoinedPrivateArchivedThreads(ctx context.Context, channelID Snowflake, params *ListJoinedPrivateArchivedThreadsParams) (*ArchivedThreadsResponse, error) {
@@ -5220,7 +5220,7 @@ func (c *Client) ListMentionsForCurrentUser(ctx context.Context, params *ListMen
 	return out, err
 }
 
-var opListMessages = Operation{ID: "list_messages", Method: "GET", Route: "/channels/{channel_id}/messages", Major: "channel_id"}
+var opListMessages = Operation{ID: "list_messages", Method: "GET", Route: "/channels/{channel_id}/messages", Major: "channel_id", IDs: 0b1}
 
 // ListMessages: GET /channels/{channel_id}/messages · Auth: Bot, User
 func (c *Client) ListMessages(ctx context.Context, channelID Snowflake, params *ListMessagesParams) ([]MessageResponse, error) {
@@ -5291,7 +5291,7 @@ func (c *Client) ListOperatorPasses(ctx context.Context) (*OperatorPassPassesRes
 	return &out, nil
 }
 
-var opListPinnedMessages = Operation{ID: "list_pinned_messages", Method: "GET", Route: "/channels/{channel_id}/messages/pins", Major: "channel_id"}
+var opListPinnedMessages = Operation{ID: "list_pinned_messages", Method: "GET", Route: "/channels/{channel_id}/messages/pins", Major: "channel_id", IDs: 0b1}
 
 // ListPinnedMessages: GET /channels/{channel_id}/messages/pins · Auth: Bot, User
 func (c *Client) ListPinnedMessages(ctx context.Context, channelID Snowflake, params *ListPinnedMessagesParams) (*ChannelPinsResponse, error) {
@@ -5322,7 +5322,7 @@ func (c *Client) ListPlutoniumWithdrawals(ctx context.Context) ([]PlutoniumWithd
 	return out, err
 }
 
-var opListPollAnswerVoters = Operation{ID: "list_poll_answer_voters", Method: "GET", Route: "/channels/{channel_id}/polls/{message_id}/answers/{answer_id}", Major: "channel_id"}
+var opListPollAnswerVoters = Operation{ID: "list_poll_answer_voters", Method: "GET", Route: "/channels/{channel_id}/polls/{message_id}/answers/{answer_id}", Major: "channel_id", IDs: 0b11}
 
 // ListPollAnswerVoters: GET /channels/{channel_id}/polls/{message_id}/answers/{answer_id} · Auth: Bot, User
 func (c *Client) ListPollAnswerVoters(ctx context.Context, channelID Snowflake, messageID Snowflake, answerID int, params *ListPollAnswerVotersParams) (*PollAnswerVotersResponse, error) {
@@ -5344,7 +5344,7 @@ func (c *Client) ListPollAnswerVoters(ctx context.Context, channelID Snowflake, 
 	return &out, nil
 }
 
-var opListPrivateArchivedThreads = Operation{ID: "list_private_archived_threads", Method: "GET", Route: "/channels/{channel_id}/threads/archived/private", Major: "channel_id"}
+var opListPrivateArchivedThreads = Operation{ID: "list_private_archived_threads", Method: "GET", Route: "/channels/{channel_id}/threads/archived/private", Major: "channel_id", IDs: 0b1}
 
 // ListPrivateArchivedThreads: GET /channels/{channel_id}/threads/archived/private · Auth: Bot, User
 func (c *Client) ListPrivateArchivedThreads(ctx context.Context, channelID Snowflake, params *ListPrivateArchivedThreadsParams) (*ArchivedThreadsResponse, error) {
@@ -5374,7 +5374,7 @@ func (c *Client) ListPrivateChannels(ctx context.Context) ([]ChannelResponse, er
 	return out, err
 }
 
-var opListPublicArchivedThreads = Operation{ID: "list_public_archived_threads", Method: "GET", Route: "/channels/{channel_id}/threads/archived/public", Major: "channel_id"}
+var opListPublicArchivedThreads = Operation{ID: "list_public_archived_threads", Method: "GET", Route: "/channels/{channel_id}/threads/archived/public", Major: "channel_id", IDs: 0b1}
 
 // ListPublicArchivedThreads: GET /channels/{channel_id}/threads/archived/public · Auth: Bot, User
 func (c *Client) ListPublicArchivedThreads(ctx context.Context, channelID Snowflake, params *ListPublicArchivedThreadsParams) (*ArchivedThreadsResponse, error) {
@@ -5406,7 +5406,7 @@ func (c *Client) ListPushSubscriptions(ctx context.Context) (*PushSubscriptionsL
 	return &out, nil
 }
 
-var opListReactionUsers = Operation{ID: "list_reaction_users", Method: "GET", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}", Major: "channel_id"}
+var opListReactionUsers = Operation{ID: "list_reaction_users", Method: "GET", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}", Major: "channel_id", IDs: 0b11}
 
 // ListReactionUsers: GET /channels/{channel_id}/messages/{message_id}/reactions/{emoji} · Auth: Bot, User
 func (c *Client) ListReactionUsers(ctx context.Context, channelID Snowflake, messageID Snowflake, emoji string, params *ListReactionUsersParams) ([]UserPartialResponse, error) {
@@ -5426,7 +5426,7 @@ func (c *Client) ListReactionUsers(ctx context.Context, channelID Snowflake, mes
 	return out, err
 }
 
-var opListReactionUsersV2 = Operation{ID: "list_reaction_users_v2", Method: "GET", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/users", Major: "channel_id"}
+var opListReactionUsersV2 = Operation{ID: "list_reaction_users_v2", Method: "GET", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/users", Major: "channel_id", IDs: 0b11}
 
 // ListReactionUsersV2: GET /channels/{channel_id}/messages/{message_id}/reactions/{emoji}/users · Auth: Bot, User
 func (c *Client) ListReactionUsersV2(ctx context.Context, channelID Snowflake, messageID Snowflake, emoji string, params *ListReactionUsersV2Params) (*ReactionUsersPageResponse, error) {
@@ -5449,7 +5449,7 @@ func (c *Client) ListReactionUsersV2(ctx context.Context, channelID Snowflake, m
 	return &out, nil
 }
 
-var opListRTCRegions = Operation{ID: "list_rtc_regions", Method: "GET", Route: "/channels/{channel_id}/rtc-regions", Major: "channel_id"}
+var opListRTCRegions = Operation{ID: "list_rtc_regions", Method: "GET", Route: "/channels/{channel_id}/rtc-regions", Major: "channel_id", IDs: 0b1}
 
 // ListRTCRegions: GET /channels/{channel_id}/rtc-regions · Auth: User
 func (c *Client) ListRTCRegions(ctx context.Context, channelID Snowflake) ([]RtcRegionResponse, error) {
@@ -5501,7 +5501,7 @@ func (c *Client) ListSudoMFAMethods(ctx context.Context) (*SudoMfaMethodsRespons
 	return &out, nil
 }
 
-var opListThreadMembers = Operation{ID: "list_thread_members", Method: "GET", Route: "/channels/{channel_id}/thread-members", Major: "channel_id"}
+var opListThreadMembers = Operation{ID: "list_thread_members", Method: "GET", Route: "/channels/{channel_id}/thread-members", Major: "channel_id", IDs: 0b1}
 
 // ListThreadMembers: GET /channels/{channel_id}/thread-members · Auth: Bot
 func (c *Client) ListThreadMembers(ctx context.Context, channelID Snowflake, params *ListThreadMembersParams) ([]ThreadMemberResponse, error) {
@@ -5652,7 +5652,7 @@ func (c *Client) MarkMentionsRead(ctx context.Context, body *MarkMentionsReadReq
 	return c.Do(ctx, &Request{Op: &opMarkMentionsRead, Path: p.String(), Body: body})
 }
 
-var opMatchVoicePublicKey = Operation{ID: "match_voice_public_key", Method: "POST", Route: "/voice/{user_id}/match-public-key"}
+var opMatchVoicePublicKey = Operation{ID: "match_voice_public_key", Method: "POST", Route: "/voice/{user_id}/match-public-key", IDs: 0b1}
 
 // MatchVoicePublicKey: POST /voice/{user_id}/match-public-key · Auth: User
 func (c *Client) MatchVoicePublicKey(ctx context.Context, userID Snowflake, body *VoiceDavePublicKeyMatchRequest) (*VoiceDavePublicKeyMatchResponse, error) {
@@ -5667,7 +5667,7 @@ func (c *Client) MatchVoicePublicKey(ctx context.Context, userID Snowflake, body
 	return &out, nil
 }
 
-var opPinDirectMessageChannel = Operation{ID: "pin_direct_message_channel", Method: "PUT", Route: "/users/@me/channels/{channel_id}/pin", Major: "channel_id"}
+var opPinDirectMessageChannel = Operation{ID: "pin_direct_message_channel", Method: "PUT", Route: "/users/@me/channels/{channel_id}/pin", Major: "channel_id", IDs: 0b1}
 
 // PinDirectMessageChannel: PUT /users/@me/channels/{channel_id}/pin · Auth: Bot, User
 func (c *Client) PinDirectMessageChannel(ctx context.Context, channelID Snowflake) error {
@@ -5678,7 +5678,7 @@ func (c *Client) PinDirectMessageChannel(ctx context.Context, channelID Snowflak
 	return c.Do(ctx, &Request{Op: &opPinDirectMessageChannel, Path: p.String(), Major: string(channelID)})
 }
 
-var opPinMessage = Operation{ID: "pin_message", Method: "PUT", Route: "/channels/{channel_id}/pins/{message_id}", Major: "channel_id"}
+var opPinMessage = Operation{ID: "pin_message", Method: "PUT", Route: "/channels/{channel_id}/pins/{message_id}", Major: "channel_id", IDs: 0b11}
 
 // PinMessage: PUT /channels/{channel_id}/pins/{message_id} · Auth: Bot, User
 func (c *Client) PinMessage(ctx context.Context, channelID Snowflake, messageID Snowflake) error {
@@ -5690,7 +5690,7 @@ func (c *Client) PinMessage(ctx context.Context, channelID Snowflake, messageID 
 	return c.Do(ctx, &Request{Op: &opPinMessage, Path: p.String(), Major: string(channelID)})
 }
 
-var opPlayEntranceSound = Operation{ID: "play_entrance_sound", Method: "POST", Route: "/voice/channels/{channel_id}/entrance-sound", Major: "channel_id"}
+var opPlayEntranceSound = Operation{ID: "play_entrance_sound", Method: "POST", Route: "/voice/channels/{channel_id}/entrance-sound", Major: "channel_id", IDs: 0b1}
 
 // PlayEntranceSound: POST /voice/channels/{channel_id}/entrance-sound · Auth: User
 func (c *Client) PlayEntranceSound(ctx context.Context, channelID Snowflake, body *EntranceSoundPlayRequest) error {
@@ -5787,7 +5787,7 @@ func (c *Client) PublishVoicePublicKey(ctx context.Context, body *VoiceDavePubli
 	return c.Do(ctx, &Request{Op: &opPublishVoicePublicKey, Path: p.String(), Body: body})
 }
 
-var opPurgePersonalNotesMessages = Operation{ID: "purge_personal_notes_messages", Method: "POST", Route: "/channels/{channel_id}/messages/purge", Major: "channel_id"}
+var opPurgePersonalNotesMessages = Operation{ID: "purge_personal_notes_messages", Method: "POST", Route: "/channels/{channel_id}/messages/purge", Major: "channel_id", IDs: 0b1}
 
 // PurgePersonalNotesMessages: POST /channels/{channel_id}/messages/purge · Auth: Bot, User
 func (c *Client) PurgePersonalNotesMessages(ctx context.Context, channelID Snowflake) (*MessagePurgeResponse, error) {
@@ -6022,7 +6022,7 @@ func (c *Client) RejoinVisionaryGuild(ctx context.Context) error {
 	return c.Do(ctx, &Request{Op: &opRejoinVisionaryGuild, Path: p.String()})
 }
 
-var opReleaseStorePurchase = Operation{ID: "release_store_purchase", Method: "DELETE", Route: "/premium/store/purchases/{purchase_id}"}
+var opReleaseStorePurchase = Operation{ID: "release_store_purchase", Method: "DELETE", Route: "/premium/store/purchases/{purchase_id}", IDs: 0b1}
 
 // ReleaseStorePurchase: DELETE /premium/store/purchases/{purchase_id} · Auth: User
 func (c *Client) ReleaseStorePurchase(ctx context.Context, purchaseID Snowflake, body *SudoVerification) error {
@@ -6045,7 +6045,7 @@ func (c *Client) RemoveAgeRange(ctx context.Context) (*UserPrivateResponse, erro
 	return &out, nil
 }
 
-var opRemoveAllReactions = Operation{ID: "remove_all_reactions", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/reactions", Major: "channel_id"}
+var opRemoveAllReactions = Operation{ID: "remove_all_reactions", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/reactions", Major: "channel_id", IDs: 0b11}
 
 // RemoveAllReactions: DELETE /channels/{channel_id}/messages/{message_id}/reactions · Auth: Bot, User
 func (c *Client) RemoveAllReactions(ctx context.Context, channelID Snowflake, messageID Snowflake) error {
@@ -6058,7 +6058,7 @@ func (c *Client) RemoveAllReactions(ctx context.Context, channelID Snowflake, me
 	return c.Do(ctx, &Request{Op: &opRemoveAllReactions, Path: p.String(), Major: string(channelID)})
 }
 
-var opRemoveAllReactionsForEmoji = Operation{ID: "remove_all_reactions_for_emoji", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}", Major: "channel_id"}
+var opRemoveAllReactionsForEmoji = Operation{ID: "remove_all_reactions_for_emoji", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}", Major: "channel_id", IDs: 0b11}
 
 // RemoveAllReactionsForEmoji: DELETE /channels/{channel_id}/messages/{message_id}/reactions/{emoji} · Auth: Bot, User
 func (c *Client) RemoveAllReactionsForEmoji(ctx context.Context, channelID Snowflake, messageID Snowflake, emoji string) error {
@@ -6072,7 +6072,7 @@ func (c *Client) RemoveAllReactionsForEmoji(ctx context.Context, channelID Snowf
 	return c.Do(ctx, &Request{Op: &opRemoveAllReactionsForEmoji, Path: p.String(), Major: string(channelID)})
 }
 
-var opRemoveCurrentGuildMemberRole = Operation{ID: "remove_current_guild_member_role", Method: "DELETE", Route: "/guilds/{guild_id}/members/@me/roles/{role_id}", Major: "guild_id"}
+var opRemoveCurrentGuildMemberRole = Operation{ID: "remove_current_guild_member_role", Method: "DELETE", Route: "/guilds/{guild_id}/members/@me/roles/{role_id}", Major: "guild_id", IDs: 0b11}
 
 // RemoveCurrentGuildMemberRole: DELETE /guilds/{guild_id}/members/@me/roles/{role_id} · Auth: Bot, User
 func (c *Client) RemoveCurrentGuildMemberRole(ctx context.Context, guildID Snowflake, roleID Snowflake) error {
@@ -6084,7 +6084,7 @@ func (c *Client) RemoveCurrentGuildMemberRole(ctx context.Context, guildID Snowf
 	return c.Do(ctx, &Request{Op: &opRemoveCurrentGuildMemberRole, Path: p.String(), Major: string(guildID)})
 }
 
-var opRemoveGroupDMRecipient = Operation{ID: "remove_group_dm_recipient", Method: "DELETE", Route: "/channels/{channel_id}/recipients/{user_id}", Major: "channel_id"}
+var opRemoveGroupDMRecipient = Operation{ID: "remove_group_dm_recipient", Method: "DELETE", Route: "/channels/{channel_id}/recipients/{user_id}", Major: "channel_id", IDs: 0b11}
 
 // RemoveGroupDMRecipient: DELETE /channels/{channel_id}/recipients/{user_id} · Auth: Bot, User
 func (c *Client) RemoveGroupDMRecipient(ctx context.Context, channelID Snowflake, userID Snowflake, body *SudoVerification, params *RemoveGroupDMRecipientParams) error {
@@ -6100,7 +6100,7 @@ func (c *Client) RemoveGroupDMRecipient(ctx context.Context, channelID Snowflake
 	return c.Do(ctx, &Request{Op: &opRemoveGroupDMRecipient, Path: p.String(), Major: string(channelID), Body: body})
 }
 
-var opRemoveGuildMember = Operation{ID: "remove_guild_member", Method: "DELETE", Route: "/guilds/{guild_id}/members/{user_id}", Major: "guild_id"}
+var opRemoveGuildMember = Operation{ID: "remove_guild_member", Method: "DELETE", Route: "/guilds/{guild_id}/members/{user_id}", Major: "guild_id", IDs: 0b11}
 
 // RemoveGuildMember: DELETE /guilds/{guild_id}/members/{user_id} · Auth: Bot, User
 func (c *Client) RemoveGuildMember(ctx context.Context, guildID Snowflake, userID Snowflake) error {
@@ -6112,7 +6112,7 @@ func (c *Client) RemoveGuildMember(ctx context.Context, guildID Snowflake, userI
 	return c.Do(ctx, &Request{Op: &opRemoveGuildMember, Path: p.String(), Major: string(guildID)})
 }
 
-var opRemoveGuildMemberRole = Operation{ID: "remove_guild_member_role", Method: "DELETE", Route: "/guilds/{guild_id}/members/{user_id}/roles/{role_id}", Major: "guild_id"}
+var opRemoveGuildMemberRole = Operation{ID: "remove_guild_member_role", Method: "DELETE", Route: "/guilds/{guild_id}/members/{user_id}/roles/{role_id}", Major: "guild_id", IDs: 0b111}
 
 // RemoveGuildMemberRole: DELETE /guilds/{guild_id}/members/{user_id}/roles/{role_id} · Auth: Bot, User
 func (c *Client) RemoveGuildMemberRole(ctx context.Context, guildID Snowflake, userID Snowflake, roleID Snowflake) error {
@@ -6126,7 +6126,7 @@ func (c *Client) RemoveGuildMemberRole(ctx context.Context, guildID Snowflake, u
 	return c.Do(ctx, &Request{Op: &opRemoveGuildMemberRole, Path: p.String(), Major: string(guildID)})
 }
 
-var opRemoveOwnReaction = Operation{ID: "remove_own_reaction", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/@me", Major: "channel_id"}
+var opRemoveOwnReaction = Operation{ID: "remove_own_reaction", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/@me", Major: "channel_id", IDs: 0b11}
 
 // RemoveOwnReaction: DELETE /channels/{channel_id}/messages/{message_id}/reactions/{emoji}/@me · Auth: Bot, User
 func (c *Client) RemoveOwnReaction(ctx context.Context, channelID Snowflake, messageID Snowflake, emoji string, params *RemoveOwnReactionParams) error {
@@ -6144,7 +6144,7 @@ func (c *Client) RemoveOwnReaction(ctx context.Context, channelID Snowflake, mes
 	return c.Do(ctx, &Request{Op: &opRemoveOwnReaction, Path: p.String(), Major: string(channelID)})
 }
 
-var opRemoveReaction = Operation{ID: "remove_reaction", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/{target_id}", Major: "channel_id"}
+var opRemoveReaction = Operation{ID: "remove_reaction", Method: "DELETE", Route: "/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/{target_id}", Major: "channel_id", IDs: 0b1011}
 
 // RemoveReaction: DELETE /channels/{channel_id}/messages/{message_id}/reactions/{emoji}/{target_id} · Auth: Bot, User
 func (c *Client) RemoveReaction(ctx context.Context, channelID Snowflake, messageID Snowflake, emoji string, targetID Snowflake, params *RemoveReactionParams) error {
@@ -6163,7 +6163,7 @@ func (c *Client) RemoveReaction(ctx context.Context, channelID Snowflake, messag
 	return c.Do(ctx, &Request{Op: &opRemoveReaction, Path: p.String(), Major: string(channelID)})
 }
 
-var opRemoveRelationship = Operation{ID: "remove_relationship", Method: "DELETE", Route: "/users/@me/relationships/{user_id}"}
+var opRemoveRelationship = Operation{ID: "remove_relationship", Method: "DELETE", Route: "/users/@me/relationships/{user_id}", IDs: 0b1}
 
 // RemoveRelationship: DELETE /users/@me/relationships/{user_id} · Auth: User
 func (c *Client) RemoveRelationship(ctx context.Context, userID Snowflake) error {
@@ -6173,7 +6173,7 @@ func (c *Client) RemoveRelationship(ctx context.Context, userID Snowflake) error
 	return c.Do(ctx, &Request{Op: &opRemoveRelationship, Path: p.String()})
 }
 
-var opRemoveThreadMember = Operation{ID: "remove_thread_member", Method: "DELETE", Route: "/channels/{channel_id}/thread-members/{user_id}", Major: "channel_id"}
+var opRemoveThreadMember = Operation{ID: "remove_thread_member", Method: "DELETE", Route: "/channels/{channel_id}/thread-members/{user_id}", Major: "channel_id", IDs: 0b11}
 
 // RemoveThreadMember: DELETE /channels/{channel_id}/thread-members/{user_id} · Auth: Bot, User
 func (c *Client) RemoveThreadMember(ctx context.Context, channelID Snowflake, userID Snowflake) error {
@@ -6185,7 +6185,7 @@ func (c *Client) RemoveThreadMember(ctx context.Context, channelID Snowflake, us
 	return c.Do(ctx, &Request{Op: &opRemoveThreadMember, Path: p.String(), Major: string(channelID)})
 }
 
-var opRenameEntranceSound = Operation{ID: "rename_entrance_sound", Method: "PATCH", Route: "/users/@me/entrance-sounds/{sound_id}"}
+var opRenameEntranceSound = Operation{ID: "rename_entrance_sound", Method: "PATCH", Route: "/users/@me/entrance-sounds/{sound_id}", IDs: 0b1}
 
 // RenameEntranceSound: PATCH /users/@me/entrance-sounds/{sound_id} · Auth: User
 func (c *Client) RenameEntranceSound(ctx context.Context, soundID Snowflake, body *EntranceSoundRenameRequest) (*EntranceSoundResponse, error) {
@@ -6278,7 +6278,7 @@ func (c *Client) RequestNewEmailAddress(ctx context.Context, body *EmailChangeRe
 	return &out, nil
 }
 
-var opRequestPresignedMessageAttachmentUploads = Operation{ID: "request_presigned_message_attachment_uploads", Method: "POST", Route: "/channels/{channel_id}/attachments", Major: "channel_id"}
+var opRequestPresignedMessageAttachmentUploads = Operation{ID: "request_presigned_message_attachment_uploads", Method: "POST", Route: "/channels/{channel_id}/attachments", Major: "channel_id", IDs: 0b1}
 
 // RequestPresignedMessageAttachmentUploads: POST /channels/{channel_id}/attachments · Auth: Bot, User
 func (c *Client) RequestPresignedMessageAttachmentUploads(ctx context.Context, channelID Snowflake, body *PresignedAttachmentUploadRequest) (*PresignedAttachmentUploadResponse, error) {
@@ -6356,7 +6356,7 @@ func (c *Client) ResendVerificationEmail(ctx context.Context) error {
 	return c.Do(ctx, &Request{Op: &opResendVerificationEmail, Path: p.String()})
 }
 
-var opResetBotToken = Operation{ID: "reset_bot_token", Method: "POST", Route: "/oauth2/applications/{id}/bot/reset-token"}
+var opResetBotToken = Operation{ID: "reset_bot_token", Method: "POST", Route: "/oauth2/applications/{id}/bot/reset-token", IDs: 0b1}
 
 // ResetBotToken: POST /oauth2/applications/{id}/bot/reset-token · Auth: User
 func (c *Client) ResetBotToken(ctx context.Context, id Snowflake, body *SudoVerification) (*BotTokenResetResponse, error) {
@@ -6371,7 +6371,7 @@ func (c *Client) ResetBotToken(ctx context.Context, id Snowflake, body *SudoVeri
 	return &out, nil
 }
 
-var opResetClientSecret = Operation{ID: "reset_client_secret", Method: "POST", Route: "/oauth2/applications/{id}/client-secret/reset"}
+var opResetClientSecret = Operation{ID: "reset_client_secret", Method: "POST", Route: "/oauth2/applications/{id}/client-secret/reset", IDs: 0b1}
 
 // ResetClientSecret: POST /oauth2/applications/{id}/client-secret/reset · Auth: User
 func (c *Client) ResetClientSecret(ctx context.Context, id Snowflake, body *SudoVerification) (*ApplicationResponse, error) {
@@ -6423,7 +6423,7 @@ func (c *Client) ResetPassword(ctx context.Context, body *ResetPasswordRequest) 
 	return &out, nil
 }
 
-var opResetRoleHoistPositions = Operation{ID: "reset_role_hoist_positions", Method: "DELETE", Route: "/guilds/{guild_id}/roles/hoist-positions", Major: "guild_id"}
+var opResetRoleHoistPositions = Operation{ID: "reset_role_hoist_positions", Method: "DELETE", Route: "/guilds/{guild_id}/roles/hoist-positions", Major: "guild_id", IDs: 0b1}
 
 // ResetRoleHoistPositions: DELETE /guilds/{guild_id}/roles/hoist-positions · Auth: Bot, User
 func (c *Client) ResetRoleHoistPositions(ctx context.Context, guildID Snowflake) error {
@@ -6447,7 +6447,7 @@ func (c *Client) ResolveGIFURLs(ctx context.Context, body *ResolveGifUrlsBody) (
 	return &out, nil
 }
 
-var opRestoreFavoriteFile = Operation{ID: "restore_favorite_file", Method: "PUT", Route: "/users/@me/favorites/{item_id}/file"}
+var opRestoreFavoriteFile = Operation{ID: "restore_favorite_file", Method: "PUT", Route: "/users/@me/favorites/{item_id}/file", IDs: 0b1}
 
 // RestoreFavoriteFile: PUT /users/@me/favorites/{item_id}/file · Auth: User
 func (c *Client) RestoreFavoriteFile(ctx context.Context, itemID Snowflake, file File) (*FavoriteItemResponse, error) {
@@ -6493,7 +6493,7 @@ func (c *Client) RevokeOauth2Token(ctx context.Context, body *RevokeRequestForm)
 	return c.Do(ctx, &Request{Op: &opRevokeOauth2Token, Path: p.String(), Body: body, Form: true})
 }
 
-var opRingCallRecipients = Operation{ID: "ring_call_recipients", Method: "POST", Route: "/channels/{channel_id}/call/ring", Major: "channel_id"}
+var opRingCallRecipients = Operation{ID: "ring_call_recipients", Method: "POST", Route: "/channels/{channel_id}/call/ring", Major: "channel_id", IDs: 0b1}
 
 // RingCallRecipients: POST /channels/{channel_id}/call/ring · Auth: User
 func (c *Client) RingCallRecipients(ctx context.Context, channelID Snowflake, body *CallRingBody) error {
@@ -6586,7 +6586,7 @@ func (c *Client) SearchGIFs(ctx context.Context, params *SearchGIFsParams) ([]Gi
 	return out, err
 }
 
-var opSearchGuildMembers = Operation{ID: "search_guild_members", Method: "POST", Route: "/guilds/{guild_id}/members-search", Major: "guild_id"}
+var opSearchGuildMembers = Operation{ID: "search_guild_members", Method: "POST", Route: "/guilds/{guild_id}/members-search", Major: "guild_id", IDs: 0b1}
 
 // SearchGuildMembers: POST /guilds/{guild_id}/members-search · Auth: Bot, User
 func (c *Client) SearchGuildMembers(ctx context.Context, guildID Snowflake, body *GuildMemberSearchRequest) (*GuildMemberSearchResponse, error) {
@@ -6647,7 +6647,7 @@ func (c *Client) SearchTenor(ctx context.Context, params *SearchTenorParams) ([]
 	return out, err
 }
 
-var opSearchThreads = Operation{ID: "search_threads", Method: "GET", Route: "/channels/{channel_id}/threads/search", Major: "channel_id"}
+var opSearchThreads = Operation{ID: "search_threads", Method: "GET", Route: "/channels/{channel_id}/threads/search", Major: "channel_id", IDs: 0b1}
 
 // SearchThreads: GET /channels/{channel_id}/threads/search · Auth: Bot, User
 func (c *Client) SearchThreads(ctx context.Context, channelID Snowflake, params *SearchThreadsParams) (*ThreadSearchResult, error) {
@@ -6691,7 +6691,7 @@ func (c *Client) SelfServeRefundLatestPurchase(ctx context.Context) (*SelfServeR
 	return &out, nil
 }
 
-var opSendCustomCallSound = Operation{ID: "send_custom_call_sound", Method: "POST", Route: "/channels/{channel_id}/custom-call-sounds", Major: "channel_id"}
+var opSendCustomCallSound = Operation{ID: "send_custom_call_sound", Method: "POST", Route: "/channels/{channel_id}/custom-call-sounds", Major: "channel_id", IDs: 0b1}
 
 // SendCustomCallSound: POST /channels/{channel_id}/custom-call-sounds · Auth: Bot, User
 func (c *Client) SendCustomCallSound(ctx context.Context, channelID Snowflake, body *CustomCallSoundRequest) error {
@@ -6741,7 +6741,7 @@ func (c *Client) SendEmailVerificationCode(ctx context.Context) (*EmailVerificat
 	return &out, nil
 }
 
-var opSendFriendRequest = Operation{ID: "send_friend_request", Method: "POST", Route: "/users/@me/relationships/{user_id}"}
+var opSendFriendRequest = Operation{ID: "send_friend_request", Method: "POST", Route: "/users/@me/relationships/{user_id}", IDs: 0b1}
 
 // SendFriendRequest: POST /users/@me/relationships/{user_id} · Auth: User
 func (c *Client) SendFriendRequest(ctx context.Context, userID Snowflake, body *FriendRequestCreateRequest) (*RelationshipResponse, error) {
@@ -6768,7 +6768,7 @@ func (c *Client) SendFriendRequestByTag(ctx context.Context, body *FriendRequest
 	return &out, nil
 }
 
-var opSendMessage = Operation{ID: "send_message", Method: "POST", Route: "/channels/{channel_id}/messages", Major: "channel_id"}
+var opSendMessage = Operation{ID: "send_message", Method: "POST", Route: "/channels/{channel_id}/messages", Major: "channel_id", IDs: 0b1}
 
 // SendMessage: POST /channels/{channel_id}/messages · Auth: Bot, User
 func (c *Client) SendMessage(ctx context.Context, channelID Snowflake, body *MessageRequest, files ...File) (*MessageResponse, error) {
@@ -6783,7 +6783,7 @@ func (c *Client) SendMessage(ctx context.Context, channelID Snowflake, body *Mes
 	return &out, nil
 }
 
-var opSendSoundboardSound = Operation{ID: "send_soundboard_sound", Method: "POST", Route: "/channels/{channel_id}/send-soundboard-sound", Major: "channel_id"}
+var opSendSoundboardSound = Operation{ID: "send_soundboard_sound", Method: "POST", Route: "/channels/{channel_id}/send-soundboard-sound", Major: "channel_id", IDs: 0b1}
 
 // SendSoundboardSound: POST /channels/{channel_id}/send-soundboard-sound · Auth: Bot, User
 func (c *Client) SendSoundboardSound(ctx context.Context, channelID Snowflake, body *SoundboardSoundSendRequest) error {
@@ -6807,7 +6807,7 @@ func (c *Client) SendSudoEmailCode(ctx context.Context) (*SudoEmailCodeResponse,
 	return &out, nil
 }
 
-var opSetChannelPermissionOverwrite = Operation{ID: "set_channel_permission_overwrite", Method: "PUT", Route: "/channels/{channel_id}/permissions/{overwrite_id}", Major: "channel_id"}
+var opSetChannelPermissionOverwrite = Operation{ID: "set_channel_permission_overwrite", Method: "PUT", Route: "/channels/{channel_id}/permissions/{overwrite_id}", Major: "channel_id", IDs: 0b11}
 
 // SetChannelPermissionOverwrite: PUT /channels/{channel_id}/permissions/{overwrite_id} · Auth: Bot, User
 func (c *Client) SetChannelPermissionOverwrite(ctx context.Context, channelID Snowflake, overwriteID Snowflake, body *PermissionOverwriteCreateRequest) error {
@@ -6841,7 +6841,7 @@ func (c *Client) SetInstanceAccountIdentity(ctx context.Context, body *InstanceA
 	return &out, nil
 }
 
-var opSetNoteOnUser = Operation{ID: "set_note_on_user", Method: "PUT", Route: "/users/@me/notes/{target_id}"}
+var opSetNoteOnUser = Operation{ID: "set_note_on_user", Method: "PUT", Route: "/users/@me/notes/{target_id}", IDs: 0b1}
 
 // SetNoteOnUser: PUT /users/@me/notes/{target_id} · Auth: User
 func (c *Client) SetNoteOnUser(ctx context.Context, targetID Snowflake, body *UserNoteUpdateRequest) error {
@@ -6851,7 +6851,7 @@ func (c *Client) SetNoteOnUser(ctx context.Context, targetID Snowflake, body *Us
 	return c.Do(ctx, &Request{Op: &opSetNoteOnUser, Path: p.String(), Body: body})
 }
 
-var opSetPollVotes = Operation{ID: "set_poll_votes", Method: "PUT", Route: "/channels/{channel_id}/polls/{message_id}/answers/@me", Major: "channel_id"}
+var opSetPollVotes = Operation{ID: "set_poll_votes", Method: "PUT", Route: "/channels/{channel_id}/polls/{message_id}/answers/@me", Major: "channel_id", IDs: 0b11}
 
 // SetPollVotes: PUT /channels/{channel_id}/polls/{message_id}/answers/@me · Auth: User
 func (c *Client) SetPollVotes(ctx context.Context, channelID Snowflake, messageID Snowflake, body *PollVoteRequest, params *SetPollVotesParams) error {
@@ -7010,7 +7010,7 @@ func (c *Client) StartSSOLink(ctx context.Context, body *SudoVerification) (*Sso
 	return &out, nil
 }
 
-var opStartThread = Operation{ID: "start_thread", Method: "POST", Route: "/channels/{channel_id}/threads", Major: "channel_id"}
+var opStartThread = Operation{ID: "start_thread", Method: "POST", Route: "/channels/{channel_id}/threads", Major: "channel_id", IDs: 0b1}
 
 // StartThread: POST /channels/{channel_id}/threads · Auth: Bot, User
 func (c *Client) StartThread(ctx context.Context, channelID Snowflake, body *StartThreadRequestBody, files ...File) (*StartForumThreadResponse, error) {
@@ -7025,7 +7025,7 @@ func (c *Client) StartThread(ctx context.Context, channelID Snowflake, body *Sta
 	return &out, nil
 }
 
-var opStartThreadFromMessage = Operation{ID: "start_thread_from_message", Method: "POST", Route: "/channels/{channel_id}/messages/{message_id}/threads", Major: "channel_id"}
+var opStartThreadFromMessage = Operation{ID: "start_thread_from_message", Method: "POST", Route: "/channels/{channel_id}/messages/{message_id}/threads", Major: "channel_id", IDs: 0b11}
 
 // StartThreadFromMessage: POST /channels/{channel_id}/messages/{message_id}/threads · Auth: Bot, User
 func (c *Client) StartThreadFromMessage(ctx context.Context, channelID Snowflake, messageID Snowflake, body *StartThreadFromMessageRequest) (*ThreadChannelResponse, error) {
@@ -7042,7 +7042,7 @@ func (c *Client) StartThreadFromMessage(ctx context.Context, channelID Snowflake
 	return &out, nil
 }
 
-var opStopRingingCallRecipients = Operation{ID: "stop_ringing_call_recipients", Method: "POST", Route: "/channels/{channel_id}/call/stop-ringing", Major: "channel_id"}
+var opStopRingingCallRecipients = Operation{ID: "stop_ringing_call_recipients", Method: "POST", Route: "/channels/{channel_id}/call/stop-ringing", Major: "channel_id", IDs: 0b1}
 
 // StopRingingCallRecipients: POST /channels/{channel_id}/call/stop-ringing · Auth: User
 func (c *Client) StopRingingCallRecipients(ctx context.Context, channelID Snowflake, body *CallRingBody) error {
@@ -7144,7 +7144,7 @@ func (c *Client) SwitchSubscriptionToListPrice(ctx context.Context) (*SwitchToLi
 	return &out, nil
 }
 
-var opTransferGuildOwnership = Operation{ID: "transfer_guild_ownership", Method: "POST", Route: "/guilds/{guild_id}/transfer-ownership", Major: "guild_id"}
+var opTransferGuildOwnership = Operation{ID: "transfer_guild_ownership", Method: "POST", Route: "/guilds/{guild_id}/transfer-ownership", Major: "guild_id", IDs: 0b1}
 
 // TransferGuildOwnership: POST /guilds/{guild_id}/transfer-ownership · Auth: Bot, User
 func (c *Client) TransferGuildOwnership(ctx context.Context, guildID Snowflake, body *GuildTransferOwnershipWithVerificationRequest) (*GuildResponse, error) {
@@ -7172,7 +7172,7 @@ func (c *Client) TurnOnOperatorPassVisionary(ctx context.Context, body *Operator
 	return &out, nil
 }
 
-var opUnbanGuildMember = Operation{ID: "unban_guild_member", Method: "DELETE", Route: "/guilds/{guild_id}/bans/{user_id}", Major: "guild_id"}
+var opUnbanGuildMember = Operation{ID: "unban_guild_member", Method: "DELETE", Route: "/guilds/{guild_id}/bans/{user_id}", Major: "guild_id", IDs: 0b11}
 
 // UnbanGuildMember: DELETE /guilds/{guild_id}/bans/{user_id} · Auth: Bot, User
 func (c *Client) UnbanGuildMember(ctx context.Context, guildID Snowflake, userID Snowflake) error {
@@ -7184,7 +7184,7 @@ func (c *Client) UnbanGuildMember(ctx context.Context, guildID Snowflake, userID
 	return c.Do(ctx, &Request{Op: &opUnbanGuildMember, Path: p.String(), Major: string(guildID)})
 }
 
-var opUnfavoriteItem = Operation{ID: "unfavorite_item", Method: "DELETE", Route: "/users/@me/favorites/{item_id}"}
+var opUnfavoriteItem = Operation{ID: "unfavorite_item", Method: "DELETE", Route: "/users/@me/favorites/{item_id}", IDs: 0b1}
 
 // UnfavoriteItem: DELETE /users/@me/favorites/{item_id} · Auth: User
 func (c *Client) UnfavoriteItem(ctx context.Context, itemID Snowflake) error {
@@ -7203,7 +7203,7 @@ func (c *Client) UnlinkSSO(ctx context.Context, body *SudoVerification) error {
 	return c.Do(ctx, &Request{Op: &opUnlinkSSO, Path: p.String(), Body: body})
 }
 
-var opUnpinDirectMessageChannel = Operation{ID: "unpin_direct_message_channel", Method: "DELETE", Route: "/users/@me/channels/{channel_id}/pin", Major: "channel_id"}
+var opUnpinDirectMessageChannel = Operation{ID: "unpin_direct_message_channel", Method: "DELETE", Route: "/users/@me/channels/{channel_id}/pin", Major: "channel_id", IDs: 0b1}
 
 // UnpinDirectMessageChannel: DELETE /users/@me/channels/{channel_id}/pin · Auth: Bot, User
 func (c *Client) UnpinDirectMessageChannel(ctx context.Context, channelID Snowflake) error {
@@ -7214,7 +7214,7 @@ func (c *Client) UnpinDirectMessageChannel(ctx context.Context, channelID Snowfl
 	return c.Do(ctx, &Request{Op: &opUnpinDirectMessageChannel, Path: p.String(), Major: string(channelID)})
 }
 
-var opUnpinMessage = Operation{ID: "unpin_message", Method: "DELETE", Route: "/channels/{channel_id}/pins/{message_id}", Major: "channel_id"}
+var opUnpinMessage = Operation{ID: "unpin_message", Method: "DELETE", Route: "/channels/{channel_id}/pins/{message_id}", Major: "channel_id", IDs: 0b11}
 
 // UnpinMessage: DELETE /channels/{channel_id}/pins/{message_id} · Auth: Bot, User
 func (c *Client) UnpinMessage(ctx context.Context, channelID Snowflake, messageID Snowflake) error {
@@ -7239,7 +7239,7 @@ func (c *Client) UnregisterMobilePushDevice(ctx context.Context, body *Unregiste
 	return &out, nil
 }
 
-var opUnsaveMessage = Operation{ID: "unsave_message", Method: "DELETE", Route: "/users/@me/saved-messages/{message_id}"}
+var opUnsaveMessage = Operation{ID: "unsave_message", Method: "DELETE", Route: "/users/@me/saved-messages/{message_id}", IDs: 0b1}
 
 // UnsaveMessage: DELETE /users/@me/saved-messages/{message_id} · Auth: User
 func (c *Client) UnsaveMessage(ctx context.Context, messageID Snowflake) error {
@@ -7263,7 +7263,7 @@ func (c *Client) UnsubscribeFromPushNotifications(ctx context.Context, subscript
 	return &out, nil
 }
 
-var opUpdateBotProfile = Operation{ID: "update_bot_profile", Method: "PATCH", Route: "/oauth2/applications/{id}/bot"}
+var opUpdateBotProfile = Operation{ID: "update_bot_profile", Method: "PATCH", Route: "/oauth2/applications/{id}/bot", IDs: 0b1}
 
 // UpdateBotProfile: PATCH /oauth2/applications/{id}/bot · Auth: User
 func (c *Client) UpdateBotProfile(ctx context.Context, id Snowflake, body *BotProfileUpdateRequest) (*BotProfileResponse, error) {
@@ -7278,7 +7278,7 @@ func (c *Client) UpdateBotProfile(ctx context.Context, id Snowflake, body *BotPr
 	return &out, nil
 }
 
-var opUpdateCallRegion = Operation{ID: "update_call_region", Method: "PATCH", Route: "/channels/{channel_id}/call", Major: "channel_id"}
+var opUpdateCallRegion = Operation{ID: "update_call_region", Method: "PATCH", Route: "/channels/{channel_id}/call", Major: "channel_id", IDs: 0b1}
 
 // UpdateCallRegion: PATCH /channels/{channel_id}/call · Auth: User
 func (c *Client) UpdateCallRegion(ctx context.Context, channelID Snowflake, body *CallUpdateBody) error {
@@ -7289,7 +7289,7 @@ func (c *Client) UpdateCallRegion(ctx context.Context, channelID Snowflake, body
 	return c.Do(ctx, &Request{Op: &opUpdateCallRegion, Path: p.String(), Major: string(channelID), Body: body})
 }
 
-var opUpdateChannel = Operation{ID: "update_channel", Method: "PATCH", Route: "/channels/{channel_id}", Major: "channel_id"}
+var opUpdateChannel = Operation{ID: "update_channel", Method: "PATCH", Route: "/channels/{channel_id}", Major: "channel_id", IDs: 0b1}
 
 // UpdateChannel: PATCH /channels/{channel_id} · Auth: Bot, User
 func (c *Client) UpdateChannel(ctx context.Context, channelID Snowflake, body *ChannelUpdateRequestBody) (*ChannelResponse, error) {
@@ -7315,7 +7315,7 @@ func (c *Client) UpdateConnection(ctx context.Context, kind ConnectionType, conn
 	return c.Do(ctx, &Request{Op: &opUpdateConnection, Path: p.String(), Body: body})
 }
 
-var opUpdateCurrentGuildMember = Operation{ID: "update_current_guild_member", Method: "PATCH", Route: "/guilds/{guild_id}/members/@me", Major: "guild_id"}
+var opUpdateCurrentGuildMember = Operation{ID: "update_current_guild_member", Method: "PATCH", Route: "/guilds/{guild_id}/members/@me", Major: "guild_id", IDs: 0b1}
 
 // UpdateCurrentGuildMember: PATCH /guilds/{guild_id}/members/@me · Auth: Bot, User
 func (c *Client) UpdateCurrentGuildMember(ctx context.Context, guildID Snowflake, body *MyGuildMemberUpdateRequest) (*GuildMemberResponse, error) {
@@ -7369,7 +7369,7 @@ func (c *Client) UpdateCurrentUserSettings(ctx context.Context, body *UserSettin
 	return &out, nil
 }
 
-var opUpdateCurrentUserVoiceState = Operation{ID: "update_current_user_voice_state", Method: "PATCH", Route: "/guilds/{guild_id}/voice-states/@me", Major: "guild_id"}
+var opUpdateCurrentUserVoiceState = Operation{ID: "update_current_user_voice_state", Method: "PATCH", Route: "/guilds/{guild_id}/voice-states/@me", Major: "guild_id", IDs: 0b1}
 
 // UpdateCurrentUserVoiceState: PATCH /guilds/{guild_id}/voice-states/@me · Auth: Bot, User
 func (c *Client) UpdateCurrentUserVoiceState(ctx context.Context, guildID Snowflake, body *VoiceStateUpdateSelfRequest) error {
@@ -7393,7 +7393,7 @@ func (c *Client) UpdateDMNotificationSettings(ctx context.Context, body *UserGui
 	return &out, nil
 }
 
-var opUpdateFavoriteItem = Operation{ID: "update_favorite_item", Method: "PATCH", Route: "/users/@me/favorites/{item_id}"}
+var opUpdateFavoriteItem = Operation{ID: "update_favorite_item", Method: "PATCH", Route: "/users/@me/favorites/{item_id}", IDs: 0b1}
 
 // UpdateFavoriteItem: PATCH /users/@me/favorites/{item_id} · Auth: User
 func (c *Client) UpdateFavoriteItem(ctx context.Context, itemID Snowflake, body *UpdateFavoriteItemRequest) (*AnyFavoriteItemResponse, error) {
@@ -7407,7 +7407,7 @@ func (c *Client) UpdateFavoriteItem(ctx context.Context, itemID Snowflake, body 
 	return &out, nil
 }
 
-var opUpdateFavoriteMeme = Operation{ID: "update_favorite_meme", Method: "PATCH", Route: "/users/@me/memes/{meme_id}"}
+var opUpdateFavoriteMeme = Operation{ID: "update_favorite_meme", Method: "PATCH", Route: "/users/@me/memes/{meme_id}", IDs: 0b1}
 
 // UpdateFavoriteMeme: PATCH /users/@me/memes/{meme_id} · Auth: User
 func (c *Client) UpdateFavoriteMeme(ctx context.Context, memeID Snowflake, body *UpdateFavoriteMemeBody) (*FavoriteMemeResponse, error) {
@@ -7421,7 +7421,7 @@ func (c *Client) UpdateFavoriteMeme(ctx context.Context, memeID Snowflake, body 
 	return &out, nil
 }
 
-var opUpdateForumTag = Operation{ID: "update_forum_tag", Method: "PUT", Route: "/channels/{channel_id}/tags/{tag_id}", Major: "channel_id"}
+var opUpdateForumTag = Operation{ID: "update_forum_tag", Method: "PUT", Route: "/channels/{channel_id}/tags/{tag_id}", Major: "channel_id", IDs: 0b11}
 
 // UpdateForumTag: PUT /channels/{channel_id}/tags/{tag_id} · Auth: Bot, User
 func (c *Client) UpdateForumTag(ctx context.Context, channelID Snowflake, tagID Snowflake, body *ForumTagRequest) (*ChannelResponse, error) {
@@ -7437,7 +7437,7 @@ func (c *Client) UpdateForumTag(ctx context.Context, channelID Snowflake, tagID 
 	return &out, nil
 }
 
-var opUpdateGuild = Operation{ID: "update_guild", Method: "PATCH", Route: "/guilds/{guild_id}", Major: "guild_id"}
+var opUpdateGuild = Operation{ID: "update_guild", Method: "PATCH", Route: "/guilds/{guild_id}", Major: "guild_id", IDs: 0b1}
 
 // UpdateGuild: PATCH /guilds/{guild_id} · Auth: Bot, User
 func (c *Client) UpdateGuild(ctx context.Context, guildID Snowflake, body *GuildUpdateRequest) (*GuildResponse, error) {
@@ -7451,7 +7451,7 @@ func (c *Client) UpdateGuild(ctx context.Context, guildID Snowflake, body *Guild
 	return &out, nil
 }
 
-var opUpdateGuildChannelPositions = Operation{ID: "update_guild_channel_positions", Method: "PATCH", Route: "/guilds/{guild_id}/channels", Major: "guild_id"}
+var opUpdateGuildChannelPositions = Operation{ID: "update_guild_channel_positions", Method: "PATCH", Route: "/guilds/{guild_id}/channels", Major: "guild_id", IDs: 0b1}
 
 // UpdateGuildChannelPositions: PATCH /guilds/{guild_id}/channels · Auth: Bot, User
 func (c *Client) UpdateGuildChannelPositions(ctx context.Context, guildID Snowflake, body []ChannelPositionUpdateRequestItem) error {
@@ -7462,7 +7462,7 @@ func (c *Client) UpdateGuildChannelPositions(ctx context.Context, guildID Snowfl
 	return c.Do(ctx, &Request{Op: &opUpdateGuildChannelPositions, Path: p.String(), Major: string(guildID), Body: body})
 }
 
-var opUpdateGuildEmoji = Operation{ID: "update_guild_emoji", Method: "PATCH", Route: "/guilds/{guild_id}/emojis/{emoji_id}", Major: "guild_id"}
+var opUpdateGuildEmoji = Operation{ID: "update_guild_emoji", Method: "PATCH", Route: "/guilds/{guild_id}/emojis/{emoji_id}", Major: "guild_id", IDs: 0b11}
 
 // UpdateGuildEmoji: PATCH /guilds/{guild_id}/emojis/{emoji_id} · Auth: Bot, User
 func (c *Client) UpdateGuildEmoji(ctx context.Context, guildID Snowflake, emojiID Snowflake, body *GuildEmojiUpdateRequest) (*GuildEmojiResponse, error) {
@@ -7478,7 +7478,7 @@ func (c *Client) UpdateGuildEmoji(ctx context.Context, guildID Snowflake, emojiI
 	return &out, nil
 }
 
-var opUpdateGuildMember = Operation{ID: "update_guild_member", Method: "PATCH", Route: "/guilds/{guild_id}/members/{user_id}", Major: "guild_id"}
+var opUpdateGuildMember = Operation{ID: "update_guild_member", Method: "PATCH", Route: "/guilds/{guild_id}/members/{user_id}", Major: "guild_id", IDs: 0b11}
 
 // UpdateGuildMember: PATCH /guilds/{guild_id}/members/{user_id} · Auth: Bot, User
 func (c *Client) UpdateGuildMember(ctx context.Context, guildID Snowflake, userID Snowflake, body *GuildMemberUpdateRequest) (*GuildMemberResponse, error) {
@@ -7494,7 +7494,7 @@ func (c *Client) UpdateGuildMember(ctx context.Context, guildID Snowflake, userI
 	return &out, nil
 }
 
-var opUpdateGuildRole = Operation{ID: "update_guild_role", Method: "PATCH", Route: "/guilds/{guild_id}/roles/{role_id}", Major: "guild_id"}
+var opUpdateGuildRole = Operation{ID: "update_guild_role", Method: "PATCH", Route: "/guilds/{guild_id}/roles/{role_id}", Major: "guild_id", IDs: 0b11}
 
 // UpdateGuildRole: PATCH /guilds/{guild_id}/roles/{role_id} · Auth: Bot, User
 func (c *Client) UpdateGuildRole(ctx context.Context, guildID Snowflake, roleID Snowflake, body *GuildRoleUpdateRequest) (*GuildRoleResponse, error) {
@@ -7510,7 +7510,7 @@ func (c *Client) UpdateGuildRole(ctx context.Context, guildID Snowflake, roleID 
 	return &out, nil
 }
 
-var opUpdateGuildRolePositions = Operation{ID: "update_guild_role_positions", Method: "PATCH", Route: "/guilds/{guild_id}/roles", Major: "guild_id"}
+var opUpdateGuildRolePositions = Operation{ID: "update_guild_role_positions", Method: "PATCH", Route: "/guilds/{guild_id}/roles", Major: "guild_id", IDs: 0b1}
 
 // UpdateGuildRolePositions: PATCH /guilds/{guild_id}/roles · Auth: Bot, User
 func (c *Client) UpdateGuildRolePositions(ctx context.Context, guildID Snowflake, body []GuildRolePositionsRequestItem) error {
@@ -7521,7 +7521,7 @@ func (c *Client) UpdateGuildRolePositions(ctx context.Context, guildID Snowflake
 	return c.Do(ctx, &Request{Op: &opUpdateGuildRolePositions, Path: p.String(), Major: string(guildID), Body: body})
 }
 
-var opUpdateGuildSelfAssignableRoles = Operation{ID: "update_guild_self_assignable_roles", Method: "PUT", Route: "/guilds/{guild_id}/self-assignable-roles", Major: "guild_id"}
+var opUpdateGuildSelfAssignableRoles = Operation{ID: "update_guild_self_assignable_roles", Method: "PUT", Route: "/guilds/{guild_id}/self-assignable-roles", Major: "guild_id", IDs: 0b1}
 
 // UpdateGuildSelfAssignableRoles: PUT /guilds/{guild_id}/self-assignable-roles · Auth: Bot, User
 func (c *Client) UpdateGuildSelfAssignableRoles(ctx context.Context, guildID Snowflake, body *GuildSelfAssignableRoleSectionsUpdateRequest) ([]GuildSelfAssignableRoleSectionResponse, error) {
@@ -7534,7 +7534,7 @@ func (c *Client) UpdateGuildSelfAssignableRoles(ctx context.Context, guildID Sno
 	return out, err
 }
 
-var opUpdateGuildSettingsForUser = Operation{ID: "update_guild_settings_for_user", Method: "PATCH", Route: "/users/@me/guilds/{guild_id}/settings", Major: "guild_id"}
+var opUpdateGuildSettingsForUser = Operation{ID: "update_guild_settings_for_user", Method: "PATCH", Route: "/users/@me/guilds/{guild_id}/settings", Major: "guild_id", IDs: 0b1}
 
 // UpdateGuildSettingsForUser: PATCH /users/@me/guilds/{guild_id}/settings · Auth: User
 func (c *Client) UpdateGuildSettingsForUser(ctx context.Context, guildID Snowflake, body *UserGuildSettingsUpdateRequest) (*UserGuildSettingsResponse, error) {
@@ -7549,7 +7549,7 @@ func (c *Client) UpdateGuildSettingsForUser(ctx context.Context, guildID Snowfla
 	return &out, nil
 }
 
-var opUpdateGuildSoundboardSound = Operation{ID: "update_guild_soundboard_sound", Method: "PATCH", Route: "/guilds/{guild_id}/soundboard-sounds/{sound_id}", Major: "guild_id"}
+var opUpdateGuildSoundboardSound = Operation{ID: "update_guild_soundboard_sound", Method: "PATCH", Route: "/guilds/{guild_id}/soundboard-sounds/{sound_id}", Major: "guild_id", IDs: 0b11}
 
 // UpdateGuildSoundboardSound: PATCH /guilds/{guild_id}/soundboard-sounds/{sound_id} · Auth: Bot, User
 func (c *Client) UpdateGuildSoundboardSound(ctx context.Context, guildID Snowflake, soundID Snowflake, body *GuildSoundboardSoundUpdateRequest) (*SoundboardSoundResponse, error) {
@@ -7565,7 +7565,7 @@ func (c *Client) UpdateGuildSoundboardSound(ctx context.Context, guildID Snowfla
 	return &out, nil
 }
 
-var opUpdateGuildSticker = Operation{ID: "update_guild_sticker", Method: "PATCH", Route: "/guilds/{guild_id}/stickers/{sticker_id}", Major: "guild_id"}
+var opUpdateGuildSticker = Operation{ID: "update_guild_sticker", Method: "PATCH", Route: "/guilds/{guild_id}/stickers/{sticker_id}", Major: "guild_id", IDs: 0b11}
 
 // UpdateGuildSticker: PATCH /guilds/{guild_id}/stickers/{sticker_id} · Auth: Bot, User
 func (c *Client) UpdateGuildSticker(ctx context.Context, guildID Snowflake, stickerID Snowflake, body *GuildStickerUpdateRequest) (*GuildStickerResponse, error) {
@@ -7581,7 +7581,7 @@ func (c *Client) UpdateGuildSticker(ctx context.Context, guildID Snowflake, stic
 	return &out, nil
 }
 
-var opUpdateGuildVanityURL = Operation{ID: "update_guild_vanity_url", Method: "PATCH", Route: "/guilds/{guild_id}/vanity-url", Major: "guild_id"}
+var opUpdateGuildVanityURL = Operation{ID: "update_guild_vanity_url", Method: "PATCH", Route: "/guilds/{guild_id}/vanity-url", Major: "guild_id", IDs: 0b1}
 
 // UpdateGuildVanityURL: PATCH /guilds/{guild_id}/vanity-url · Auth: Bot, User
 func (c *Client) UpdateGuildVanityURL(ctx context.Context, guildID Snowflake, body *GuildVanityURLUpdateRequest) (*GuildVanityURLUpdateResponse, error) {
@@ -7596,7 +7596,7 @@ func (c *Client) UpdateGuildVanityURL(ctx context.Context, guildID Snowflake, bo
 	return &out, nil
 }
 
-var opUpdateOauthApplication = Operation{ID: "update_oauth_application", Method: "PATCH", Route: "/oauth2/applications/{id}"}
+var opUpdateOauthApplication = Operation{ID: "update_oauth_application", Method: "PATCH", Route: "/oauth2/applications/{id}", IDs: 0b1}
 
 // UpdateOauthApplication: PATCH /oauth2/applications/{id} · Auth: User
 func (c *Client) UpdateOauthApplication(ctx context.Context, id Snowflake, body *ApplicationUpdateRequest) (*ApplicationResponse, error) {
@@ -7649,7 +7649,7 @@ func (c *Client) UpdateOperatorPassListing(ctx context.Context, body *OperatorPa
 	return &out, nil
 }
 
-var opUpdateRelationshipNickname = Operation{ID: "update_relationship_nickname", Method: "PATCH", Route: "/users/@me/relationships/{user_id}"}
+var opUpdateRelationshipNickname = Operation{ID: "update_relationship_nickname", Method: "PATCH", Route: "/users/@me/relationships/{user_id}", IDs: 0b1}
 
 // UpdateRelationshipNickname: PATCH /users/@me/relationships/{user_id} · Auth: User
 func (c *Client) UpdateRelationshipNickname(ctx context.Context, userID Snowflake, body *RelationshipNicknameUpdateRequest) (*RelationshipResponse, error) {
@@ -7663,7 +7663,7 @@ func (c *Client) UpdateRelationshipNickname(ctx context.Context, userID Snowflak
 	return &out, nil
 }
 
-var opUpdateRoleHoistPositions = Operation{ID: "update_role_hoist_positions", Method: "PATCH", Route: "/guilds/{guild_id}/roles/hoist-positions", Major: "guild_id"}
+var opUpdateRoleHoistPositions = Operation{ID: "update_role_hoist_positions", Method: "PATCH", Route: "/guilds/{guild_id}/roles/hoist-positions", Major: "guild_id", IDs: 0b1}
 
 // UpdateRoleHoistPositions: PATCH /guilds/{guild_id}/roles/hoist-positions · Auth: Bot, User
 func (c *Client) UpdateRoleHoistPositions(ctx context.Context, guildID Snowflake, body []GuildRoleHoistPositionsRequestItem) error {
@@ -7674,7 +7674,7 @@ func (c *Client) UpdateRoleHoistPositions(ctx context.Context, guildID Snowflake
 	return c.Do(ctx, &Request{Op: &opUpdateRoleHoistPositions, Path: p.String(), Major: string(guildID), Body: body})
 }
 
-var opUpdateStageInstance = Operation{ID: "update_stage_instance", Method: "PATCH", Route: "/stage-instances/{channel_id}", Major: "channel_id"}
+var opUpdateStageInstance = Operation{ID: "update_stage_instance", Method: "PATCH", Route: "/stage-instances/{channel_id}", Major: "channel_id", IDs: 0b1}
 
 // UpdateStageInstance: PATCH /stage-instances/{channel_id} · Auth: Bot, User
 func (c *Client) UpdateStageInstance(ctx context.Context, channelID Snowflake, body *StageInstanceUpdateRequest) (*StageInstanceResponse, error) {
@@ -7699,7 +7699,7 @@ func (c *Client) UpdateStreamRegion(ctx context.Context, streamKey string, body 
 	return c.Do(ctx, &Request{Op: &opUpdateStreamRegion, Path: p.String(), Major: streamKey, Body: body})
 }
 
-var opUpdateThreadMemberSettings = Operation{ID: "update_thread_member_settings", Method: "PATCH", Route: "/channels/{channel_id}/thread-members/@me/settings", Major: "channel_id"}
+var opUpdateThreadMemberSettings = Operation{ID: "update_thread_member_settings", Method: "PATCH", Route: "/channels/{channel_id}/thread-members/@me/settings", Major: "channel_id", IDs: 0b1}
 
 // UpdateThreadMemberSettings: PATCH /channels/{channel_id}/thread-members/@me/settings · Auth: User
 func (c *Client) UpdateThreadMemberSettings(ctx context.Context, channelID Snowflake, body *ThreadMemberSettingsRequest) (*ThreadMemberResponse, error) {
@@ -7728,7 +7728,7 @@ func (c *Client) UpdateUserGiftClaimRules(ctx context.Context, code string, body
 	return &out, nil
 }
 
-var opUpdateUserVoiceState = Operation{ID: "update_user_voice_state", Method: "PATCH", Route: "/guilds/{guild_id}/voice-states/{user_id}", Major: "guild_id"}
+var opUpdateUserVoiceState = Operation{ID: "update_user_voice_state", Method: "PATCH", Route: "/guilds/{guild_id}/voice-states/{user_id}", Major: "guild_id", IDs: 0b11}
 
 // UpdateUserVoiceState: PATCH /guilds/{guild_id}/voice-states/{user_id} · Auth: Bot, User
 func (c *Client) UpdateUserVoiceState(ctx context.Context, guildID Snowflake, userID Snowflake, body *VoiceStateUpdateUserRequest) error {
@@ -7776,7 +7776,7 @@ func (c *Client) UpdateWebAuthnCredential(ctx context.Context, credentialID stri
 	return c.Do(ctx, &Request{Op: &opUpdateWebAuthnCredential, Path: p.String(), Body: body})
 }
 
-var opUpdateWebhook = Operation{ID: "update_webhook", Method: "PATCH", Route: "/webhooks/{webhook_id}", Major: "webhook_id"}
+var opUpdateWebhook = Operation{ID: "update_webhook", Method: "PATCH", Route: "/webhooks/{webhook_id}", Major: "webhook_id", IDs: 0b1}
 
 // UpdateWebhook: PATCH /webhooks/{webhook_id} · Auth: Bot, User
 func (c *Client) UpdateWebhook(ctx context.Context, webhookID Snowflake, body *WebhookUpdateRequest) (*WebhookResponse, error) {
@@ -7790,7 +7790,7 @@ func (c *Client) UpdateWebhook(ctx context.Context, webhookID Snowflake, body *W
 	return &out, nil
 }
 
-var opUpdateWebhookWithToken = Operation{ID: "update_webhook_with_token", Method: "PATCH", Route: "/webhooks/{webhook_id}/{token}", Major: "webhook_id"}
+var opUpdateWebhookWithToken = Operation{ID: "update_webhook_with_token", Method: "PATCH", Route: "/webhooks/{webhook_id}/{token}", Major: "webhook_id", IDs: 0b1}
 
 // UpdateWebhookWithToken: PATCH /webhooks/{webhook_id}/{token}
 func (c *Client) UpdateWebhookWithToken(ctx context.Context, webhookID Snowflake, token string, body *WebhookTokenUpdateRequest) (*WebhookTokenResponse, error) {
@@ -7970,7 +7970,7 @@ func (c *Client) VerifyPasswordChangeCode(ctx context.Context, body *PasswordCha
 	return &out, nil
 }
 
-var opVisitDiscoveryGuild = Operation{ID: "visit_discovery_guild", Method: "POST", Route: "/discovery/guilds/{guild_id}/visit", Major: "guild_id"}
+var opVisitDiscoveryGuild = Operation{ID: "visit_discovery_guild", Method: "POST", Route: "/discovery/guilds/{guild_id}/visit", Major: "guild_id", IDs: 0b1}
 
 // VisitDiscoveryGuild: POST /discovery/guilds/{guild_id}/visit · Auth: User
 func (c *Client) VisitDiscoveryGuild(ctx context.Context, guildID Snowflake) (*GuildVisitStartResponse, error) {
@@ -8000,7 +8000,7 @@ func (c *Client) VisitInviteGuild(ctx context.Context, inviteCode string) (*Guil
 	return &out, nil
 }
 
-var opWithdrawDiscoveryApplication = Operation{ID: "withdraw_discovery_application", Method: "DELETE", Route: "/guilds/{guild_id}/discovery", Major: "guild_id"}
+var opWithdrawDiscoveryApplication = Operation{ID: "withdraw_discovery_application", Method: "DELETE", Route: "/guilds/{guild_id}/discovery", Major: "guild_id", IDs: 0b1}
 
 // WithdrawDiscoveryApplication: DELETE /guilds/{guild_id}/discovery · Auth: Bot, User
 func (c *Client) WithdrawDiscoveryApplication(ctx context.Context, guildID Snowflake) error {
