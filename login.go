@@ -211,13 +211,16 @@ func (c *Client) restore(ctx context.Context, list []*shard) {
 	if len(back) == 0 {
 		return
 	}
-	// The server does not say again who the bot is.
-	me, err := c.call[Account](ctx, rest.Ops.GetCurrentUser, nil)
-	if err != nil {
+	anew := func(err error) { // a new session tells everything by itself
 		c.report(fmt.Errorf("fluxer: continue the session: %w", err))
 		for _, s := range back {
 			s.session = ""
 		}
+	}
+	// The server does not say again who the bot is.
+	me, err := c.call[Account](ctx, rest.Ops.GetCurrentUser, nil)
+	if err != nil {
+		anew(err)
 		return
 	}
 	c.setUser(me)
@@ -226,7 +229,8 @@ func (c *Client) restore(ctx context.Context, list []*shard) {
 	}
 	ids, err := c.guildIDs(ctx)
 	if err != nil {
-		c.report(fmt.Errorf("fluxer: continue the session: %w", err))
+		anew(err)
+		return
 	}
 	for _, s := range back {
 		s.missing = slices.DeleteFunc(slices.Clone(ids), func(id Snowflake) bool { return ShardIDForGuildID(id, s.count) != s.id })
