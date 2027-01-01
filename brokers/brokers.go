@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"runtime"
 	"runtime/debug"
 	"slices"
 	"strings"
@@ -207,7 +208,8 @@ func (b *redisBroker) join(ctx context.Context, event string) error {
 	return nil
 }
 
-// Unsubscribe stops receiving these events.
+// Unsubscribe stops receiving these events. It waits until the handler that is still running is done, but at most until ctx ends, and
+// not at all if a handler calls it.
 func (b *redisBroker) Unsubscribe(ctx context.Context, events ...string) error {
 	b.mu.Lock()
 	for _, event := range events {
@@ -216,14 +218,33 @@ func (b *redisBroker) Unsubscribe(ctx context.Context, events ...string) error {
 	done := b.done
 	b.restart()
 	b.mu.Unlock()
-	if done != nil {
-		<-done // otherwise the question that is still running would sign in again
+	if done != nil && !inHandler() {
+		select {
+		case <-done: // otherwise the question that is still running would sign in again
+		case <-ctx.Done():
+			return ctx.Err()
+		}
 	}
 	var errs []error
 	for _, event := range events {
 		errs = append(errs, b.client.XGroupDelConsumer(ctx, event, b.options.Group, b.options.Name).Err())
 	}
 	return errors.Join(errs...)
+}
+
+// inHandler reports whether handle is among the callers. A handler that waited for itself would never end.
+func inHandler() bool {
+	pcs := make([]uintptr, 1024)
+	frames := runtime.CallersFrames(pcs[:runtime.Callers(1, pcs)])
+	for {
+		f, more := frames.Next()
+		if strings.HasSuffix(f.Function, ".(*redisBroker).handle") {
+			return true
+		}
+		if !more {
+			return false
+		}
+	}
 }
 
 // restart listens to what is subscribed by now. mu must be held.
@@ -317,7 +338,7 @@ func (b *redisBroker) send(ctx context.Context, event string, data any, more ...
 	return b.client.XAdd(ctx, args).Err()
 }
 
-// Destroy stops receiving. The Redis client stays open.
+// Destroy stops receiving, see Unsubscribe. The Redis client stays open.
 func (b *redisBroker) Destroy(ctx context.Context) error {
 	b.mu.Lock()
 	events := slices.Collect(maps.Keys(b.events))
