@@ -1,6 +1,7 @@
 package fluxer
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"crypto/subtle"
@@ -44,6 +45,7 @@ type ShardingManager struct {
 	onCreate  handlers[func(*Shard)]
 	preparing sync.Mutex
 	listener  net.Listener
+	users     int // who still needs the listener, it closes after the last one
 	running   sync.WaitGroup
 }
 
@@ -87,6 +89,7 @@ func (m *ShardingManager) Spawn(ctx context.Context, options ...MultipleShardSpa
 	if err := m.prepare(ctx); err != nil {
 		return err
 	}
+	defer m.release()
 	ids := m.options.ShardList
 	if len(ids) == 0 {
 		for id := range m.TotalShards() {
@@ -118,14 +121,15 @@ func (m *ShardingManager) CreateShard(id ...int) *Shard {
 	return s
 }
 
-// prepare finds out how many shards there are and waits for the programs to report, once.
+// prepare finds out how many shards there are, once, and lets the programs report until release.
 func (m *ShardingManager) prepare(ctx context.Context) error {
 	m.preparing.Lock()
 	defer m.preparing.Unlock()
 	if m.listener != nil {
+		m.users++
 		return nil
 	}
-	total := m.options.TotalShards
+	total := cmp.Or(m.TotalShards(), m.options.TotalShards)
 	if total <= 0 {
 		n, err := FetchRecommendedShardCount(ctx, m.options.Token, FetchRecommendedShardCountOptions{Instance: m.options.Instance})
 		if err != nil {
@@ -138,8 +142,17 @@ func (m *ShardingManager) prepare(ctx context.Context) error {
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.total = total
+	m.total, m.users = total, 1
 	return nil
+}
+
+func (m *ShardingManager) release() {
+	m.preparing.Lock()
+	defer m.preparing.Unlock()
+	if m.users--; m.users == 0 {
+		_ = m.listener.Close()
+		m.listener = nil
+	}
 }
 
 // gap: without a pause, a negative one is none.
@@ -159,10 +172,6 @@ func (m *ShardingManager) listen(ctx context.Context) error {
 		return fmt.Errorf("fluxer: sharding manager: %w", err)
 	}
 	m.listener = l
-	context.AfterFunc(ctx, func() {
-		m.running.Wait()
-		_ = l.Close()
-	})
 	go func() {
 		for {
 			conn, err := l.Accept()
@@ -280,7 +289,8 @@ type Shard struct {
 	Manager *ShardingManager
 
 	mu     sync.Mutex
-	life   context.Context // of the manager
+	life   context.Context // the ctx of Spawn
+	leave  func() bool     // forgets that the listener is needed until life ends
 	cmd    *exec.Cmd
 	pipe   *shardPipe
 	ready  bool
@@ -342,20 +352,29 @@ func (s *Shard) connection() *shardPipe {
 	return s.pipe
 }
 
+// lifetime is the ctx of Spawn.
+func (s *Shard) lifetime() context.Context {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.life
+}
+
 const stopTime = 10 * time.Second // then it is killed
 
 // Spawn starts the program and waits until it is ready, without a timeout 30 seconds. It runs until ctx ends. ShardingManager.Spawn
 // does this by itself.
 func (s *Shard) Spawn(ctx context.Context, timeout ...time.Duration) error {
-	return s.spawn(ctx, context.Background(), first(timeout))
+	return s.spawn(ctx, nil, first(timeout))
 }
 
-// spawn starts nothing if planned has ended.
+// spawn starts it again under the ctx from before with planned, and not at all if planned has ended.
 func (s *Shard) spawn(ctx, planned context.Context, timeout time.Duration) error {
 	m := s.Manager
 	if err := m.prepare(ctx); err != nil {
 		return err
 	}
+	release, address := m.release, m.listener.Addr().String()
+	defer func() { release() }()
 	file := m.file
 	if file == "" {
 		self, err := os.Executable()
@@ -365,7 +384,7 @@ func (s *Shard) spawn(ctx, planned context.Context, timeout time.Duration) error
 		file = self
 	}
 	s.mu.Lock()
-	if planned.Err() != nil {
+	if planned != nil && planned.Err() != nil {
 		s.mu.Unlock()
 		return nil
 	}
@@ -376,11 +395,15 @@ func (s *Shard) spawn(ctx, planned context.Context, timeout time.Duration) error
 	if s.rest != nil {
 		s.rest()
 	}
-	if s.life == nil {
-		s.life = ctx
+	if planned == nil || s.life == nil {
+		if s.leave != nil && s.leave() {
+			m.release()
+		}
+		s.life, s.leave = ctx, context.AfterFunc(ctx, m.release) // it may start again until then
+		release = func() {}
 	}
 	cmd := exec.CommandContext(s.life, file, m.options.ShardArgs...)
-	cmd.Env = append(os.Environ(), envManager+"="+m.listener.Addr().String(), envSecret+"="+m.secret,
+	cmd.Env = append(os.Environ(), envManager+"="+address, envSecret+"="+m.secret,
 		envShards+"="+strconv.Itoa(s.ID), envShardCount+"="+strconv.Itoa(m.TotalShards()))
 	if m.options.Token != "" {
 		cmd.Env = append(cmd.Env, envToken+"="+m.options.Token)
@@ -486,7 +509,7 @@ func (s *Shard) Respawn(ctx context.Context, options ...ShardRespawnOptions) err
 	o := first(options)
 	s.Kill()
 	s.mu.Lock()
-	exited := s.exited
+	exited, life := s.exited, s.life
 	s.mu.Unlock()
 	if exited != nil {
 		select {
@@ -498,7 +521,13 @@ func (s *Shard) Respawn(ctx context.Context, options ...ShardRespawnOptions) err
 	if !pause(ctx, gap(o.Delay, 500*time.Millisecond)) {
 		return ctx.Err()
 	}
-	return s.Spawn(ctx, o.Timeout)
+	if life == nil {
+		life = ctx
+	}
+	if err := s.spawn(ctx, life, o.Timeout); err != nil {
+		return err
+	}
+	return life.Err() // once that has ended, only Spawn starts it again
 }
 
 func (s *Shard) handle(p *shardPipe, q shardMessage) {
@@ -522,12 +551,13 @@ func (s *Shard) handle(p *shardPipe, q shardMessage) {
 	case kindMessage:
 		s.onMessage.tell(one(q.Data))
 	case kindEval, kindFetch:
-		go p.answer(q, func() (any, error) { return s.Manager.each(s.life, q) })
+		go p.answer(q, func() (any, error) { return s.Manager.each(s.lifetime(), q) })
 	case kindRespawn:
 		var o MultipleShardRespawnOptions
 		if jsonv2.Unmarshal(q.Data, &o) == nil {
 			go func() {
-				if err := s.Manager.RespawnAll(s.life, o); err != nil && s.life.Err() == nil {
+				life := s.lifetime()
+				if err := s.Manager.RespawnAll(life, o); err != nil && life.Err() == nil {
 					s.onError.tell(one(err))
 				}
 			}()
