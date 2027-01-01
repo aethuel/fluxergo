@@ -75,6 +75,7 @@ func (c *VoiceConnection) connect(ctx context.Context, v *fluxer.VoiceServer) er
 	if own := ownHTTPClient(c.client); own != nil {
 		var err error
 		if way, err = openTunnel(own, v.Endpoint); err != nil {
+			room.Disconnect()
 			return fmt.Errorf("voice: voice server: %w", err)
 		}
 		endpoint, hangUp = way.address, func() { room.Disconnect(); way.close() }
@@ -116,6 +117,9 @@ func join(ctx, dead context.Context, room *lksdk.Room, hangUp func(), endpoint, 
 	cause := ErrDisconnected // it hung up while we were still connecting
 	select {
 	case <-done:
+		if err != nil {
+			hangUp() // a room keeps running until then, even if it never got anywhere
+		}
 		return err
 	case <-dead.Done():
 	case <-ctx.Done():
