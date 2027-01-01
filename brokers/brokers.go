@@ -407,6 +407,10 @@ func (b *RPCRedisBroker) Call[R any](ctx context.Context, event string, data any
 }
 
 func late(ctx context.Context, err error) error {
+	// The connection has the same deadline and can be a moment quicker than ctx. Far before it, the limit was one of the client itself.
+	if end, _ := ctx.Deadline(); errors.Is(err, context.DeadlineExceeded) && time.Until(end) < 100*time.Millisecond {
+		<-ctx.Done()
+	}
 	if ctx.Err() != nil {
 		return context.Cause(ctx)
 	}
