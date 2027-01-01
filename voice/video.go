@@ -629,6 +629,8 @@ func (c *VoiceConnection) pace(ctx context.Context, out *output, next func() ([]
 	}
 }
 
+const maxPicture = 32 << 20 // more is no picture but a broken file
+
 // --- IVF ---
 
 type ivfSource struct {
@@ -695,7 +697,7 @@ func (s *ivfSource) read() error {
 		return io.EOF
 	}
 	n := int(binary.LittleEndian.Uint32(s.header[:]))
-	if n > 32<<20 {
+	if n > maxPicture {
 		s.pending = nil
 		return ErrNotVideo
 	}
@@ -773,6 +775,9 @@ func (s *nalSource) NextPicture() ([]byte, time.Duration, error) {
 		if hasSlice && begins {
 			return s.picture, s.d, nil
 		}
+		if len(s.picture)+len(s.nal) > maxPicture {
+			return nil, 0, ErrNotVideo
+		}
 		s.picture = append(append(s.picture, 0, 0, 0, 1), s.nal...)
 		hasSlice = hasSlice || slice
 		s.nal = nil
@@ -809,7 +814,7 @@ func (s *nalSource) next() ([]byte, error) {
 		} else {
 			zeros = 0
 		}
-		if len(nal) > 32<<20 {
+		if len(nal) > maxPicture {
 			return nil, ErrNotVideo
 		}
 		nal = append(nal, b)

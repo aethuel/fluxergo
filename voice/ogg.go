@@ -18,6 +18,8 @@ type Source interface {
 // ErrNotOpus: the file is not Ogg with Opus audio.
 var ErrNotOpus = errors.New("voice: not an Ogg Opus file (convert it: ffmpeg -i music.mp3 -c:a libopus music.ogg)")
 
+const maxPacket = 64 << 10 // Opus itself allows about 61 KB
+
 // RFC 3533 and RFC 7845. Only the current packet is held in memory.
 type oggSource struct {
 	r        *bufio.Reader
@@ -25,6 +27,8 @@ type oggSource struct {
 	segments []byte // segment lengths of the current page not read yet
 	table    [255]byte
 	packet   []byte
+	stream   uint32 // the number of the sound
+	pages    int    // of this stream so far
 }
 
 // NewOggSource reads an Ogg Opus file or stream.
@@ -62,8 +66,14 @@ func (s *oggSource) next() ([]byte, error) {
 		n := int(s.segments[0])
 		s.segments = s.segments[1:]
 		start := len(s.packet)
-		s.packet = append(s.packet, make([]byte, n)...)
-		if _, err := io.ReadFull(s.r, s.packet[start:]); err != nil {
+		if start+n <= maxPacket {
+			s.packet = append(s.packet, make([]byte, n)...)
+			if _, err := io.ReadFull(s.r, s.packet[start:]); err != nil {
+				return nil, io.ErrUnexpectedEOF
+			}
+		} else if !bytes.HasPrefix(s.packet, []byte("OpusTags")) {
+			return nil, ErrNotOpus
+		} else if _, err := s.r.Discard(n); err != nil { // tags may contain a large cover, nobody needs it
 			return nil, io.ErrUnexpectedEOF
 		}
 		if n < 255 { // shorter segments end a packet, even across pages
@@ -72,16 +82,44 @@ func (s *oggSource) next() ([]byte, error) {
 	}
 }
 
+// page goes to the next page of the sound. A file may also hold a cover or a video as a stream of its own.
 func (s *oggSource) page() error {
-	if _, err := io.ReadFull(s.r, s.header[:]); err != nil {
-		return io.EOF
+	for {
+		if _, err := io.ReadFull(s.r, s.header[:]); err != nil {
+			return io.EOF
+		}
+		if string(s.header[:4]) != "OggS" {
+			return ErrNotOpus
+		}
+		s.segments = s.table[:s.header[26]]
+		if _, err := io.ReadFull(s.r, s.segments); err != nil {
+			return err
+		}
+		stream := binary.LittleEndian.Uint32(s.header[14:])
+		if s.pages > 0 && stream == s.stream {
+			s.pages++
+			return nil
+		}
+		// A second sound beside the first begins right after its first page and is skipped. If its tags come before ours, it is the
+		// next song, and the one before had only that page.
+		head, _ := s.r.Peek(8)
+		switch {
+		case s.pages == 0, s.pages > 1 && string(head) == "OpusHead":
+			s.stream, s.pages = stream, 1
+			return nil
+		case s.pages == 1 && string(head) == "OpusTags":
+			s.stream, s.pages = stream, 2
+			return nil
+		}
+		size := 0
+		for _, n := range s.segments {
+			size += int(n)
+		}
+		s.segments = nil
+		if _, err := s.r.Discard(size); err != nil {
+			return io.ErrUnexpectedEOF
+		}
 	}
-	if string(s.header[:4]) != "OggS" {
-		return ErrNotOpus
-	}
-	s.segments = s.table[:s.header[26]]
-	_, err := io.ReadFull(s.r, s.segments)
-	return err
 }
 
 // RFC 6716, section 3.1
