@@ -3,6 +3,7 @@ package rest
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"mime"
 	"net/http"
@@ -48,6 +49,9 @@ func (c *Client) UploadAttachments(ctx context.Context, channelID Snowflake, fil
 	plan := &PresignedAttachmentUploadRequest{}
 	sources := make([]io.ReaderAt, len(files))
 	for i, f := range files {
+		if err := f.checkType(); err != nil {
+			return nil, fmt.Errorf("fluxer: %w", err)
+		}
 		r, size, ok := f.section()
 		if !ok {
 			return nil, errors.New("fluxer: " + f.Name + ": the size of the file is not known")

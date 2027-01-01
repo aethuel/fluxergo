@@ -4,11 +4,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/json/v2"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
 	"reflect"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 )
@@ -21,6 +23,13 @@ type body struct {
 	starts      []int64
 	raw         bool
 	sent        chan struct{} // closed when the transport no longer reads the files
+}
+
+func (f File) checkType() error {
+	if strings.ContainsAny(f.ContentType, "\r\n") { // they would add headers of their own
+		return fmt.Errorf("%s: %q is no content type", f.Name, f.ContentType)
+	}
+	return nil
 }
 
 func newBody(r *Request) (*body, error) {
@@ -40,6 +49,9 @@ func newBody(r *Request) (*body, error) {
 		}
 	}
 	for _, f := range r.Files {
+		if err := f.checkType(); err != nil {
+			return nil, err
+		}
 		start := int64(-1)
 		if s, ok := f.Reader.(io.Seeker); ok {
 			start, _ = s.Seek(0, io.SeekCurrent)
