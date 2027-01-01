@@ -1,6 +1,7 @@
 package fluxer
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"iter"
@@ -222,7 +223,11 @@ func (m *Message) FetchReference(ctx context.Context) (*Message, error) {
 	if r == nil || r.MessageID == "" {
 		return nil, nil
 	}
-	return m.client.channel(r.ChannelID, m.GuildID).Messages.Fetch(ctx, r.MessageID)
+	guild := r.GuildID
+	if r.Type != MessageReferenceType.Forward { // without a guild, a forwarded one comes from a direct message
+		guild = cmp.Or(guild, m.GuildID)
+	}
+	return m.client.channel(r.ChannelID, guild).Messages.Fetch(ctx, r.MessageID)
 }
 
 // FetchWebhook fetches the webhook that has written the message.
