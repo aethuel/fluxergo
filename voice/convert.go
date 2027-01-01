@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/pion/opus"
@@ -141,20 +142,35 @@ func (s *numbersFrom) close() {
 	})
 }
 
-// closing also closes where the sounds came from.
-type closing struct {
-	sounds
-	from io.Closer
-	once sync.Once
+// feed remembers how an io.Reader ended. The formats cannot tell whether a recording was cut off or a connection broke.
+type feed struct {
+	io.Reader
+	broken atomic.Pointer[error]
+	once   sync.Once
 }
 
-func (c *closing) close() {
-	c.once.Do(func() {
-		if c.from != nil {
-			_ = c.from.Close()
+func (f *feed) Read(p []byte) (int, error) {
+	n, err := f.Reader.Read(p)
+	if err != nil && !errors.Is(err, io.EOF) {
+		f.broken.Store(&err)
+	}
+	return n, err
+}
+
+// reason is io.EOF unless it broke.
+func (f *feed) reason() error {
+	if err := f.broken.Load(); err != nil {
+		return *err
+	}
+	return io.EOF
+}
+
+func (f *feed) close() {
+	f.once.Do(func() {
+		if c := closerOf(f.Reader); c != nil {
+			_ = c.Close()
 		}
 	})
-	c.sounds.close()
 }
 
 // --- ffmpeg ---

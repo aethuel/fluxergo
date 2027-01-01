@@ -14,6 +14,8 @@ From the web, for example a radio station:
 resource, err := voice.CreateAudioResource("https://example.com/radio.mp3")
 ```
 
+What to do when the station is gone for a while: [Radio stations](Audio-Player#radio-stations).
+
 Or from anything you can read from, such as an answer to a request:
 
 ```go

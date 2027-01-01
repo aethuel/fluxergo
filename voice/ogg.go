@@ -85,8 +85,10 @@ func (s *oggSource) next() ([]byte, error) {
 // page goes to the next page of the sound. A file may also hold a cover or a video as a stream of its own.
 func (s *oggSource) page() error {
 	for {
-		if _, err := io.ReadFull(s.r, s.header[:]); err != nil {
-			return io.EOF
+		if n, err := io.ReadFull(s.r, s.header[:]); n > 0 && errors.Is(err, io.ErrUnexpectedEOF) {
+			return io.EOF // a recording that was cut off is as good as one that has ended
+		} else if err != nil {
+			return err
 		}
 		if string(s.header[:4]) != "OggS" {
 			return ErrNotOpus

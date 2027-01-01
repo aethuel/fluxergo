@@ -56,6 +56,7 @@ type AudioResource struct {
 	Volume *VolumeTransformer
 
 	open    func(ctx context.Context) (sounds, error)
+	feed    *feed // nil if it is no io.Reader
 	padding int
 	ctx     context.Context //nolint:containedctx // ends with the resource
 	stop    context.CancelFunc
@@ -145,22 +146,19 @@ func CreateAudioResource(input any, options ...CreateAudioResourceOptions) (*Aud
 				return nil, err
 			}
 		}
+		r.feed = &feed{Reader: in}
 		r.open = func(ctx context.Context) (sounds, error) {
-			b, kind := bufio.NewReaderSize(in, sniffSize), o.InputType
+			b, kind := bufio.NewReaderSize(r.feed, sniffSize), o.InputType
 			if kind == "" {
 				kind = sniff(b)
 			}
 			if kind != StreamType.Arbitrary {
-				return read(kind, b, closerOf(in))
+				return read(kind, b, nil)
 			}
 			if err := needsFFmpeg(); err != nil {
 				return nil, err
 			}
-			s, err := convert(ctx, "pipe:0", b)
-			if err != nil {
-				return nil, err
-			}
-			return &closing{sounds: s, from: closerOf(in)}, nil
+			return convert(ctx, "pipe:0", b)
 		}
 	default:
 		return nil, fmt.Errorf("voice: an audio resource needs a path, an address, an io.Reader or a voice.Source, not %T", input)
@@ -213,6 +211,10 @@ func (r *AudioResource) close() {
 
 // load reads ahead, so that a slow disk or network is not heard.
 func (r *AudioResource) load() {
+	if r.feed != nil {
+		defer context.AfterFunc(r.ctx, r.feed.close)() // open may be waiting for the first sound
+		defer r.feed.close()
+	}
 	s, err := r.open(r.ctx)
 	if err == nil {
 		defer context.AfterFunc(r.ctx, s.close)() // also ends a read that is waiting
@@ -231,6 +233,9 @@ func (r *AudioResource) load() {
 		if n == 0 {
 			r.tell()
 		}
+	}
+	if r.feed != nil && errors.Is(err, io.EOF) {
+		err = r.feed.reason()
 	}
 	r.mu.Lock()
 	if r.over = true; !errors.Is(err, io.EOF) && r.ctx.Err() == nil {

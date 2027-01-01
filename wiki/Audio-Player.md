@@ -101,7 +101,7 @@ To skip a song, `player.Stop()` is enough: the player becomes `Idle`, and the ne
 
 ## Handling errors
 
-A file can be broken, or a radio station can go off the air. `OnError` tells you which resource it was:
+A file can be broken, or an address can be wrong. `OnError` tells you which resource it was:
 
 ```go
 player.OnError(func(err *voice.AudioPlayerError) {
@@ -110,6 +110,44 @@ player.OnError(func(err *voice.AudioPlayerError) {
 ```
 
 Afterwards, the player is `Idle`. So the list of songs above simply goes on with the next one.
+
+> [!IMPORTANT]
+> **`Idle` always tells you that something is over, `OnError` does not.** When a radio station goes off the air, it often looks like a song that has ended, and then there is no error.
+
+## Radio stations
+
+You play a radio station like a song. But it has no end, and it can be gone for a while.
+
+If nothing arrives for a tenth of a second, the player stops. Give a radio station more time. Meanwhile there is silence, and as soon as something arrives, it goes on:
+
+```go
+player := voice.CreateAudioPlayer(voice.CreateAudioPlayerOptions{
+	MaxMissedFrames: 500, // 10 seconds, because each one lasts 20 milliseconds
+})
+```
+
+If you play an address, it also uses this time to connect again. That helps if the station is back after a few seconds. If it takes longer, the player becomes `Idle`, and you have to start again yourself:
+
+```go
+for ctx.Err() == nil {
+	resource, err := voice.CreateAudioResource("https://example.com/radio.mp3")
+	if err != nil {
+		log.Print(err)
+		return
+	}
+	player.Play(resource)
+	if err := voice.EntersState(ctx, player, voice.AudioPlayerStatus.Idle); err != nil {
+		break // ctx has ended
+	}
+	time.Sleep(5 * time.Second) // do not ask the station all the time
+}
+player.Stop()
+```
+
+This plays until `ctx` ends. Start it with `go`, so that your bot can do something else meanwhile, and use the player only for the radio.
+
+> [!NOTE]
+> After a pause, the player goes on where it was. So from then on, you hear the radio later than everybody else. To hear it live again, play it anew.
 
 ## Without listeners
 
