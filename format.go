@@ -137,17 +137,33 @@ func lines[T any](items []T, indent string, mark func(int) string) string {
 // Spoiler hides the text until somebody clicks it.
 func Spoiler(text string) string { return "||" + text + "||" }
 
+// Fluxer takes these out of every message. Marks on both sides of one would become a longer row.
+var removed = strings.NewReplacer("\f", "", "\u202e", "")
+
 // InlineCode shows text as code within a line.
 func InlineCode(text string) string {
-	if strings.Contains(text, "`") {
-		return "`` " + text + " ``"
+	text = removed.Replace(text)
+	mark := "`"
+	if strings.HasSuffix(text, `\`) { // Fluxer would skip a single mark behind it
+		mark = "``"
 	}
-	return "`" + text + "`"
+	for strings.Contains(text, mark) { // it ends at the same number of them as at the beginning
+		mark += "`"
+	}
+	if strings.Contains(text, "`") {
+		text = " " + text + " "
+	}
+	return mark + text + mark
 }
 
 // CodeBlock shows text as a block of code. The language can be empty, otherwise for example "go".
 func CodeBlock(language, text string) string {
-	return "```" + language + "\n" + strings.ReplaceAll(text, "```", "`\u200b``") + "\n```"
+	text = removed.Replace(text)
+	fence := "```"
+	for strings.Contains(text, fence) {
+		fence += "`"
+	}
+	return fence + language + "\n" + text + "\n" + fence
 }
 
 // Hyperlink shows text that leads to an address.
