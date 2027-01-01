@@ -473,51 +473,110 @@ func (c *Client) api() string {
 	return c.endpoints.Load().APIPublic
 }
 
-// ErrTimeout: a request was sent, but no answer came in time, see Options.Timeout.
+// ErrTimeout: the server took too long to answer or to go on, see Options.Timeout.
 var ErrTimeout = errors.New("fluxer: no answer from the server")
 
-type waitingBody struct {
+// clock ends a request when the server lets it wait for too long.
+type clock struct {
+	limit time.Duration
+	ctx   context.Context //nolint:containedctx // of the request
+	end   context.CancelCauseFunc
+
+	mu    sync.Mutex
+	timer *time.Timer
+	over  bool
+}
+
+func (c *clock) start() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	switch {
+	case c.over:
+	case c.timer == nil:
+		c.timer = time.AfterFunc(c.limit, func() { c.end(ErrTimeout) })
+	default:
+		c.timer.Reset(c.limit)
+	}
+}
+
+// stop with over is for good.
+func (c *clock) stop(over bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.over = c.over || over
+	if c.timer != nil {
+		c.timer.Stop()
+	}
+}
+
+func (c *clock) explain(err error) error {
+	if err != nil && errors.Is(context.Cause(c.ctx), ErrTimeout) {
+		return fmt.Errorf("%w within %s", ErrTimeout, c.limit)
+	}
+	return err
+}
+
+// sending is a body on its way out. The time counts between two reads: then the connection takes nothing. During a read, the server
+// waits for us.
+type sending struct {
 	io.ReadCloser
-	done context.CancelCauseFunc
+	*clock
 }
 
-func (b waitingBody) Close() error {
-	defer b.done(nil)
-	return b.ReadCloser.Close()
+func (s sending) Read(p []byte) (int, error) {
+	s.stop(false)
+	defer s.start()
+	return s.ReadCloser.Read(p)
 }
 
-// send counts the time from when everything is sent, so large files may take as long as they need.
+// receiving is an answer. The time only counts during a read, so whoever takes it may be as slow as they like.
+type receiving struct {
+	io.ReadCloser
+	*clock
+}
+
+func (r receiving) Read(p []byte) (int, error) {
+	r.start()
+	n, err := r.ReadCloser.Read(p)
+	r.stop(false)
+	if err == io.EOF { //nolint:errorlint // a reader returns exactly this
+		return n, err
+	}
+	return n, r.explain(err)
+}
+
+func (r receiving) Close() error {
+	defer r.end(nil)
+	return r.ReadCloser.Close()
+}
+
+const smallBody = 64 << 10 // fits into the buffers of the connection
+
+// send gives up when nothing goes on for too long. Large files may take as long as they need.
 func (c *Client) send(req *http.Request) (*http.Response, error) {
 	limit := c.options.timeout()
 	if limit <= 0 {
 		return c.HTTP.Do(req)
 	}
 	ctx, cancel := context.WithCancelCause(req.Context())
-	var mu sync.Mutex
-	var timer *time.Timer
-	stop := func() {
-		if timer != nil {
-			timer.Stop()
+	out := &clock{limit: limit, ctx: ctx, end: cancel}
+	req = req.WithContext(httptrace.WithClientTrace(ctx, &httptrace.ClientTrace{WroteRequest: func(httptrace.WroteRequestInfo) { out.start() }}))
+	if req.Body != nil && req.Body != http.NoBody && (req.ContentLength <= 0 || req.ContentLength > smallBody) {
+		req.Body = sending{req.Body, out}
+		if again := req.GetBody; again != nil {
+			req.GetBody = func() (io.ReadCloser, error) {
+				b, err := again()
+				return sending{b, out}, err
+			}
 		}
 	}
-	trace := &httptrace.ClientTrace{WroteRequest: func(httptrace.WroteRequestInfo) {
-		mu.Lock()
-		defer mu.Unlock()
-		stop()
-		timer = time.AfterFunc(limit, func() { cancel(ErrTimeout) })
-	}}
-	res, err := c.HTTP.Do(req.WithContext(httptrace.WithClientTrace(ctx, trace)))
-	mu.Lock()
-	stop()
-	mu.Unlock()
+	res, err := c.HTTP.Do(req)
+	out.stop(true) // the transport may still be sending
 	if err != nil {
-		if errors.Is(context.Cause(ctx), ErrTimeout) {
-			err = fmt.Errorf("%w within %s", ErrTimeout, limit)
-		}
-		cancel(nil)
-		return nil, err
+		defer cancel(nil)
+		return nil, out.explain(err)
 	}
-	res.Body = waitingBody{res.Body, cancel}
+	res.Body = receiving{res.Body, &clock{limit: limit, ctx: ctx, end: cancel}}
 	return res, nil
 }
 

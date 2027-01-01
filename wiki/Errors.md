@@ -112,6 +112,8 @@ client := fluxer.NewClient(fluxer.ClientOptions{EnforceNonce: true})
 
 ## A limit for waiting
 
+If the server stands still for 30 seconds, the call ends with `rest.ErrTimeout`, also in the middle of a file. See `Timeout` in the [client options](Client-Options#requests).
+
 A call can take a while, for example because of a rate limit. If you do not want to wait that long, say so:
 
 ```go

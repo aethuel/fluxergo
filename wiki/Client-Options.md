@@ -119,6 +119,7 @@ client := fluxer.NewClient(fluxer.ClientOptions{
 | Field | Meaning |
 | ----- | ------- |
 | `HTTP` | your own `*http.Client` |
+| `Timeout` | how long the server may stand still, 30 seconds without it. Large files may take longer as long as they move |
 | `GlobalRequestsPerSecond` | 50 without it. For instances that allow more, `-1` for any number |
 | `API` | send the requests to a proxy of your own, see [Large bots](Large-Bots#one-limit-for-all-programs) |
 | `Headers`, `UserAgentAppendix` | sent along with every request |

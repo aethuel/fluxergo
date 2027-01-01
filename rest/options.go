@@ -11,8 +11,8 @@ type Options struct {
 	HTTP *http.Client
 	// API is where the requests go instead of the address the instance names, for example to a Proxy.
 	API string
-	// Timeout is how long to wait for an answer once everything is sent. The default is 30 seconds, a negative value
-	// waits forever.
+	// Timeout is how long the server may take to answer, or to go on in the middle of a transfer. Large files may take longer than
+	// that, only standstill ends them. The default is 30 seconds, a negative value waits forever.
 	Timeout time.Duration
 	// Retries is how often a request is repeated if the connection or the server fails: 3 without it, a negative value never does.
 	// What creates something is not repeated, because it could then exist twice. Rate limits do not count.
