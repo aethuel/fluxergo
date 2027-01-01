@@ -107,7 +107,7 @@ if quack != nil {
 }
 ```
 
-The server's own sounds are in `guild.SoundboardSounds.FetchAll(ctx)`. The bot needs the permissions `Speak` and `UseSoundboard`, and it can play one sound every 1.75 seconds.
+The server's own sounds are in `guild.SoundboardSounds.FetchAll(ctx)`. The bot needs the permissions `Speak` and `UseSoundboard`, and it can play four sounds in a row, then one every 1.25 seconds. Before version 2026.1230, it was one every 1.75 seconds. Everybody in the call shares a second limit. If it is too much, fluxergo waits by itself.
 
 If somebody else plays a sound in this channel, you get an event:
 

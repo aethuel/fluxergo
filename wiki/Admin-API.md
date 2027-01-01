@@ -28,6 +28,16 @@ for user, err := range a.AllUsers(ctx, "max") { // everybody who matches
 
 `a.AllGuilds(ctx, search)` does the same with servers. An empty search finds everything.
 
+### Service accounts
+
+Since version 2026.1231, whoever runs the instance can give a program a key of its own that is only allowed to do certain things. It begins with `fas_`. Fluxer only accepts it on a separate port for the admin API, which usually cannot be reached from other computers. So run your program on the same computer, and name that address yourself:
+
+```go
+a := &admin.Client{Client: rest.NewAt("http://127.0.0.1:9000", rest.Admin(apiKey))}
+```
+
+For this, the instance needs the settings `FLUXER_API_ADMIN_PORT` and `FLUXER_API_ADMIN_SERVICE_ACCOUNTS_FILE`. In a normal installation, both names begin with `FLUXER_NATIVE_API__` in addition. With `FLUXER_API_ADMIN_KEYS_ENABLED=false`, all other admin keys stop working, and you get the error `401` with them.
+
 ## Creating an account
 
 The person chooses their password themselves, with a link you give them:

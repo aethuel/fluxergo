@@ -156,13 +156,18 @@ func (c *Client) Endpoints(ctx context.Context) (*Endpoints, error) {
 	if err := json.UnmarshalRead(res.Body, &doc); err != nil {
 		return nil, fmt.Errorf("fluxer: read discovery: %w", err)
 	}
-	if doc.Endpoints.APIPublic == "" {
-		return nil, errors.New("fluxer: discovery without an API address")
-	}
 	doc.Endpoints.tagless = doc.Features.TagStyle == "none" || doc.Features.Identity == "username"
 	doc.Endpoints.ahead = doc.Features.Ahead
-	c.endpoints.Store(&doc.Endpoints)
-	return &doc.Endpoints, nil
+	e := &doc.Endpoints
+	// before 2026.1231, instances passed them on as somebody had typed them
+	for _, at := range []*string{&e.API, &e.APIClient, &e.APIPublic, &e.Gateway, &e.Media, &e.StaticCDN, &e.Admin, &e.Invite, &e.Webapp} {
+		*at = strings.TrimRight(*at, "/")
+	}
+	if e.APIPublic == "" {
+		return nil, errors.New("fluxer: discovery without an API address")
+	}
+	c.endpoints.Store(e)
+	return e, nil
 }
 
 // Operation describes an API operation. All of them are in Ops.

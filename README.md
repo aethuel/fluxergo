@@ -31,7 +31,7 @@ Or add it to your project: `go get github.com/aethuel/fluxergo`
 ## What fluxergo can do
 
 - **Bots:** messages, embeds, files, reactions, collectors, threads, forums, polls, roles, moderation, audit log, soundboard, what something was before a change
-- **[Voice and video](https://github.com/aethuel/fluxergo/wiki/Voice-and-Video):** play music in any format, pause, volume, listen, record, show films, even in encrypted channels. It uses LiveKit, like Fluxer today. Fluxer's new voice server does not let bots in yet
+- **[Voice and video](https://github.com/aethuel/fluxergo/wiki/Voice-and-Video):** play music in any format, pause, volume, listen, record, show films, even in encrypted channels. It uses LiveKit, like Fluxer today. It cannot join Fluxer's new voice server yet
 - **[Webhooks](https://github.com/aethuel/fluxergo/wiki/Webhooks)** without any bot
 - **[The full API](https://github.com/aethuel/fluxergo/wiki/REST-API):** each of the 491 operations as a typed method
 - **[Large bots](https://github.com/aethuel/fluxergo/wiki/Large-Bots):** several programs, a shared rate limit, restarts without missing anything
@@ -62,9 +62,9 @@ Early version: names may still change. In code the package is called `fluxer`.
 | Works with | Version |
 | ---------- | ------- |
 | Go | 1.27 or newer |
-| [Self-hosted Fluxer](https://github.com/fluxerapp/fluxer/releases) | tested on release 2026.1229 |
+| [Self-hosted Fluxer](https://github.com/fluxerapp/fluxer/releases) | tested on release 2026.1231 |
 | [fluxer.com](https://fluxer.com) | tested on 2026.1227 |
-| [Fluxer API](https://github.com/fluxerapp/fluxer/releases) | tested on version 2026.1230 |
+| [Fluxer API](https://github.com/fluxerapp/fluxer/releases) | tested on version 2026.1231 |
 
 Newer versions of Fluxer usually work, too. If something breaks, please [open an issue](https://github.com/aethuel/fluxergo/issues).
 

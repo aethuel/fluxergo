@@ -32,7 +32,7 @@ Everything that is not Opus needs [ffmpeg](https://ffmpeg.org). Install it, or s
 
 ### The bot cannot join a voice channel
 
-Perhaps this call runs on Fluxer's new voice server, which does not let bots in. See [Voice connections](Voice-and-Video#fluxers-new-voice-server).
+Perhaps this call runs on Fluxer's new voice server, which fluxergo cannot join yet. See [Voice connections](Voice-and-Video#fluxers-new-voice-server).
 
 ## How do I …?
 
