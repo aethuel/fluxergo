@@ -1022,23 +1022,28 @@ type OverwriteResolvable interface {
 	~string | *Role | *User | *GuildMember
 }
 
-func (m PermissionOverwriteManager) kind(ctx context.Context, target any, id Snowflake, o GuildChannelOverwriteOptions) rest.ChannelOverwriteType {
+func (m PermissionOverwriteManager) kind(ctx context.Context, target any, id Snowflake, o GuildChannelOverwriteOptions) (rest.ChannelOverwriteType, error) {
 	switch {
 	case o.Type != nil:
-		return *o.Type
+		return *o.Type, nil
 	case m.Cache.Has(id):
-		return m.Cache.Get(id).Type
+		return m.Cache.Get(id).Type, nil
 	}
 	switch target.(type) {
 	case *User, *GuildMember:
-		return OverwriteType.Member
+		return OverwriteType.Member, nil
 	case *Role:
-		return OverwriteType.Role
+		return OverwriteType.Role, nil
 	}
-	if _, err := m.channel.Guild().Roles.Fetch(ctx, id); IsCode(err, rest.CodeUnknownRole) {
-		return OverwriteType.Member
+	g := m.channel.Guild()
+	if g == nil {
+		return 0, errors.New("fluxer: without a guild, it is not known whether the ID is a role or a member, see GuildChannelOverwriteOptions.Type")
 	}
-	return OverwriteType.Role
+	_, err := g.Roles.Fetch(ctx, id)
+	if IsCode(err, rest.CodeUnknownRole) {
+		return OverwriteType.Member, nil
+	}
+	return OverwriteType.Role, err
 }
 
 func (m PermissionOverwriteManager) put(ctx context.Context, data OverwriteData, reason string) error {
@@ -1052,7 +1057,11 @@ func (m PermissionOverwriteManager) Create[T OverwriteResolvable](ctx context.Co
 		return errNoClient
 	}
 	id, o := idOf(target), first(more)
-	return m.put(ctx, OverwriteData{id, m.kind(ctx, target, id, o), options.Allow, options.Deny}, o.Reason)
+	kind, err := m.kind(ctx, target, id, o)
+	if err != nil {
+		return err
+	}
+	return m.put(ctx, OverwriteData{id, kind, options.Allow, options.Deny}, o.Reason)
 }
 
 // Edit changes some permissions of a role or user in this channel, the others stay as they are.
@@ -1061,7 +1070,11 @@ func (m PermissionOverwriteManager) Edit[T OverwriteResolvable](ctx context.Cont
 		return errNoClient
 	}
 	id, o := idOf(target), first(more)
-	data := OverwriteData{ID: id, Type: m.kind(ctx, target, id, o)}
+	kind, err := m.kind(ctx, target, id, o)
+	if err != nil {
+		return err
+	}
+	data := OverwriteData{ID: id, Type: kind}
 	now, err := m.channel.client.Channels.Fetch(ctx, m.channel.ID)
 	if err != nil {
 		return err
