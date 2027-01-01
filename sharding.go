@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"cmp"
 	"context"
+	"encoding/json"
 	jsonv2 "encoding/json/v2"
 	"errors"
 	"fmt"
@@ -130,13 +131,16 @@ func (p *shardPipe) ask(ctx context.Context, m shardMessage) (RawJSON, error) {
 	}
 }
 
+// Without it, version 2 refuses a time.Duration in what is passed on.
+var durations = json.FormatDurationAsNano(true)
+
 // answer replies to a question with what fn returns.
 func (p *shardPipe) answer(question shardMessage, fn func() (any, error)) {
 	a := shardMessage{Kind: kindAnswer, ID: question.ID}
 	v, err := fn()
 	if err == nil {
 		var data []byte
-		if data, err = jsonv2.Marshal(v); err == nil {
+		if data, err = jsonv2.Marshal(v, durations); err == nil {
 			a.Data = data
 		}
 	}
@@ -242,7 +246,7 @@ func (s *ShardClientUtil) handle(m shardMessage) {
 
 // Send sends any data to the ShardingManager, see Shard.OnMessage.
 func (s *ShardClientUtil) Send(message any) error {
-	data, err := jsonv2.Marshal(message)
+	data, err := jsonv2.Marshal(message, durations)
 	if err != nil {
 		return err
 	}
@@ -259,7 +263,7 @@ func (s *ShardClientUtil) ask[T any](ctx context.Context, m shardMessage) (out [
 	if err != nil {
 		return nil, err
 	}
-	return out, jsonv2.Unmarshal(data, &out)
+	return out, jsonv2.Unmarshal(data, &out, durations)
 }
 
 // FetchClientValues asks all programs for a value of their client, for example the number of their guilds:
@@ -279,7 +283,7 @@ func (s *ShardClientUtil) BroadcastEval[C, R any](ctx context.Context, fn *Shard
 
 // RespawnAll restarts all programs of the bot one after another, also this one.
 func (s *ShardClientUtil) RespawnAll(options ...MultipleShardRespawnOptions) error {
-	data, err := jsonv2.Marshal(first(options))
+	data, err := jsonv2.Marshal(first(options), durations)
 	if err != nil {
 		return err
 	}
@@ -309,7 +313,7 @@ func NewShardEval[C, R any](name string, fn func(client *Client, context C) (R, 
 	shardEvals[name] = func(c *Client, data RawJSON) (any, error) {
 		var context C
 		if len(data) > 0 {
-			if err := jsonv2.Unmarshal(data, &context); err != nil {
+			if err := jsonv2.Unmarshal(data, &context, durations); err != nil {
 				return nil, err
 			}
 		}
@@ -326,7 +330,7 @@ type BroadcastEvalOptions[C any] struct {
 
 func (e *ShardEval[C, R]) message(options []BroadcastEvalOptions[C]) (shardMessage, error) {
 	o := first(options)
-	data, err := jsonv2.Marshal(o.Context)
+	data, err := jsonv2.Marshal(o.Context, durations)
 	return shardMessage{Kind: kindEval, Name: e.name, Data: data, Shard: o.Shard}, err
 }
 

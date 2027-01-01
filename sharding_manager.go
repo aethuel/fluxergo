@@ -230,7 +230,7 @@ func (m *ShardingManager) collect[T any](ctx context.Context, q shardMessage) ([
 	}
 	out := make([]T, len(list))
 	for i, data := range list {
-		if err := jsonv2.Unmarshal(data, &out[i]); err != nil {
+		if err := jsonv2.Unmarshal(data, &out[i], durations); err != nil {
 			return nil, err
 		}
 	}
@@ -554,7 +554,7 @@ func (s *Shard) handle(p *shardPipe, q shardMessage) {
 		go p.answer(q, func() (any, error) { return s.Manager.each(s.lifetime(), q) })
 	case kindRespawn:
 		var o MultipleShardRespawnOptions
-		if jsonv2.Unmarshal(q.Data, &o) == nil {
+		if jsonv2.Unmarshal(q.Data, &o, durations) == nil {
 			go func() {
 				life := s.lifetime()
 				if err := s.Manager.RespawnAll(life, o); err != nil && life.Err() == nil {
@@ -567,7 +567,7 @@ func (s *Shard) handle(p *shardPipe, q shardMessage) {
 
 // Send sends any data to the program, see ShardClientUtil.OnMessage.
 func (s *Shard) Send(message any) error {
-	data, err := jsonv2.Marshal(message)
+	data, err := jsonv2.Marshal(message, durations)
 	if err != nil {
 		return err
 	}

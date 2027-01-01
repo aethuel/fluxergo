@@ -5,6 +5,7 @@ package brokers
 import (
 	"context"
 	"crypto/rand"
+	jsonv1 "encoding/json"
 	"encoding/json/v2"
 	"errors"
 	"fmt"
@@ -111,11 +112,12 @@ func newBroker(client redis.UniversalClient, o RedisBrokerOptions) *redisBroker 
 	if o.MaxLength == 0 {
 		o.MaxLength = 100_000
 	}
+	durations := jsonv1.FormatDurationAsNano(true) // without it, version 2 refuses a time.Duration
 	if o.Encode == nil {
-		o.Encode = func(data any) ([]byte, error) { return json.Marshal(data) }
+		o.Encode = func(data any) ([]byte, error) { return json.Marshal(data, durations) }
 	}
 	if o.Decode == nil {
-		o.Decode = func(data []byte, into any) error { return json.Unmarshal(data, into) }
+		o.Decode = func(data []byte, into any) error { return json.Unmarshal(data, into, durations) }
 	}
 	if o.Logger == nil {
 		o.Logger = slog.Default()
