@@ -1,5 +1,10 @@
 package fluxer
 
+import (
+	"slices"
+	"sync"
+)
+
 // store is a map that remembers the order, like the one in JavaScript. Whoever uses it needs the lock of the cache.
 type store[V keyed] struct {
 	list  []V               // deleted ones leave a hole until the next cleanup
@@ -114,6 +119,48 @@ func (s *store[V]) trim(limit int, keep func(V) bool) {
 				i = -1
 			}
 		}
+	}
+}
+
+// over returns as many as there are above the limit, the oldest from this place on, and the place after them.
+func (s *store[V]) over(limit, from int) (list []V, next int) {
+	for next = from; len(list) < s.len()-limit && next < len(s.list); next++ {
+		if v := s.list[next]; !s.isHole(v) {
+			list = append(list, v)
+		}
+	}
+	return list, next
+}
+
+// trimAsking is trim for a filter of the bot. It may use the cache itself, so it runs without the lock.
+func trimAsking[V interface {
+	comparable
+	keyed
+}](mu *sync.RWMutex, of func() *store[V], limit int, keep func(V) bool) {
+	if limit < 0 || keep == nil {
+		return
+	}
+	for next := 0; ; {
+		mu.RLock()
+		list, after := of().over(limit, next)
+		mu.RUnlock()
+		if len(list) == 0 {
+			return
+		}
+		next = after
+		if list = slices.DeleteFunc(list, keep); len(list) == 0 {
+			continue
+		}
+		mu.Lock()
+		s := of()
+		for _, v := range list {
+			if s.len() > limit && s.get(v.key()) == v { // otherwise somebody else was faster
+				if s.remove(v.key()); s.holes == 0 { // it was rebuilt
+					next = 0
+				}
+			}
+		}
+		mu.Unlock()
 	}
 }
 

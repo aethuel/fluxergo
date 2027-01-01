@@ -38,7 +38,7 @@ var CacheNothing = CacheLimits{
 	new(0), new(0), new(0), new(0), new(0), new(0), new(0), new(0), new(0), new(0), new(0), new(0), new(0), new(0), new(0), new(0), new(0), new(0), new(0),
 }
 
-// CacheFilters choose what stays even above a limit: fn returns true for it.
+// CacheFilters choose what stays even above a limit: fn returns true for it. It may look at anything in the cache.
 type CacheFilters struct {
 	Users        func(*User) bool
 	GuildMembers func(*GuildMember) bool
@@ -221,6 +221,7 @@ func (c *cache) load(g *Guild, d *guildData) {
 	if c.guildless() {
 		return
 	}
+	defer c.trimFiltered(g.ID, d.Threads) // after the lock
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	e := c.entry(g.ID)
@@ -242,14 +243,36 @@ func (c *cache) load(g *Guild, d *guildData) {
 		c.keepChannels(d.Threads)
 	}
 	fill(c, &e.roles, kindRoles, d.Roles)
-	fill(c, &e.members, kindMembers, d.Members, c.keepMember)
+	fill(c, &e.members, kindMembers, d.Members, c.isMe)
 	fill(c, &e.emojis, kindEmojis, d.Emojis)
 	fill(c, &e.stickers, kindStickers, d.Stickers)
 	fill(c, &e.sounds, kindSounds, d.Sounds)
 	fill(c, &e.stages, kindStages, d.StageInstances)
-	fill(c, &e.presences, kindPresences, d.Presences, c.client.options.KeepOverLimit.Presences)
+	fill(c, &e.presences, kindPresences, d.Presences)
 	if c.has(kindVoiceStates) {
 		e.voice = d.VoiceStates
+	}
+}
+
+// trimFiltered removes what is above the limits and has to be asked for one by one.
+func (c *cache) trimFiltered(guild Snowflake, threads []*Channel) {
+	c.trimMembers(guild)
+	c.trimPresences(guild)
+	c.trimThreads(threads)
+}
+
+// asks reports whether a filter of the bot decides, see trimAsking.
+func (c *cache) asks(k kind) bool {
+	keep := &c.client.options.KeepOverLimit
+	return k == kindMembers && keep.GuildMembers != nil || k == kindPresences && keep.Presences != nil
+}
+
+func storeOf[V keyed](c *cache, guild Snowflake, in func(*guildCache) *store[V]) func() *store[V] {
+	return func() *store[V] {
+		if e := c.guilds.get(guild); e != nil {
+			return in(e)
+		}
+		return nil
 	}
 }
 
@@ -261,7 +284,9 @@ func fill[V keyed](c *cache, s *store[V], k kind, list []V, keep ...func(V) bool
 	for _, v := range list {
 		s.put(v)
 	}
-	s.trim(c.limit(k), first(keep))
+	if !c.asks(k) {
+		s.trim(c.limit(k), first(keep))
+	}
 }
 
 func (c *cache) updateGuild(g *Guild) {
@@ -380,6 +405,7 @@ func (c *cache) putChannels(list ...*Channel) {
 	if !c.has(kindChannels) {
 		return
 	}
+	defer c.trimThreads(list) // after the lock
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.keepChannels(list)
@@ -409,27 +435,43 @@ func (c *cache) keepChannels(list []*Channel) {
 			c.private.put(ch)
 			continue
 		}
-		e := c.entry(ch.GuildID)
-		e.channels.put(ch)
-		if limit := c.limit(kindThreads); limit > 0 && ch.IsThread() {
-			c.trimThreads(e, ch.ParentID, limit)
-		}
+		c.entry(ch.GuildID).channels.put(ch)
 	}
 }
 
-func (c *cache) trimThreads(e *guildCache, parent Snowflake, limit int) {
-	var threads []*Channel
-	for _, x := range e.channels.values() {
-		if x.IsThread() && x.ParentID == parent {
-			threads = append(threads, x)
-		}
+// trimThreads makes room where these threads are. The filter comes from the bot and may use the cache itself, so it runs without the
+// lock.
+func (c *cache) trimThreads(added []*Channel) {
+	limit, keep := c.limit(kindThreads), c.client.options.KeepOverLimit.Threads
+	if limit <= 0 {
+		return
 	}
-	keep := c.client.options.KeepOverLimit.Threads
-	for over := len(threads) - limit; over > 0 && len(threads) > 0; threads = threads[1:] {
-		if keep == nil || !keep(threads[0]) {
-			c.forgetChannel(e, threads[0].ID)
-			over--
+	done := map[Snowflake]bool{}
+	for _, t := range added {
+		if !t.IsThread() || t.GuildID == "" || done[t.ParentID] {
+			continue
 		}
+		done[t.ParentID] = true
+		all := slices.DeleteFunc(c.channelsOf(t.GuildID), func(x *Channel) bool { return !x.IsThread() || x.ParentID != t.ParentID })
+		var gone []*Channel
+		for over := len(all) - limit; over > 0 && len(all) > 0; all = all[1:] {
+			if keep == nil || !keep(all[0]) {
+				gone = append(gone, all[0])
+				over--
+			}
+		}
+		if len(gone) == 0 {
+			continue
+		}
+		c.mu.Lock()
+		if e := c.guilds.get(t.GuildID); e != nil {
+			for _, x := range gone {
+				if c.channels[x.ID] == x {
+					c.forgetChannel(e, x.ID)
+				}
+			}
+		}
+		c.mu.Unlock()
 	}
 }
 
@@ -477,6 +519,7 @@ func (c *cache) syncThreads(d *threadsData) {
 	if !c.has(kindThreads) {
 		return
 	}
+	defer c.trimThreads(d.Threads) // after the lock
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if e := c.guilds.get(d.GuildID); e != nil {
@@ -604,15 +647,26 @@ func (c *cache) member(guild, id Snowflake) *GuildMember {
 	return nil
 }
 
-func (c *cache) keepMember(m *GuildMember) bool {
-	keep := c.client.options.KeepOverLimit.GuildMembers
-	return m.ID == c.me || keep != nil && keep(m)
+// Only call with the lock held.
+func (c *cache) isMe(m *GuildMember) bool { return m.ID == c.me }
+
+func (c *cache) trimMembers(guild Snowflake) {
+	if !c.asks(kindMembers) {
+		return
+	}
+	me, keep := c.myID(), c.client.options.KeepOverLimit.GuildMembers
+	trimAsking(&c.mu, storeOf(c, guild, func(e *guildCache) *store[*GuildMember] { return &e.members }), c.limit(kindMembers), func(m *GuildMember) bool { return m.ID == me || keep(m) })
+}
+
+func (c *cache) trimPresences(guild Snowflake) {
+	trimAsking(&c.mu, storeOf(c, guild, func(e *guildCache) *store[*Presence] { return &e.presences }), c.limit(kindPresences), c.client.options.KeepOverLimit.Presences)
 }
 
 func (c *cache) putMembers(guild Snowflake, list ...*GuildMember) {
 	if guild == "" || c.guildless() {
 		return
 	}
+	defer c.trimMembers(guild) // after the lock
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	for _, m := range list {
@@ -629,7 +683,9 @@ func (c *cache) putMembers(guild Snowflake, list ...*GuildMember) {
 			e.members.put(m)
 		}
 	}
-	e.members.trim(c.limit(kindMembers), c.keepMember)
+	if !c.asks(kindMembers) {
+		e.members.trim(c.limit(kindMembers), c.isMe)
+	}
 }
 
 func (c *cache) removeMember(guild, id Snowflake) {
@@ -689,8 +745,11 @@ func (c *cache) putPresences(guild Snowflake, list ...*Presence) (old *Presence)
 			p.GuildID = guild
 			old = e.presences.put(p)
 		}
-		e.presences.trim(c.limit(kindPresences), c.client.options.KeepOverLimit.Presences)
+		if !c.asks(kindPresences) {
+			e.presences.trim(c.limit(kindPresences), nil)
+		}
 	})
+	c.trimPresences(guild)
 	return old
 }
 

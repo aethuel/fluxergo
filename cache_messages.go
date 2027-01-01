@@ -38,8 +38,8 @@ func (b *messageBook) add(m *Message) {
 	if !b.cache.has(kindMessages) {
 		return
 	}
+	limit, keep := b.cache.limit(kindMessages), b.cache.client.options.KeepOverLimit.Messages
 	b.mu.Lock()
-	defer b.mu.Unlock()
 	s := b.channels[m.ChannelID]
 	if s == nil {
 		if b.channels == nil {
@@ -49,7 +49,11 @@ func (b *messageBook) add(m *Message) {
 		b.channels[m.ChannelID] = s
 	}
 	s.put(m)
-	s.trim(b.cache.limit(kindMessages), b.cache.client.options.KeepOverLimit.Messages)
+	if keep == nil {
+		s.trim(limit, nil)
+	}
+	b.mu.Unlock()
+	trimAsking(&b.mu, func() *store[*Message] { return b.channels[m.ChannelID] }, limit, keep)
 }
 
 // change replaces a message by what fn returns. fn runs under the lock and must not ask the rest of the cache, whose locks come first.

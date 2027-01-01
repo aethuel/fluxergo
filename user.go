@@ -214,11 +214,16 @@ type userBook struct {
 	users store[*User]
 }
 
-func (b *userBook) put(u *User, limit int, keep func(*User) bool) (old *User) {
+func (b *userBook) put(u *User, limit int, mine, keep func(*User) bool) (old *User) {
 	b.mu.Lock()
-	defer b.mu.Unlock()
 	old = b.users.put(u)
-	b.users.trim(limit, keep)
+	if keep == nil {
+		b.users.trim(limit, mine)
+	}
+	b.mu.Unlock()
+	if keep != nil {
+		trimAsking(&b.mu, func() *store[*User] { return &b.users }, limit, func(u *User) bool { return mine(u) || keep(u) })
+	}
 	return old
 }
 
@@ -260,8 +265,8 @@ func (c *Client) seen(u *User) *User {
 			return old
 		}
 	}
-	me, keep := c.cache.myID(), c.options.KeepOverLimit.Users // myID before the lock: that of the cache comes first
-	old = b.put(u, c.cache.limit(kindUsers), func(u *User) bool { return u.ID == me || keep != nil && keep(u) })
+	me := c.cache.myID() // before the lock: that of the cache comes first
+	old = b.put(u, c.cache.limit(kindUsers), func(u *User) bool { return u.ID == me }, c.options.KeepOverLimit.Users)
 	if old != nil && !old.sameAs(u) {
 		c.lanes.add(c, uint64(number([]byte(u.ID))), task{free: true, run: func() { c.emit(eventUserUpdate, two(old, u)) }})
 	}

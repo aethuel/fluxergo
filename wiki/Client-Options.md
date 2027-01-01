@@ -75,6 +75,8 @@ client := fluxer.NewClient(fluxer.ClientOptions{
 })
 ```
 
+These filters may look things up in the cache, for example `member.Guild().OwnerID == member.ID` to keep the owner. They run for every new object above the limit, so they should be quick and not ask the server.
+
 Nothing at all is also possible. Then `Cache.Get` always returns `nil`, and `old` in events, too. `Fetch` still works:
 
 ```go
