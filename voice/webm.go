@@ -195,7 +195,7 @@ func (s *webmSource) block(b []byte) error {
 			sizes = append(sizes, len(b)/(n+1))
 		}
 	case 3: // the first size, then only the differences
-		size := 0
+		size := int64(0) // on 32 bit, an int would be too small for a broken one
 		for i := range n {
 			before := len(b)
 			v, rest, ok := vint(b)
@@ -203,11 +203,14 @@ func (s *webmSource) block(b []byte) error {
 				return errWebm
 			}
 			if b = rest; i == 0 {
-				size = int(v)
+				size = int64(v)
 			} else {
-				size += int(v) - (1<<(7*(before-len(b))-1) - 1)
+				size += int64(v) - (1<<(7*(before-len(b))-1) - 1)
 			}
-			sizes = append(sizes, size)
+			if size < 0 || size > int64(len(b)) {
+				return errWebm
+			}
+			sizes = append(sizes, int(size))
 		}
 	}
 	for _, size := range sizes {

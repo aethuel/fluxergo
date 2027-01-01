@@ -696,11 +696,12 @@ func (s *ivfSource) read() error {
 		s.pending = nil
 		return io.EOF
 	}
-	n := int(binary.LittleEndian.Uint32(s.header[:]))
-	if n > maxPicture {
+	size := binary.LittleEndian.Uint32(s.header[:])
+	if size > maxPicture {
 		s.pending = nil
 		return ErrNotVideo
 	}
+	n := int(size)
 	if cap(s.pending) < n || s.pending == nil {
 		s.pending = make([]byte, n)
 	}

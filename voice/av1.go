@@ -32,7 +32,7 @@ func obus(p []byte, fn func(kind byte, header, body []byte)) error {
 		if len(p) < n {
 			return errAV1
 		}
-		size, used := len(p)-n, 0
+		size, used := uint64(len(p)-n), 0 // int could overflow with 32 bit
 		if h&2 != 0 {
 			size = 0
 			for shift := 0; ; shift += 7 {
@@ -41,17 +41,18 @@ func obus(p []byte, fn func(kind byte, header, body []byte)) error {
 				}
 				b := p[n+used]
 				used++
-				size |= int(b&0x7f) << shift
+				size |= uint64(b&0x7f) << shift
 				if b&0x80 == 0 {
 					break
 				}
 			}
 		}
-		if size > len(p)-n-used {
+		if size > uint64(len(p)-n-used) {
 			return errAV1
 		}
-		fn(h>>3&15, p[:n], p[n+used:n+used+size])
-		p = p[n+used+size:]
+		end := n + used + int(size)
+		fn(h>>3&15, p[:n], p[n+used:end])
+		p = p[end:]
 	}
 	return nil
 }
