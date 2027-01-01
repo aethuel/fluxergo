@@ -288,6 +288,7 @@ type Shard struct {
 	exited chan struct{} // closed once it has ended
 	killed bool          // on purpose, so it does not start again
 	tries  backoff
+	rest   context.CancelFunc // ends the pause before the next start, which then does not happen
 
 	onSpawn, onReady, onDisconnect, onResume handlers[func()]
 	onDeath, onError                         handlers[func(error)]
@@ -346,6 +347,11 @@ const stopTime = 10 * time.Second // then it is killed
 // Spawn starts the program and waits until it is ready, without a timeout 30 seconds. It runs until ctx ends. ShardingManager.Spawn
 // does this by itself.
 func (s *Shard) Spawn(ctx context.Context, timeout ...time.Duration) error {
+	return s.spawn(ctx, context.Background(), first(timeout))
+}
+
+// spawn starts nothing if planned has ended.
+func (s *Shard) spawn(ctx, planned context.Context, timeout time.Duration) error {
 	m := s.Manager
 	if err := m.prepare(ctx); err != nil {
 		return err
@@ -359,9 +365,16 @@ func (s *Shard) Spawn(ctx context.Context, timeout ...time.Duration) error {
 		file = self
 	}
 	s.mu.Lock()
+	if planned.Err() != nil {
+		s.mu.Unlock()
+		return nil
+	}
 	if s.cmd != nil {
 		s.mu.Unlock()
 		return fmt.Errorf("fluxer: shard %d is already running", s.ID)
+	}
+	if s.rest != nil {
+		s.rest()
 	}
 	if s.life == nil {
 		s.life = ctx
@@ -393,7 +406,7 @@ func (s *Shard) Spawn(ctx context.Context, timeout ...time.Duration) error {
 	go func() {
 		defer m.running.Done()
 		err := cmd.Wait()
-		s.ended(err, first(timeout))
+		s.ended(err, timeout)
 	}()
 	s.onSpawn.tell(noValue)
 
@@ -402,7 +415,7 @@ func (s *Shard) Spawn(ctx context.Context, timeout ...time.Duration) error {
 		return nil
 	case <-exited:
 		return fmt.Errorf("fluxer: shard %d ended before it was ready", s.ID)
-	case <-time.After(orElse(first(timeout), 30*time.Second)):
+	case <-time.After(orElse(timeout, 30*time.Second)):
 		return ErrShardNotReady
 	case <-ctx.Done():
 		return ctx.Err()
@@ -418,16 +431,20 @@ func (s *Shard) ended(err error, timeout time.Duration) {
 	delay := s.tries.next(0)
 	s.cmd, s.pipe, s.ready = nil, nil, false
 	close(s.exited)
+	planned, rest := context.WithCancel(life)
+	s.rest = rest
 	s.mu.Unlock()
 	s.onDeath.tell(one(err))
 	if !again || life.Err() != nil {
+		rest()
 		return
 	}
 	s.Manager.running.Go(func() {
-		if !pause(life, delay) {
+		defer rest()
+		if !pause(planned, delay) {
 			return
 		}
-		if err := s.Spawn(life, timeout); err != nil && life.Err() == nil && !errors.Is(err, ErrShardNotReady) {
+		if err := s.spawn(life, planned, timeout); err != nil && life.Err() == nil && !errors.Is(err, ErrShardNotReady) {
 			s.onError.tell(one(err))
 		}
 	})
@@ -438,6 +455,9 @@ func (s *Shard) Kill() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.killed = true
+	if s.rest != nil {
+		s.rest()
+	}
 	if s.cmd == nil {
 		return
 	}
