@@ -30,7 +30,7 @@ if err == nil {
 ```
 
 > [!NOTE]
-> Fluxer allows this only about every 30 seconds for each server. fluxergo then waits by itself.
+> Fluxer allows this only about every 30 seconds for each server. fluxergo then waits by itself. If nothing comes for two minutes, it returns `rest.ErrTimeout`, unless `ctx` has a time limit of its own.
 
 If there are many and you do not want to keep them all in memory, go through them one by one:
 

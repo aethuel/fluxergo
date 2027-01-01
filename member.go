@@ -2,10 +2,13 @@ package fluxer
 
 import (
 	"context"
+	"fmt"
 	"iter"
 	"math/rand/v2"
 	"slices"
 	"strconv"
+	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/aethuel/fluxergo/rest"
@@ -300,13 +303,13 @@ type FetchMembersOptions struct {
 	Query         string        // only those whose name begins like this
 	Limit         int           // at most this many, with Query up to 100
 	WithPresences bool          // also find out who is online, see GuildMember.Presence
-	Time          time.Duration // how long to wait at most, without it until ctx ends
+	Time          time.Duration // how long to wait at most, without it see FetchAll
 }
 
 const usersPerRequest = 100
 
 // FetchAll fetches several members at once through the live connection. The server gives out the whole list only about every
-// 30 seconds per guild; the call waits until then.
+// 30 seconds per guild; the call waits until then. Without a time limit, it gives up when nothing has come for two minutes.
 func (m GuildMemberManager) FetchAll(ctx context.Context, options ...FetchMembersOptions) (Collection[*GuildMember], error) {
 	o := first(options)
 	if o.Time > 0 {
@@ -338,14 +341,16 @@ func (m GuildMemberManager) request(ctx context.Context, o FetchMembersOptions) 
 		members Collection[*GuildMember]
 		*GuildMembersChunk
 	}
-	nonce := strconv.FormatUint(rand.Uint64(), 36)
-	c.asked.Store(nonce, true)
-	defer c.asked.Delete(nonce)
+	_, bounded := ctx.Deadline()
+	ctx, stop := context.WithCancel(ctx) // whoever still wants to pass on something
+	defer stop()
+	name := strconv.FormatUint(rand.Uint64(), 36) + "-" // every nonce begins with it, so a late answer counts as well
+	var current atomic.Value                            // the nonce of the last question, a string
 	parts := make(chan part, 64)
-	limited := make(chan time.Duration, 1)
+	refused := make(chan *GatewayRateLimit, 1)
 	// Watch instead of On: this may be called in a handler of the same guild.
 	defer c.Watch(Events.GuildMembersChunk, func(list Collection[*GuildMember], _ *Guild, d *GuildMembersChunk) {
-		if d.Nonce == nonce {
+		if strings.HasPrefix(d.Nonce, name) {
 			select {
 			case parts <- part{list, d}:
 			case <-ctx.Done():
@@ -353,38 +358,103 @@ func (m GuildMemberManager) request(ctx context.Context, o FetchMembersOptions) 
 		}
 	})()
 	defer c.Watch(Events.GatewayRateLimited, func(r *GatewayRateLimit) {
-		if r.Meta.Nonce == nonce {
-			limited <- time.Duration(r.RetryAfter * float64(time.Second))
+		if r.Meta.Nonce == current.Load() {
+			select {
+			case refused <- r:
+			default: // it has refused the same question more than once
+			}
 		}
 	})()
-	ask := func() error {
-		return c.send(ctx, m.guild.id(), opRequestMembers, memberRequest{m.guild.id(), o.Query, o.Limit, o.Users, o.WithPresences, nonce})
+	type answer struct {
+		members Collection[*GuildMember]
+		parts   int
 	}
-	if err := ask(); err != nil {
-		return nil, err
+	answers := make(map[string]*answer) // by nonce
+	var asked *shard
+	var session int64
+	var most int                               // parts of the best answer in this session
+	var moved, next time.Time                  // when something last went on, and when to ask again
+	asking, sent := false, make(chan error, 1) // sending may have to wait for its turn, while answers still come
+	ask := func() {
+		nonce := name + strconv.Itoa(len(answers))
+		answers[nonce] = &answer{}
+		c.asked.Store(nonce, true)
+		context.AfterFunc(ctx, func() { c.asked.Delete(nonce) })
+		current.Store(nonce)
+		asked = c.shardFor(m.guild.id())
+		if asked != nil {
+			session = asked.signIns.Load()
+		}
+		asking, next = true, time.Time{}
+		go func() {
+			sent <- c.send(ctx, m.guild.id(), opRequestMembers, memberRequest{m.guild.id(), o.Query, o.Limit, o.Users, o.WithPresences, nonce})
+		}()
 	}
-	var out Collection[*GuildMember]
-	for got := 0; ; {
+	ask()
+	look := time.NewTicker(time.Second)
+	defer look.Stop()
+	for {
 		select {
+		case err := <-sent:
+			if err != nil && len(answers) == 1 {
+				return nil, err
+			}
+			if asking = false; err != nil {
+				asked = nil // without a connection, look tries again
+			}
+			if next.IsZero() { // otherwise the answer was faster
+				next = time.Now().Add(membersAgain)
+			}
+			if moved.IsZero() {
+				moved = time.Now()
+			}
 		case d := <-parts:
-			out = append(out, d.members...)
+			a := answers[d.Nonce]
+			if a == nil {
+				continue
+			}
+			next = time.Now().Add(membersAgain)
+			a.members = append(a.members, d.members...)
 			c.cache.putMembers(m.guild.id(), d.members...)
 			c.cache.putPresences(m.guild.id(), d.Presences...)
-			if got++; got >= d.Count {
-				return out, nil
+			if a.parts++; a.parts >= d.Count {
+				return a.members, nil
 			}
-		case wait := <-limited:
-			if !pause(ctx, wait) {
-				return nil, ctx.Err()
+			if a.parts > most { // the same part once more is no progress
+				most, moved = a.parts, time.Now()
 			}
-			if err := ask(); err != nil {
-				return nil, err
+		case r := <-refused:
+			if r.Meta.Nonce == current.Load() {
+				next = time.Now().Add(time.Duration(r.RetryAfter * float64(time.Second)))
+				moved = next
+			}
+		case <-look.C:
+			if !bounded && !asking && time.Since(moved) > membersPatience {
+				return nil, fmt.Errorf("fluxer: members of guild %s: %w", m.guild.id(), rest.ErrTimeout)
+			}
+			s := c.shardFor(m.guild.id())
+			if asking || s == nil || s.conn.Load() == nil {
+				continue
+			}
+			if s != asked || s.signIns.Load() != session { // a new session knows nothing about the question
+				if s.state() == Status.Ready { // until then, the server drops questions
+					most, moved = 0, time.Time{}
+					ask()
+				}
+			} else if time.Now().After(next) {
+				ask()
 			}
 		case <-ctx.Done():
 			return nil, ctx.Err()
 		}
 	}
 }
+
+// Without a time limit of its own, FetchAll gives up when nothing has come for this long.
+const membersPatience = 2 * time.Minute
+
+// The server drops some questions without a word, so FetchAll asks again when nothing has come for this long.
+const membersAgain = 30 * time.Second
 
 type memberRequest struct {
 	GuildID   Snowflake   `json:"guild_id"`

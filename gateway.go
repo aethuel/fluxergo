@@ -180,6 +180,7 @@ type shard struct {
 	status  atomic.Value         // ConnectionStatus
 	seq     atomic.Int64
 	session string
+	signIns atomic.Int64 // counts the sessions
 	latency atomic.Int64
 	beatAt  atomic.Int64
 	pace    pace
@@ -423,6 +424,9 @@ func (s *shard) command(ctx context.Context, op int, data any) error {
 	if s.conn.Load() == nil {
 		return ErrNotConnected
 	}
+	if err := ctx.Err(); err != nil {
+		return err // without using up a turn
+	}
 	own := &s.pace
 	if commandLimits[op].account {
 		own = &s.c.pace
@@ -437,7 +441,14 @@ func (s *shard) command(ctx context.Context, op int, data any) error {
 	if l == nil {
 		return ErrNotConnected
 	}
-	return l.write(ctx, op, data)
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	// The connection closes when the context of a write ends, so a write gets some more time once whoever asked is gone.
+	write, stop := context.WithCancel(context.WithoutCancel(ctx))
+	defer stop()
+	defer context.AfterFunc(ctx, func() { time.AfterFunc(10*time.Second, stop) })()
+	return l.write(write, op, data)
 }
 
 func (s *shard) beat(ctx context.Context, l *link) error {
@@ -594,6 +605,7 @@ func (s *shard) onReady(ctx context.Context, l *link, data []byte) error {
 	s.session, s.missing = r.SessionID, nil
 	s.c.setUser(&r.User)
 	s.conn.Store(l)
+	s.signIns.Add(1)
 	s.start = startup{waiting: true, pending: make(map[int64]bool), deadline: time.Now().Add(orElse(s.c.options.WaitGuildTimeout, 15*time.Second))}
 	if s.c.options.UserAccount {
 		s.start.account = s.c.accountState(data)
