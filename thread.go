@@ -225,7 +225,7 @@ type FetchArchivedThreadOptions struct {
 	Type     string    // "public" (default) or "private"
 	FetchAll bool      // private ones: also those the bot is not in, which needs permission to manage threads
 	Before   time.Time // only those that were closed before
-	Limit    int       // at most this many, up to 100
+	Limit    int       // at most this many, for FetchArchived from 2 to 100
 
 	last Snowflake
 }
@@ -251,12 +251,12 @@ func (m ThreadManager) FetchArchived(ctx context.Context, options ...FetchArchiv
 
 // AllArchived goes through all closed threads in a for loop, the latest first. It ends after the first error.
 func (m ThreadManager) AllArchived(ctx context.Context, options ...FetchArchivedThreadOptions) iter.Seq2[*Channel, error] {
-	o := first(options)
-	left := o.Limit
 	return func(yield func(*Channel, error) bool) {
+		o := first(options)
+		left := o.Limit
 		for {
 			if o.Limit = messagePage; left > 0 {
-				o.Limit = min(left, messagePage)
+				o.Limit = max(min(left, messagePage), 2) // the server allows no less
 			}
 			page, err := m.FetchArchived(ctx, o)
 			if err != nil {
