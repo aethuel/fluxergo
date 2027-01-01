@@ -226,7 +226,7 @@ func newConnection(client *fluxer.Client, options JoinVoiceChannelOptions) *Voic
 	options = options.complete(client)
 	c := &VoiceConnection{
 		client: client, guild: options.GuildID, channel: options.ChannelID, config: options,
-		asking: make(chan struct{}, 1), servers: make(chan *fluxer.VoiceServer, 4), failed: make(chan error, 1),
+		asking: make(chan struct{}, 1), servers: make(chan *fluxer.VoiceServer, 1), failed: make(chan error, 1),
 		called: make(chan struct{}), arrived: make(chan struct{}), up: make(chan struct{}),
 	}
 	c.life, c.end = context.WithCancel(context.Background())
@@ -493,11 +493,13 @@ func (c *VoiceConnection) watch() {
 			close(c.called)
 			c.pending++
 			c.called = make(chan struct{})
-			c.m.mu.Unlock()
+			defer c.m.mu.Unlock()
 			select {
-			case c.servers <- v:
-			case <-c.life.Done():
+			case <-c.servers: // only the newest ones count, and the gateway must not wait
+				c.pending--
+			default:
 			}
+			c.servers <- v // there is room, because this only happens under the lock
 		}),
 		c.client.Watch(fluxer.Events.VoiceStateUpdate, func(_, v *fluxer.VoiceState) {
 			c.stateChanged(v)
@@ -923,7 +925,11 @@ func (c *VoiceConnection) clear() (hangUp func()) {
 func (c *VoiceConnection) signOff() {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	_ = c.client.UpdateVoiceState(ctx, c.update(rest.Null[fluxer.Snowflake]()))
+	u := c.update(rest.Null[fluxer.Snowflake]())
+	if c.guild != "" { // after a move the newest connection may have an ID we have not read yet
+		u.ConnectionID = rest.Nullable[string]{}
+	}
+	_ = c.client.UpdateVoiceState(ctx, u)
 }
 
 func (c *VoiceConnection) stateChanged(v *fluxer.VoiceState) {
