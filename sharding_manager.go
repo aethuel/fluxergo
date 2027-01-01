@@ -429,7 +429,7 @@ func (s *Shard) ended(err error, timeout time.Duration) {
 		s.tries = 0
 	}
 	delay := s.tries.next(0)
-	s.cmd, s.pipe, s.ready = nil, nil, false
+	s.cmd, s.pipe, s.ready, s.wake = nil, nil, false, nil
 	close(s.exited)
 	planned, rest := context.WithCancel(life)
 	s.rest = rest
@@ -505,6 +505,10 @@ func (s *Shard) handle(p *shardPipe, q shardMessage) {
 	switch q.Kind {
 	case kindReady:
 		s.mu.Lock()
+		if s.wake == nil || p != s.pipe { // the program has already ended
+			s.mu.Unlock()
+			return
+		}
 		if !s.ready {
 			s.ready = true
 			close(s.wake)
